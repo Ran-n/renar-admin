@@ -1,0 +1,196 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:08.092150
++ Revised: 	2026/12/01 11:18:08.092150
+*/
+
+/*
+ * The update banner and status line: automatic schedule, skip, hide, a
+ * failed check keeping a known offer, and leftover cleanup.
+ */
+package com.breren.renar.admin.model.update
+
+import com.breren.renar.admin.model.RecordingSink
+import com.breren.renar.admin.model.TestClock
+import com.breren.renar.admin.model.update.signature.TestSigner
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
+import java.time.Duration
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class UpdateControllerTest {
+    @TempDir
+    lateinit var folder: File
+
+    private val scope = TestScope()
+    private val signer = TestSigner()
+    private val server = FakeReleaseServer(signer)
+    private val clock = TestClock()
+    private val sink = RecordingSink()
+    private val store = MemoryStore()
+    private val installer = RecordingInstaller()
+
+    private fun controller(build: BuildKind = BuildKind.Release(ReleaseTarget.ANDROID_UNIVERSAL)): UpdateController {
+        val copy = RunningCopy(build, Version(1, 0, 0), listOf(signer.key))
+        val io = StandardTestDispatcher(scope.testScheduler)
+        val download = VerifiedDownload(folder, clock, sink.logger(), io = io)
+        val updater = Updater(copy, FakeReleaseServer.FORGES, server, download, installer, sink.logger())
+        return UpdateController(updater, copy, store, scope, clock, sink.logger())
+    }
+
+    private fun UpdateController.settled(): UpdateView {
+        scope.advanceUntilIdle()
+        return view.value
+    }
+
+    @Test
+    fun `opening the app checks and shows the offer`() {
+        server.publish("1.1.0", ByteArray(10))
+        val controller = controller()
+        controller.opened()
+
+        val view = controller.settled()
+        assertTrue(view.status is UpdateStatus.Available)
+        assertEquals(Version(1, 1, 0), (view.banner as UpdateBanner.Offer).offer.version)
+        assertEquals(clock.now(), store.settings.lastCheck)
+    }
+
+    @Test
+    fun `no second automatic check within a day`() {
+        server.publish("1.0.0", ByteArray(10))
+        val controller = controller()
+        controller.opened()
+        controller.settled()
+        clock.advance(Duration.ofHours(23))
+        controller.opened()
+        controller.settled()
+        assertEquals(2, server.requests.size, "one check asks both forges")
+
+        clock.advance(Duration.ofHours(2))
+        controller.opened()
+        controller.settled()
+        assertEquals(4, server.requests.size)
+    }
+
+    @Test
+    fun `a failed automatic check retries after an hour and keeps a known offer`() {
+        server.publish("1.1.0", ByteArray(10))
+        val controller = controller()
+        controller.opened()
+        controller.settled()
+        FakeReleaseServer.FORGES.forEach { server.failures[it.name] = UpdateFailure.Network(NetworkReason.TimedOut) }
+        clock.advance(Duration.ofHours(25))
+        controller.opened()
+
+        assertTrue(controller.settled().status is UpdateStatus.Available)
+        clock.advance(Duration.ofMinutes(30))
+        controller.opened()
+        controller.settled()
+        assertEquals(4, server.requests.size)
+    }
+
+    @Test
+    fun `check now shows a failure`() {
+        FakeReleaseServer.FORGES.forEach { server.failures[it.name] = UpdateFailure.Network(NetworkReason.TimedOut) }
+        val controller = controller()
+        controller.checkNow()
+
+        val timedOut = UpdateFailure.Network(NetworkReason.TimedOut)
+        val reasons = FakeReleaseServer.FORGES.map { SourceFailure(it.name, timedOut) }
+        assertEquals(UpdateStatus.Failed(UpdateFailure.AllSources(reasons)), controller.settled().status)
+    }
+
+    @Test
+    fun `automatic checks can be turned off and are saved`() {
+        val controller = controller()
+        controller.checkOnlyByHand()
+        controller.opened()
+
+        controller.settled()
+        assertTrue(server.requests.isEmpty())
+        assertEquals(false, store.settings.checkAutomatically)
+    }
+
+    @Test
+    fun `a skipped version stays quiet and can be offered again`() {
+        server.publish("1.1.0", ByteArray(10))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        controller.skip()
+
+        assertEquals(UpdateStatus.Skipped(Version(1, 1, 0), clock.now()), controller.settled().status)
+        assertEquals("1.1.0", store.settings.skippedVersion)
+        controller.stopSkipping()
+        assertTrue(controller.settled().status is UpdateStatus.Available)
+    }
+
+    @Test
+    fun `hiding the banner keeps it hidden for that version`() {
+        server.publish("1.1.0", ByteArray(10))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        controller.hideBanner()
+        controller.checkNow()
+
+        assertNull(controller.settled().banner)
+    }
+
+    @Test
+    fun `update installs and a wrong signature shows a failure banner`() {
+        val apk = ByteArray(5000) { it.toByte() }
+        server.publish("1.1.0", apk)
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        controller.update()
+        assertNull(controller.settled().banner)
+        assertEquals(1, installer.installed.size)
+
+        server.publish("1.1.0", apk, signature = TestSigner().sign(apk, "1.1.0", ReleaseTarget.assetName("1.1.0")))
+        controller.update()
+        assertEquals(UpdateBanner.Failed(Version(1, 1, 0), UpdateFailure.NotSigned), controller.settled().banner)
+    }
+
+    @Test
+    fun `a source build shows no updater and asks nobody`() {
+        val controller = controller(BuildKind.Source)
+        controller.opened()
+        controller.checkNow()
+
+        assertEquals(UpdateStatus.SourceBuild, controller.settled().status)
+        assertTrue(server.requests.isEmpty())
+    }
+
+    @Test
+    fun `leftovers older than 40 minutes are swept, others stay`() {
+        val old = File(folder, "${UpdateFolder.PREFIX}1.apk").apply { writeText("x") }
+        val young = File(folder, "${UpdateFolder.PREFIX}2.apk").apply { writeText("x") }
+        val other = File(folder, "keep.txt").apply { writeText("x") }
+        old.setLastModified(clock.now().minus(Duration.ofMinutes(41)).toEpochMilli())
+        young.setLastModified(clock.now().minus(Duration.ofMinutes(10)).toEpochMilli())
+        other.setLastModified(0)
+
+        assertEquals(1, UpdateFolder.sweep(folder, clock, sink.logger()))
+        assertEquals(setOf(young.name, other.name), folder.list()!!.toSet())
+    }
+
+    private class MemoryStore : UpdateSettingsStore {
+        var settings = UpdateSettings()
+
+        override fun load(): UpdateSettings = settings
+
+        override fun save(settings: UpdateSettings) {
+            this.settings = settings
+        }
+    }
+}

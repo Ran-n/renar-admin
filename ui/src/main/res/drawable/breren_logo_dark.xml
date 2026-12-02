@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:09.644150
++ Revised: 	2026/12/01 11:18:09.644150
+-->
+
+<!--
+  Breren's original logo (assets/breren-logo.svg), the castro seen from above,
+  as a vector drawable in its dark-background colours: Android draws no SVG and
+  ignores its colour media query, so each look has its own file. The paths and
+  circles are the original's, unchanged (ui/src/test/.../BrerenLogoTest.kt).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path
+        android:strokeColor="#B0A696"
+        android:strokeWidth="32"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:pathData="M 191.0 68.5 Q 256.0 59.9 321.7 67.6 Q 387.3 75.2 412.8 136.1 Q 438.2 196.8 449.0 259.5 Q 459.8 322.2 417.5 371.3 Q 375.2 420.2 315.6 452.1 Q 256.0 484.0 200.4 446.5 Q 144.7 409.1 97.4 366.0 Q 50.0 322.9 55.5 257.7 Q 60.8 192.6 93.4 134.8" />
+    <path
+        android:strokeColor="#A39D95"
+        android:strokeWidth="26"
+        android:fillColor="#00000000"
+        android:pathData="M 212.5 128.8 Q 256.0 121.5 300.2 127.9 Q 344.5 134.2 361.0 175.4 Q 377.4 216.6 386.1 258.9 Q 394.7 301.1 365.6 333.9 Q 336.4 366.7 296.2 387.7 Q 256.0 408.8 219.2 383.1 Q 182.2 357.5 150.9 329.0 Q 119.4 300.3 124.8 257.7 Q 130.3 215.2 149.5 175.6 Q 168.9 136.1 212.5 128.8 Z" />
+    <path
+        android:strokeColor="#928878"
+        android:strokeWidth="19"
+        android:fillColor="#00000000"
+        android:pathData="M 225.3 185.4 Q 256.0 176.2 288.3 183.8 Q 320.5 191.5 325.9 223.7 Q 331.2 256.0 325.1 287.5 Q 318.9 318.9 287.5 328.5 Q 256.0 338.1 222.9 330.1 Q 189.9 322.1 186.5 289.1 Q 183.0 256.0 188.9 225.3 Q 194.8 194.8 225.3 185.4 Z" />
+    <path
+        android:fillColor="#C9944F"
+        android:pathData="M 240.4 216.7 a 15.6 15.6 0 1 0 31.2 0 a 15.6 15.6 0 1 0 -31.2 0 Z" />
+    <path
+        android:fillColor="#C9944F"
+        android:pathData="M 279.5 244.4 a 12.0 12.0 0 1 0 24.0 0 a 12.0 12.0 0 1 0 -24.0 0 Z" />
+    <path
+        android:fillColor="#C9944F"
+        android:pathData="M 267.0 289.3 a 13.2 13.2 0 1 0 26.4 0 a 13.2 13.2 0 1 0 -26.4 0 Z" />
+    <path
+        android:fillColor="#C9944F"
+        android:pathData="M 224.4 284.7 a 10.8 10.8 0 1 0 21.6 0 a 10.8 10.8 0 1 0 -21.6 0 Z" />
+    <path
+        android:fillColor="#C9944F"
+        android:pathData="M 200.8 242.7 a 14.4 14.4 0 1 0 28.8 0 a 14.4 14.4 0 1 0 -28.8 0 Z" />
+    <path
+        android:fillColor="#C9944F"
+        android:pathData="M 238.0 256.0 a 18.0 18.0 0 1 0 36.0 0 a 18.0 18.0 0 1 0 -36.0 0 Z" />
+</vector>

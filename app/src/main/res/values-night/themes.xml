@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:03.714789
++ Revised: 	2026/12/01 11:18:03.714789
+-->
+
+<!-- The dark window, matching the dark look's background. -->
+<resources>
+    <style name="Theme.RenarAdmin" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+    <color name="window_background">#FF111318</color>
+</resources>

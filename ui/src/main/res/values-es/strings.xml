@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:09.737593
++ Revised: 	2026/12/01 11:18:09.737593
+-->
+
+<!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
+<resources>
+    <string name="app_name">renar admin</string>
+    <string name="app_description">El panel de renar en tu móvil, abierto con tu huella.</string>
+
+    <string name="welcome_title">Vincula este móvil</string>
+    <string name="welcome_body">Escanea el código de la página Móviles del panel.</string>
+    <string name="welcome_steps">En un ordenador, abre el panel, ve a Móviles, escribe un código de tu autenticador y elige Vincular un móvil.</string>
+    <string name="welcome_scan">Escanear el código</string>
+    <string name="scanning_hint">Apunta la cámara al código de la página Móviles del panel</string>
+    <string name="camera_needed">renar admin necesita la cámara para escanear el código de vinculación.</string>
+    <string name="camera_allow">Permitir la cámara</string>
+    <string name="action_cancel">Cancelar</string>
+
+    <string name="busy_loading">Abriendo…</string>
+    <string name="busy_pairing">Vinculando con el panel…</string>
+    <string name="busy_unlocking">Iniciando sesión…</string>
+
+    <string name="locked_title">renar admin está bloqueado</string>
+    <string name="locked_body">Desbloquea para abrir el panel en %1$s.</string>
+    <string name="locked_unlock">Desbloquear</string>
+
+    <string name="action_retry">Reintentar</string>
+    <string name="action_scan_again">Escanear de nuevo</string>
+    <string name="action_pair_again">Vincular de nuevo</string>
+
+    <string name="problem_no_network">El móvil no tiene conexión. Revisa el wifi o los datos móviles y vuelve a intentarlo.</string>
+    <string name="problem_server_down">No se puede llegar al panel ahora mismo. Vuelve a intentarlo en un momento.</string>
+    <string name="problem_certificate">El certificado del panel no es de confianza, así que no se ha abierto. Esto no se puede saltar. Vuelve a intentarlo más tarde o revisa el servidor.</string>
+    <string name="problem_phone_removed">Este móvil se ha quitado. Vincúlalo de nuevo.</string>
+    <string name="problem_key_invalidated">Se ha añadido una huella nueva a este móvil, así que su clave ya no sirve. Vincúlalo de nuevo.</string>
+    <string name="problem_pairing_refused">El panel ha rechazado el código: puede haber caducado, haberse usado ya o tu cuenta tiene el máximo de móviles. Crea un código nuevo en la página Móviles y escanéalo de nuevo.</string>
+    <string name="problem_not_an_invite">Eso no es un código de vinculación del panel. Escanea el código de la página Móviles del panel.</string>
+    <string name="problem_newer_invite">Ese código es de un panel más nuevo. Actualiza renar admin y vuelve a escanearlo.</string>
+    <string name="problem_not_https">Ese código apunta a un servidor sin HTTPS, así que no se ha usado.</string>
+    <string name="problem_no_screen_lock">Configura primero un bloqueo de pantalla o una huella en este móvil y vuelve a intentarlo.</string>
+    <string name="problem_locked_out">Demasiados intentos. Desbloquea el móvil con su bloqueo de pantalla y vuelve a intentarlo.</string>
+    <string name="problem_cancelled">Se ha cancelado el desbloqueo.</string>
+    <string name="problem_app_failure">Algo ha fallado en renar admin. Vuelve a intentarlo; si sigue pasando, avísanos.</string>
+
+    <string name="reason_timed_out">la petición ha tardado demasiado</string>
+    <string name="reason_not_found">no se ha encontrado el servidor</string>
+    <string name="reason_connection_failed">la conexión ha fallado</string>
+    <string name="reason_too_large">la respuesta era demasiado grande</string>
+    <string name="reason_not_https">el servidor no usaba HTTPS</string>
+    <string name="reason_secure_connection_failed">la conexión segura ha fallado</string>
+    <string name="reason_cut_short">la descarga se ha cortado</string>
+    <string name="reason_server_answered">el servidor ha respondido %1$d</string>
+    <string name="reason_bad_answer">no se ha podido leer la respuesta del servidor</string>
+
+    <string name="update_available">Hay disponible renar admin %1$s.</string>
+    <string name="update_downloading_percent">Descargando renar admin %1$s… %2$d %%</string>
+    <string name="update_downloading_bytes">Descargando renar admin %1$s… %2$s MiB</string>
+    <string name="update_install">Actualizar y reiniciar</string>
+    <string name="update_skip">Saltar esta versión</string>
+    <string name="update_hide">Ocultar</string>
+    <string name="update_checksum_mismatch">La descarga de renar admin %1$s no coincidía con su suma de comprobación, así que no se ha instalado.</string>
+    <string name="update_not_signed">La descarga de renar admin %1$s no está firmada con la clave de publicación de renar admin, así que no se ha instalado.</string>
+    <string name="update_download_failed">No se ha podido descargar renar admin %1$s: %2$s. Vuelve a intentarlo.</string>
+    <string name="update_bad_answer">No se ha podido leer la respuesta sobre actualizaciones.</string>
+    <string name="update_storage_failed">No se ha podido guardar renar admin %1$s en el móvil, así que no se ha instalado. Libera espacio y vuelve a intentarlo.</string>
+    <string name="update_install_failed">No se ha podido instalar renar admin %1$s: %2$s</string>
+    <string name="update_cancelled">Se ha cancelado la descarga de renar admin %1$s.</string>
+    <string name="check_failed">No se han podido buscar actualizaciones: %1$s.</string>
+
+    <string name="status_source">Esta copia se ha compilado desde el código fuente. Actualízala con git pull y una compilación nueva.</string>
+    <string name="status_not_checked">Aún no se ha comprobado.</string>
+    <string name="status_up_to_date">renar admin está al día (comprobado a las %1$s).</string>
+    <string name="status_available">Hay disponible renar admin %1$s (comprobado a las %2$s).</string>
+    <string name="status_skipped">Hay disponible renar admin %1$s; has elegido saltarla (comprobado a las %2$s).</string>
+    <string name="updates_title">Actualizaciones</string>
+    <string name="updates_automatic">Buscar actualizaciones automáticamente</string>
+    <string name="updates_check_now">Comprobar ahora</string>
+    <string name="updates_stop_skipping">Dejar de saltar %1$s</string>
+
+    <string name="about_title">Acerca de renar admin</string>
+    <string name="about_version">Versión %1$s (compilación %2$d)</string>
+    <string name="about_build_release">Versión publicada para %1$s</string>
+    <string name="about_build_source">Compilada desde el código fuente</string>
+    <string name="about_author">Autor</string>
+    <string name="about_made_by">Hecho por Breren</string>
+    <string name="about_breren_logo">Logotipo de Breren</string>
+    <string name="about_license">Licencia</string>
+    <string name="about_read_license">Leer la licencia</string>
+    <string name="about_third_party">Código de terceros</string>
+    <string name="about_links">Enlaces</string>
+    <string name="about_source">Código fuente</string>
+    <string name="about_releases">Versiones publicadas</string>
+    <string name="about_changelog">Registro de cambios</string>
+    <string name="about_issues">Informar de un problema</string>
+    <string name="action_back">Volver</string>
+
+    <string name="switch_production">Producción</string>
+    <string name="switch_development">Desarrollo</string>
+    <string name="switch_menu">Servidores y ajustes</string>
+    <string name="switch_add">Vincular otro panel</string>
+    <string name="switch_forget">Olvidar %1$s en este móvil</string>
+    <string name="switch_about">Acerca de renar admin</string>
+    <string name="switch_lock">Bloquear ahora</string>
+
+    <string name="close_title">¿Cerrar renar admin?</string>
+    <string name="close_confirm">Cerrar</string>
+    <string name="close_stay">Quedarse</string>
+</resources>

@@ -1,0 +1,88 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:03.561399
++ Revised: 	2026/12/01 11:18:03.561399
+*/
+
+/*
+ * Connects the panel's web view to the model: navigations and load problems
+ * from PanelWebViewClient go to AccessController, links to elsewhere go to
+ * the browser. Also hosts the web view in Compose (PanelView): one web view
+ * per open server, (re)loading whenever the model's page visit changes.
+ */
+package com.breren.renar.admin.app
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.webkit.WebView
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.net.toUri
+import com.breren.renar.admin.model.access.AccessController
+import com.breren.renar.admin.model.access.AccessState
+import com.breren.renar.admin.model.access.Problem
+import com.breren.renar.admin.model.logging.Logger
+import com.breren.renar.admin.model.panel.LinkPolicy
+import com.breren.renar.admin.model.servers.PairedServer
+import com.breren.renar.admin.platform.panel.PanelEvents
+import com.breren.renar.admin.platform.panel.PanelHost
+
+/** The web view's events, dispatched to the model and the system. */
+class PanelBridge(
+    private val activity: MainActivity,
+    private val access: AccessController,
+    private val log: Logger,
+) : PanelEvents {
+    override fun pageShown(url: String) = access.pageShown(url)
+
+    override fun sessionEnded(returnUrl: String?) = access.sessionEnded(returnUrl)
+
+    override fun pageProblem(problem: Problem) = access.pageProblem(problem)
+
+    override fun openOutside(url: String) {
+        try {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE))
+        } catch (error: ActivityNotFoundException) {
+            log.warn("no_app_for_link", "scheme" to url.toUri().scheme, "error" to error.message)
+        }
+    }
+}
+
+/** The open server's web view, loading [open]'s page on each new visit. */
+@Composable
+fun PanelView(
+    modifier: Modifier,
+    server: PairedServer,
+    open: AccessState.Open,
+    holder: WebViewHolder,
+) {
+    val container = (LocalContext.current.applicationContext as AdminApplication).container
+    val webView =
+        remember(
+            server.id,
+        ) { container.panels.create(holder.context, server, holder.host).also { holder.current = it } }
+    LaunchedEffect(webView, open.visit) {
+        webView.loadUrl(open.url, LinkPolicy(server).cloudflareHeadersFor(open.url))
+    }
+    DisposableEffect(webView) {
+        onDispose {
+            if (holder.current === webView) holder.current = null
+            webView.stopLoading()
+            webView.destroy()
+        }
+    }
+    AndroidView(factory = { webView }, modifier = modifier)
+}
+
+/** What the web views are made with, and the one on screen (so Back can go to the previous page). */
+class WebViewHolder(
+    val context: MainActivity,
+    val host: PanelHost,
+) {
+    var current: WebView? = null
+}

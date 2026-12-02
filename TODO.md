@@ -1,0 +1,226 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 10:18:08.589686
++ Revised: 	2026/12/02 16:09:19.010467
+-->
+
+# TODO
+
+The planned work: everything here blocks the first release (1.0). Each item
+is self-contained: reading it alone is enough to implement it fully, without
+asking anything. Work top to bottom unless an item says otherwise.
+
+Every item here blocks 1.0 and carries the tag line `[Blocking for 1.0]`, or
+`[Pending manual review]` when its code is done and tested and only a
+one-time human action is left (safeguarding a credential, checking on a
+real phone). "1.0" means the next major version bump (first stable
+release), not the next minor/patch. Anything that doesn't block 1.0 lives
+in `BACKLOG.md` as a light `B<n>` item and is promoted here when it is
+planned. Done or dropped items are deleted, never marked done: history
+lives in git, `CHANGELOG.md` and `docs/design-decisions.md`.
+
+| To do | Backlog |
+|:-----:|:-------:|
+| **5** | **2** |
+
+Next item number: 6
+
+## Index
+
+- [1. Back up the release keys to KeePass and delete the plain copies](#1-back-up-the-release-keys-to-keepass-and-delete-the-plain-copies)
+- [2. Create the public remotes and push the first commit](#2-create-the-public-remotes-and-push-the-first-commit)
+- [3. Check the app on a real phone against dev and prod](#3-check-the-app-on-a-real-phone-against-dev-and-prod)
+- [4. Publish the first release and update a phone from N to N+1](#4-publish-the-first-release-and-update-a-phone-from-n-to-n1)
+- [5. Point the backend README at this app](#5-point-the-backend-readme-at-this-app)
+
+## Adding an item
+
+- Write for someone who has never seen the conversation: what happens today,
+  what should happen instead, and why each non-obvious decision was made.
+- Be concrete: real file paths, names, sizes, colours, keys. No open "maybe";
+  if the implementer must choose, say how to choose and how to check.
+- Use the template below. Implementation is a numbered list of steps in the
+  order to do them; Done when is a checklist.
+- Number it with "Next item number" above, then increase that number.
+- File order is priority: the first item is the next one to do.
+- Numbers ascend in file order. Deleting leaves a gap; when adding at the top
+  or moving an item breaks the order, renumber every item in file order (from
+  the lowest number in use) and update every reference to them.
+- Keep the Index in file order: one `- [<n>. title](#anchor)` line per item;
+  update it whenever an item is added, retitled, moved or deleted.
+- Keep the count table above the Index equal to the items here and in
+  `BACKLOG.md`, in both files; update it whenever an item is added, deleted,
+  promoted or parked.
+- Screenshots go in `docs/todo/<n>-<slug>.png`, linked from the item.
+- Split anything bigger than one sitting into items that ship alone.
+
+## Implementing an item
+
+1. Read the whole item and every file it names; check `git status` first.
+2. If the code has drifted from the item, adapt and note it; if the item
+   contradicts a newer decision, ask before building.
+3. Do the Implementation steps in order.
+4. Write the listed tests, plus any others the change needs.
+5. Lint, format, update file headers and run every test group until clean
+   (`./gradlew build`, then `./gradlew connectedDebugAndroidTest` on an
+   emulator).
+6. For visible changes, run the app and check it in the states the item names.
+7. Update the listed docs; write the changelog line when committing.
+8. Tick every Done when line, with evidence.
+9. Delete the item, its Index line and its screenshots; add follow-up work as
+   new items (here if it's planned, in `BACKLOG.md` if not).
+
+## Template
+
+```markdown
+## <n>. <short imperative title>
+
+**Why:** what happens today and what is wrong with it.
+**Goal:** the result, as the user will see it.
+
+### Behaviour
+- One bullet per case, edge cases included.
+
+### Out of scope
+- What this item deliberately doesn't change.
+
+### Implementation
+1. `<path>`: what changes and why.
+
+### Tests
+- `<test file>`: each case and what it proves.
+
+### Docs
+- `<doc file>`: what to change. Changelog: "<line>".
+
+### Done when
+- [ ] Checkable result.
+```
+
+---
+
+## 1. Back up the release keys to KeePass and delete the plain copies
+
+`[Pending manual review]`
+
+**Copies for the backup (2026-12-02):** every renar key still waiting for KeePass is also in `~/Desktop/claudeshareme/renar-release-keys/` (admin, backend and frontend minisign keys, the admin keystore and its `.pass.gpg`). After saving them in KeePass, delete that folder as well (`shred -u ~/Desktop/claudeshareme/renar-release-keys/*`, then remove the folder).
+
+**Why:** the two minisign keys and the Android signing keystore were made on
+the dev PC in `~/.release-keys`. The minisign signing key is also there
+GPG-encrypted (for unattended signing), and the keystore's password only
+GPG-encrypted, but the plain minisign files stay until a backup exists.
+Losing the Android keystore means no update can ever replace an installed
+copy; losing both minisign keys means installed copies refuse every update.
+**Goal:** every key has a copy in the owner's KeePass, and no secret is left
+in a plain file.
+
+### Behaviour
+- KeePass holds four entries, each with the file attached:
+  `renar-admin-release-signing.key` (minisign, key id `66216bf3230ae11f`),
+  `renar-admin-release-backup.key` (minisign, key id `f63affbae8b1a6e9`),
+  `renar-admin-android-release.p12` (alias `renar-admin`, certificate
+  SHA-256 `48:BA:83:F6:D3:10:9E:C3:C1:5E:0B:CC:31:E7:DD:19:A6:FE:0A:18:70:F9:95:0D:DC:C0:BE:D4:A6:48:53:71`)
+  and its password (decrypt with
+  `gpg -d ~/.release-keys/renar-admin-android-release.pass.gpg`; the same
+  password opens the store and the key).
+- The backup minisign key lives **only** in KeePass afterwards.
+
+### Out of scope
+- Rotating any key.
+
+### Implementation
+1. Attach the four files and the password to KeePass entries, save and
+   close KeePass, reopen it and check each attachment opens.
+2. Check the encrypted signing key still decrypts:
+   `gpg -d ~/.release-keys/renar-admin-release-signing.key.gpg | wc -c`.
+3. Delete the plain minisign keys:
+   `shred -u ~/.release-keys/renar-admin-release-signing.key ~/.release-keys/renar-admin-release-backup.key`
+   (on Windows without `shred`, `cipher /w` the folder after deleting them).
+4. Keep `renar-admin-android-release.p12` and
+   `renar-admin-android-release.pass.gpg` (the release script needs them).
+
+### Done when
+- [ ] KeePass holds all four entries and opens each.
+- [ ] `ls ~/.release-keys/renar-admin-*` shows only `.key.gpg`, `.p12` and `.pass.gpg` files.
+
+## 2. Create the public remotes and push the first commit
+
+`[Pending manual review]`
+
+**Why:** the repo exists only on the dev PC, with no commit yet.
+**Goal:** `main` on GitHub, GitLab and Codeberg, public.
+
+### Implementation
+1. Review `git status`, then make the first commit (`[A] renar admin app`).
+2. Create `Ran-n/renar-admin` as **public** on GitHub, GitLab and Codeberg,
+   default branch `main`. The app looks for updates at
+   `https://api.github.com/repos/Ran-n/renar-admin/releases/latest` and
+   `https://gitlab.com/api/v4/projects/Ran-n%2Frenar-admin/releases/permalink/latest`,
+   so the names must be exactly these.
+3. `git remote add github git@github.com:Ran-n/renar-admin.git` (and
+   `gitlab`, `codeberg` the same way), then push `main` to each.
+
+### Done when
+- [ ] The three forges show the commit; each repo is public.
+
+## 3. Check the app on a real phone against dev and prod
+
+`[Pending manual review]`
+
+**Why:** the emulator has no real fingerprint sensor or StrongBox and can't
+reach prod's Cloudflare Access; item 52's Done-when needs a real phone.
+**Goal:** the app works on the owner's phone with both servers.
+
+### Implementation
+1. Install the debug build: `./gradlew installDebug` with the phone on USB.
+2. On dev (`https://<dev-host>:<port>`): on the panel's **Phones** page,
+   pair, close the app, open it with the fingerprint, change a setting.
+3. On prod: pair, check the switch shows prod in its own colour.
+4. Leave the app for more than 5 minutes: it asks for the fingerprint again.
+5. Enrol a new fingerprint in Android's settings: the app asks to pair again.
+6. Remove the phone on the panel's **Phones** page: the app says "This phone
+   was removed. Pair it again".
+
+### Done when
+- [ ] Every step above behaves as written.
+
+## 4. Publish the first release and update a phone from N to N+1
+
+`[Pending manual review]`
+
+**Why:** the app looks for updates on GitHub and GitLab; until a release
+is published there, no phone can update itself.
+**Goal:** a tag gives a signed APK with `.b3` and `.minisig`, the server
+offers it, and the phone installs it itself.
+
+### Implementation
+1. Bump `renarAdminVersion` in `gradle.properties`, promote the changelog's
+   `[Unreleased]`, commit, tag `v<version>` and push the tag (the forges'
+   CI makes a draft release with the unsigned APK and its attestation).
+2. On the dev PC, from the tag's checkout:
+   `packaging/android/sign-release.sh` (signs the APK with the release
+   keystore, writes `dist/renar-admin-<version>-android-universal-portable.apk`
+   with its `.b3` and `.minisig`; asks for the GPG passphrase).
+3. Attach the three files to each forge's draft release and publish it.
+4. Install version N on the phone, publish N+1, open **About ›
+   Check now**, update.
+
+### Done when
+- [ ] The phone updates itself from N to N+1.
+- [ ] The release is on the three forges with its `.b3` and `.minisig`.
+
+## 5. Point the backend README at this app
+
+`[Pending manual review]`
+
+**Why:** renar-backend's README describes the **Phones** page but not where
+the app is.
+**Goal:** a line there links this repo.
+
+### Implementation
+1. In renar-backend's `README.md`, under "Setting up admin sign-in", after
+   the Phones page paragraph: "The phone app is
+   [renar-admin](https://github.com/Ran-n/renar-admin)."
+
+### Done when
+- [ ] The line is in renar-backend's README.

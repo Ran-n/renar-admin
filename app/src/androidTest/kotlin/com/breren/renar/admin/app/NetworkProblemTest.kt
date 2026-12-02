@@ -1,0 +1,88 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:03.113178
++ Revised: 	2026/12/01 11:18:03.113178
+*/
+
+/*
+ * Each network problem gets its own message with Try again: a server whose
+ * certificate the phone doesn't trust (a real HTTPS server with a
+ * self-signed certificate; the app never lets it through), a server that
+ * isn't there, and a panel page that stops loading.
+ */
+package com.breren.renar.admin.app
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.breren.renar.admin.model.access.AccessState
+import com.breren.renar.admin.model.access.Problem
+import com.breren.renar.admin.ui.shared.TestTags
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.tls.HandshakeCertificates
+import okhttp3.tls.HeldCertificate
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class NetworkProblemTest {
+    private val compose = createEmptyComposeRule()
+    private val harness = AppHarness { compose.waitForIdle() }
+
+    @get:Rule
+    val rules: RuleChain = RuleChain.outerRule(compose).around(harness)
+
+    @Test
+    fun anUntrustedCertificateIsRefusedAndCantBeSkipped() {
+        val certificate = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
+        val https = MockWebServer()
+        https.useHttps(
+            HandshakeCertificates
+                .Builder()
+                .heldCertificate(certificate)
+                .build()
+                .sslSocketFactory(),
+            false,
+        )
+        https.start()
+        try {
+            val invite = """{"v":1,"server":"${https.url("/admin-test").toString().trimEnd('/')}","code":"c"}"""
+            AppHarness.onMain { harness.container.access.scanned(invite) }
+
+            harness.waitFor("the certificate problem") { harness.state == AccessState.Welcome(Problem.CERTIFICATE) }
+            compose.onNodeWithText("This can't be skipped", substring = true).assertIsDisplayed()
+            compose.onNodeWithText("Try again").assertIsDisplayed()
+            assertEquals("the app never sent a request past the handshake", 0, https.requestCount)
+        } finally {
+            https.shutdown()
+        }
+    }
+
+    @Test
+    fun aServerThatIsntThereSaysSo() {
+        val invite = harness.panel.invite()
+        harness.panel.stop()
+
+        AppHarness.onMain { harness.container.access.scanned(invite) }
+
+        harness.waitFor("the server problem") { harness.state == AccessState.Welcome(Problem.SERVER_DOWN) }
+        compose.onNodeWithTag(TestTags.PROBLEM).assertIsDisplayed()
+        compose.onNodeWithText("The panel can't be reached right now. Try again in a moment.").assertIsDisplayed()
+    }
+
+    @Test
+    fun aPageThatStopsLoadingShowsTheProblemOverThePanel() {
+        harness.pairAndOpen()
+        harness.panel.stop()
+
+        harness.click("users")
+
+        harness.waitFor("the page problem") { (harness.state as? AccessState.Open)?.problem == Problem.SERVER_DOWN }
+        compose.onNodeWithText("Try again").assertIsDisplayed()
+    }
+}

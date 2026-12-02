@@ -1,0 +1,30 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 10:18:08.396243
++ Revised: 	2026/12/01 11:18:18.840911
+-->
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- Pair the phone with a renar server by scanning the code on the panel's **Phones** page; the phone makes its own key, kept in the phone's secure hardware
+- Open the panel with a fingerprint, face or the phone's screen lock; when the 8-hour session ends the app asks again and returns to the same page
+- The app locks after more than 5 minutes in the background, and locking signs the panel out
+- Several servers (prod and dev) with a switch at the top, coloured by kind so dev never looks like prod
+- A removed phone, or a key Android invalidated after a new fingerprint, says so and offers to pair again
+- Separate messages, each with **Try again**, for no network, server down and certificate errors; a certificate error can't be skipped
+- Only the paired server's admin pages open inside the app; every other link opens in the browser. File upload and downloads work
+- **Back** goes to the previous page, then asks before closing
+- Light and dark follow the phone; English and Spanish
+- The screen is kept out of screenshots and the recent-apps preview, and nothing goes into Android backups
+- **About** with name, version and build, author, Breren, license and links
+- Updates from GitHub and GitLab, asked at once (the newest wins): a newer version is offered on every screen, its signature and BLAKE3 checksum are checked before Android's installer is shown, and an older version is never offered
+- The source is public; nothing about a server is in the code or the APK (the pairing QR code carries it), and a test keeps it that way
+- `renar-admin-sign`, the release signing tool (minisign-format signatures, BLAKE3 checksums, release file names)

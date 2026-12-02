@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:08.921177
++ Revised: 	2026/12/01 11:18:08.921177
+-->
+
+<!-- Textos del aviso de desbloqueo del sistema (BiometricSigner). -->
+<resources>
+    <string name="unlock_title">Desbloquear renar admin</string>
+    <string name="unlock_subtitle">Confirma que eres tú para abrir el panel</string>
+    <string name="unlock_cancel">Cancelar</string>
+</resources>

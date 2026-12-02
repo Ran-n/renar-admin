@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:08.880898
++ Revised: 	2026/12/01 11:18:08.880898
+-->
+
+<!-- The system unlock prompt's texts (BiometricSigner). Every key is also in values-es. -->
+<resources>
+    <string name="unlock_title">Unlock renar admin</string>
+    <string name="unlock_subtitle">Confirm it\'s you to open the panel</string>
+    <string name="unlock_cancel">Cancel</string>
+</resources>

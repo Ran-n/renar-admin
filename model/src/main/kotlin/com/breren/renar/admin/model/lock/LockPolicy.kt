@@ -1,0 +1,42 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:06.753267
++ Revised: 	2026/12/01 11:18:06.753267
+*/
+
+/*
+ * When the app locks: after it has been in the background for more than
+ * five minutes. A lock ends the panel session (the cookie is cleared) and
+ * the next look at the app asks for the fingerprint again. The app tells
+ * the policy when it goes to the background and comes back
+ * (app/AppLifecycleWatcher.kt); the clock is injected so tests set the time.
+ */
+package com.breren.renar.admin.model.lock
+
+import com.breren.renar.admin.model.time.Clock
+import java.time.Duration
+import java.time.Instant
+
+/** Decides whether coming back to the app needs a new unlock. */
+class LockPolicy(
+    private val clock: Clock,
+    private val timeout: Duration = DEFAULT_TIMEOUT,
+) {
+    private var backgroundSince: Instant? = null
+
+    /** The app went to the background now. */
+    fun wentToBackground() {
+        backgroundSince = clock.now()
+    }
+
+    /** The app came back now; true when it was away longer than the timeout (the caller then locks). */
+    fun cameBackNeedsLock(): Boolean {
+        val since = backgroundSince ?: return false
+        backgroundSince = null
+        return Duration.between(since, clock.now()) > timeout
+    }
+
+    companion object {
+        val DEFAULT_TIMEOUT: Duration = Duration.ofMinutes(5)
+    }
+}

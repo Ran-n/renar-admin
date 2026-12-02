@@ -1,0 +1,164 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:07.969125
++ Revised: 	2026/12/01 11:18:07.969125
+*/
+
+/*
+ * The check asks GitHub and GitLab at once: the newest version either
+ * offers wins, a tie goes to GitHub, one forge down doesn't hide the other,
+ * both down names both reasons, a hanging forge times out, and an answer
+ * is read the way each forge writes it.
+ */
+package com.breren.renar.admin.model.update
+
+import com.breren.renar.admin.model.RecordingSink
+import com.breren.renar.admin.model.TestClock
+import com.breren.renar.admin.model.update.signature.TestSigner
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import java.io.File
+
+class ForgeCheckTest {
+    private val signer = TestSigner()
+    private val server = FakeReleaseServer(signer)
+    private val clock = TestClock()
+    private val sink = RecordingSink()
+    private val apk = ByteArray(1000) { it.toByte() }
+    private val copy =
+        RunningCopy(BuildKind.Release(ReleaseTarget.ANDROID_UNIVERSAL), Version(1, 0, 0), listOf(signer.key))
+
+    private fun updater(source: UpdateSource): Updater =
+        Updater(
+            copy,
+            FakeReleaseServer.FORGES,
+            source,
+            VerifiedDownload(File("unused"), clock, sink.logger()),
+            RecordingInstaller(),
+            sink.logger(),
+        )
+
+    private suspend fun check(source: UpdateSource = server) = updater(source).check(null, clock.now())
+
+    private suspend fun offered(): ReleaseOffer = (check() as UpdateStatus.Available).offer
+
+    @Test
+    fun `both forges are asked and the newest wins`() =
+        runTest {
+            server.publish("1.1.0", apk, forges = listOf(Forges.GITHUB))
+            server.publish("1.2.0", apk, forges = listOf(Forges.GITLAB))
+
+            val offer = offered()
+
+            assertEquals(Version(1, 2, 0), offer.version)
+            assertEquals("GitLab", offer.source)
+            assertEquals(listOf("GitHub", "GitLab"), server.requests.sorted())
+        }
+
+    @Test
+    fun `a tie goes to GitHub`() =
+        runTest {
+            server.publish("1.1.0", apk)
+
+            assertEquals("GitHub", offered().source)
+        }
+
+    @Test
+    fun `one forge down does not hide the other`() =
+        runTest {
+            server.publish("1.1.0", apk)
+            server.failures["GitHub"] = UpdateFailure.Network(NetworkReason.ServerAnswered(TOO_MANY))
+
+            assertEquals("GitLab", offered().source)
+        }
+
+    @Test
+    fun `both down names both reasons in order`() =
+        runTest {
+            server.failures["GitHub"] = UpdateFailure.Network(NetworkReason.ServerAnswered(TOO_MANY))
+            server.failures["GitLab"] = UpdateFailure.Network(NetworkReason.TimedOut)
+
+            val expected =
+                UpdateFailure.AllSources(
+                    listOf(
+                        SourceFailure("GitHub", UpdateFailure.Network(NetworkReason.ServerAnswered(TOO_MANY))),
+                        SourceFailure("GitLab", UpdateFailure.Network(NetworkReason.TimedOut)),
+                    ),
+                )
+            assertEquals(UpdateStatus.Failed(expected), check())
+        }
+
+    @Test
+    fun `a hanging forge times out and the other still counts`() =
+        runTest {
+            server.publish("1.1.0", apk)
+            val hanging =
+                object : UpdateSource by server {
+                    override suspend fun latest(forge: Forge): String =
+                        if (forge == Forges.GITHUB) awaitCancellation() else server.latest(forge)
+                }
+
+            val status = check(hanging) as UpdateStatus.Available
+
+            assertEquals("GitLab", status.offer.source)
+        }
+
+    @Test
+    fun `an unreadable answer names the field`() =
+        runTest {
+            server.answers["GitHub"] = """{"tag_name":"v1.1.0","html_url":"https://github.com/r"}"""
+            server.answers["GitLab"] = """{"tag_name":"v1.1.0","assets":{"links":[]}}"""
+
+            val reasons = ((check() as UpdateStatus.Failed).failure as UpdateFailure.AllSources).reasons
+            assertEquals(UpdateFailure.BadAnswer("missing field: assets"), reasons[0].failure)
+            assertEquals(UpdateFailure.BadAnswer("missing field: _links.self"), reasons[1].failure)
+        }
+
+    @Test
+    fun `a release without its signature is no offer`() {
+        val name = ReleaseTarget.assetName("1.1.0")
+        val answer =
+            FakeReleaseServer
+                .answer(Forges.GITHUB, "1.1.0", name, "${FakeReleaseServer.FILES}/$name")
+                .replace("$name.minisig", "$name.sig")
+
+        assertNull(ReleaseOfferReader.read(Forges.GITHUB, answer))
+    }
+
+    @Test
+    fun `tags read with or without a v, and GitLab falls back to url`() {
+        val name = ReleaseTarget.assetName("2.0.0")
+        val links =
+            listOf(name, "$name.b3", "$name.minisig").joinToString(",") { """{"name":"$it","url":"https://f/$it"}""" }
+        val answer = """{"tag_name":"2.0.0","_links":{"self":"https://p"},"assets":{"links":[$links]}}"""
+
+        val offer = ReleaseOfferReader.read(Forges.GITLAB, answer)!!
+
+        assertEquals(Version(2, 0, 0), offer.version)
+        assertEquals("https://f/$name.minisig", offer.signatureUrl)
+    }
+
+    @Test
+    fun `a tag that is not a version is refused`() {
+        assertThrows<OfferException> {
+            ReleaseOfferReader.read(Forges.GITHUB, """{"tag_name":"latest","html_url":"h","assets":[]}""")
+        }
+    }
+
+    @Test
+    fun `the forges are the public repository's`() {
+        assertEquals("https://api.github.com/repos/Ran-n/renar-admin/releases/latest", Forges.GITHUB.latestUrl)
+        assertEquals(
+            "https://gitlab.com/api/v4/projects/Ran-n%2Frenar-admin/releases/permalink/latest",
+            Forges.GITLAB.latestUrl,
+        )
+    }
+
+    private companion object {
+        const val TOO_MANY = 429
+    }
+}

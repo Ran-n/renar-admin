@@ -1,0 +1,71 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/01 11:18:06.381645
+#+ Revised: 	2026/12/01 11:18:06.381645
+# ------------------------------------------------------------------------------
+
+# detekt settings on top of its defaults (--build-upon-default-config): the
+# clean-code numbers every renar-admin module follows. A function may hold
+# 40 code lines, 4 parameters, nesting 3 deep and complexity 10; a single
+# flat `when` whose branches are one-liners is exempt from the complexity
+# count. File length (500) and Boolean flag parameters are checked by the
+# sourceSizeCheck task (build-logic/src/main/kotlin/SourceSizeCheck.kt).
+
+complexity:
+  LongMethod:
+    active: true
+    threshold: 41
+  LongParameterList:
+    active: true
+    functionThreshold: 5
+    constructorThreshold: 7
+    ignoreDefaultParameters: false
+    ignoreDataClasses: true
+  NestedBlockDepth:
+    active: true
+    threshold: 4
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 11
+    ignoreSimpleWhenEntries: true
+  ComplexCondition:
+    active: true
+    threshold: 4
+  # A controller exposes one function per action the person can take; the
+  # clean-code rules cap file length (500 lines), not the number of functions.
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 20
+    thresholdInClasses: 20
+    thresholdInObjects: 20
+    thresholdInInterfaces: 11
+    thresholdInEnums: 11
+    ignorePrivate: true
+
+naming:
+  FunctionNaming:
+    active: true
+    ignoreAnnotated: ['Composable']
+
+style:
+  MaxLineLength:
+    active: true
+    maxLineLength: 120
+  MagicNumber:
+    active: true
+    ignoreAnnotated: ['Composable', 'Preview']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/*.kts']
+  ForbiddenComment:
+    active: true
+  # Guard clauses are the house style (fail fast, early returns), so they
+  # don't count against the return and throw limits.
+  ReturnCount:
+    active: true
+    max: 2
+    excludeGuardClauses: true
+  ThrowsCount:
+    active: true
+    max: 2
+    excludeGuardClauses: true

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:08.307820
++ Revised: 	2026/12/01 11:18:08.307820
+-->
+
+<!--
+  The permissions :platform's own code needs (network calls and telling "no
+  network" from "server down"); they merge into :app's manifest, which also
+  declares them with the rest. Components live in :app.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+</manifest>

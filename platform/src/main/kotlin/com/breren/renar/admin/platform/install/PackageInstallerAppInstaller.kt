@@ -1,0 +1,139 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:08.390492
++ Revised: 	2026/12/01 11:18:08.390492
+*/
+
+/*
+ * Installs a verified update through Android's PackageInstaller: the APK is
+ * written into an install session (and synced), the session committed, and
+ * the system's confirmation shown when Android asks for it (it always does
+ * for an app that isn't a store; the first time it also asks to allow
+ * installs from renar admin). Android itself checks the APK is signed with
+ * the same certificate as the installed app. On success Android replaces
+ * the app and shows "Open". Verification happens before this (model's
+ * Updater); nothing unverified reaches here.
+ */
+package com.breren.renar.admin.platform.install
+
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageInstaller
+import android.os.Build
+import androidx.core.content.ContextCompat
+import androidx.core.content.IntentCompat
+import com.breren.renar.admin.model.logging.Logger
+import com.breren.renar.admin.model.update.AppInstaller
+import com.breren.renar.admin.model.update.UpdateException
+import com.breren.renar.admin.model.update.UpdateFailure
+import com.breren.renar.admin.platform.keys.ActivityHolder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+/** [AppInstaller] using PackageInstaller sessions. */
+class PackageInstallerAppInstaller(
+    private val context: Context,
+    private val activities: ActivityHolder,
+    private val log: Logger,
+) : AppInstaller {
+    override suspend fun install(apk: File) {
+        val installer = context.packageManager.packageInstaller
+        val sessionId = withContext(Dispatchers.IO) { writeSession(installer, apk) }
+        log.info("install_session_written", "bytes" to apk.length())
+        withContext(Dispatchers.Main) { commit(installer, sessionId) }
+    }
+
+    private fun writeSession(
+        installer: PackageInstaller,
+        apk: File,
+    ): Int {
+        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+        params.setAppPackageName(context.packageName)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
+        }
+        val sessionId = installer.createSession(params)
+        try {
+            installer.openSession(sessionId).use { session -> copyInto(session, apk) }
+        } catch (error: IOException) {
+            installer.abandonSession(sessionId)
+            log.error("install_session_failed", error)
+            throw UpdateException(UpdateFailure.Install(error.message.orEmpty()), error)
+        }
+        return sessionId
+    }
+
+    private fun copyInto(
+        session: PackageInstaller.Session,
+        apk: File,
+    ) {
+        session.openWrite(SESSION_ENTRY, 0, apk.length()).use { out ->
+            apk.inputStream().use { it.copyTo(out) }
+            session.fsync(out)
+        }
+    }
+
+    private suspend fun commit(
+        installer: PackageInstaller,
+        sessionId: Int,
+    ) = suspendCancellableCoroutine { continuation ->
+        val action = "${context.packageName}.INSTALL_STATUS.$sessionId"
+        val receiver =
+            object : BroadcastReceiver() {
+                override fun onReceive(
+                    receiverContext: Context,
+                    intent: Intent,
+                ) {
+                    val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+                    if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) return confirm(intent)
+                    context.unregisterReceiver(this)
+                    if (status == PackageInstaller.STATUS_SUCCESS) {
+                        log.info("install_done")
+                        continuation.resume(Unit)
+                    } else {
+                        val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
+                        log.error("install_refused", null, "status" to status, "message" to message)
+                        continuation.resumeWithException(UpdateException(UpdateFailure.Install(message)))
+                    }
+                }
+            }
+        ContextCompat.registerReceiver(context, receiver, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED)
+        continuation.invokeOnCancellation {
+            context.unregisterReceiver(receiver)
+            installer.abandonSession(sessionId)
+        }
+        val intent = Intent(action).setPackage(context.packageName)
+        val pending =
+            PendingIntent.getBroadcast(
+                context,
+                sessionId,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+            )
+        installer.openSession(sessionId).use { it.commit(pending.intentSender) }
+    }
+
+    /** Shows the system's "Do you want to install this update?" screen. */
+    private fun confirm(status: Intent) {
+        val confirmation = IntentCompat.getParcelableExtra(status, Intent.EXTRA_INTENT, Intent::class.java) ?: return
+        val activity = activities.current
+        log.info("install_confirmation_shown")
+        if (activity != null) {
+            activity.startActivity(confirmation)
+        } else {
+            context.startActivity(confirmation.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
+    private companion object {
+        const val SESSION_ENTRY = "renar-admin.apk"
+    }
+}

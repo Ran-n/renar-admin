@@ -1,0 +1,12 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:05.920295
++ Revised: 	2026/12/01 11:18:05.920295
+-->
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" role="img" aria-label="renar admin icon: a white padlock on blue">
+  <rect width="108" height="108" rx="24" fill="#3E5F8A"/>
+  <path d="M 42 50 L 42 42 A 12 12 0 0 1 66 42 L 66 50" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+  <path d="M 36 50 L 72 50 L 72 76 L 36 76 Z" fill="#FFFFFF"/>
+  <path d="M 51 58 L 57 58 L 57 70 L 51 70 Z" fill="#3E5F8A"/>
+</svg>

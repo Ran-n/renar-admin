@@ -1,0 +1,25 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/01 11:18:02.834281
+#+ Revised: 	2026/12/01 11:18:37.262387
+# ------------------------------------------------------------------------------
+
+# Build output and machine-local files; nothing secret is ever written into
+# the repository (release keys live in ~/.release-keys, see README).
+.gradle/
+.kotlin/
+build/
+dist/
+local.properties
+*.iml
+.idea/
+captures/
+*.apk
+*.aab
+*.jks
+*.p12
+*.keystore
+*.key
+
+# jqwik keeps its last failing samples here, per machine.
+.jqwik-database

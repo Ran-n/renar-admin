@@ -1,0 +1,199 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:07.449943
++ Revised: 	2026/12/01 11:18:07.449943
+*/
+
+/*
+ * The update check and the proven install, in the order the in-app updater
+ * rule sets: ask every forge for its latest release at the same time, take
+ * the newest any of them offers (a tie goes to the earlier forge; a forge
+ * that fails is ignored while another answers), decide whether to offer
+ * it; to install, fetch the `.b3` and `.minisig`, check the signature's
+ * statement for this version, file name and hash before one byte of the APK
+ * is requested, then download and verify it (VerifiedDownload.kt) and hand
+ * it to the system installer. The screen state around it is
+ * UpdateController.kt.
+ */
+package com.breren.renar.admin.model.update
+
+import com.breren.renar.admin.model.logging.Logger
+import com.breren.renar.admin.model.update.signature.B3Line
+import com.breren.renar.admin.model.update.signature.Minisign
+import com.breren.renar.admin.model.update.signature.ReleaseKey
+import com.breren.renar.admin.model.update.signature.SignatureException
+import com.breren.renar.admin.model.update.signature.Statement
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withTimeout
+import java.time.Instant
+
+/** What a check found. */
+sealed interface UpdateStatus {
+    /** Built from source: never checks. */
+    data object SourceBuild : UpdateStatus
+
+    data object NotChecked : UpdateStatus
+
+    data class UpToDate(
+        val checkedAt: Instant,
+    ) : UpdateStatus
+
+    data class Available(
+        val offer: ReleaseOffer,
+        val checkedAt: Instant,
+    ) : UpdateStatus
+
+    /** A newer version the person chose to skip. */
+    data class Skipped(
+        val version: Version,
+        val checkedAt: Instant,
+    ) : UpdateStatus
+
+    data class Failed(
+        val failure: UpdateFailure,
+    ) : UpdateStatus
+}
+
+/** Whether an offered release is offered to this copy. */
+object UpdateDecision {
+    /** Newer than [current], not a pre-release unless [current] is one, and not skipped. */
+    fun decide(
+        current: Version,
+        offer: ReleaseOffer?,
+        skipped: Version?,
+        now: Instant,
+    ): UpdateStatus {
+        val candidate = offer?.takeIf { it.version > current && (!it.version.isPreRelease || current.isPreRelease) }
+        return when {
+            candidate == null -> UpdateStatus.UpToDate(now)
+            skipped != null && skipped >= candidate.version -> UpdateStatus.Skipped(candidate.version, now)
+            else -> UpdateStatus.Available(candidate, now)
+        }
+    }
+}
+
+/** Which copy is running: its build, its version and the keys it trusts. */
+class RunningCopy(
+    val build: BuildKind,
+    val version: Version,
+    val keys: List<ReleaseKey>,
+)
+
+/** Checks for and installs updates. */
+class Updater(
+    private val copy: RunningCopy,
+    private val forges: List<Forge>,
+    private val source: UpdateSource,
+    private val download: VerifiedDownload,
+    private val installer: AppInstaller,
+    private val log: Logger,
+) {
+    /** Asks every forge at once; a failure is a [UpdateStatus.Failed], never thrown. */
+    suspend fun check(
+        skipped: Version?,
+        now: Instant,
+    ): UpdateStatus {
+        if (copy.build == BuildKind.Source) return UpdateStatus.SourceBuild
+        val answers = coroutineScope { forges.map { forge -> async { ask(forge) } }.awaitAll() }
+        val failures = answers.mapNotNull { it.failure }
+        if (failures.size == answers.size) {
+            log.warn("check_failed", "reasons" to failures)
+            return UpdateStatus.Failed(UpdateFailure.AllSources(failures))
+        }
+        val newest = answers.mapNotNull { it.offer }.fold(null, ::newer)
+        return UpdateDecision.decide(copy.version, newest, skipped, now).also {
+            log.info("check_done", "status" to it::class.simpleName, "source" to newest?.source)
+        }
+    }
+
+    /** One forge's answer: its offer (null when it has no complete build), or why it failed. */
+    private class Answer(
+        val offer: ReleaseOffer?,
+        val failure: SourceFailure?,
+    )
+
+    private suspend fun ask(forge: Forge): Answer =
+        try {
+            val body = withTimeout(CHECK_TIMEOUT_MILLIS) { source.latest(forge) }
+            Answer(ReleaseOfferReader.read(forge, body), null)
+        } catch (error: UpdateException) {
+            Answer(null, SourceFailure(forge.name, error.failure))
+        } catch (error: OfferException) {
+            log.warn("answer_unreadable", "source" to forge.name, "detail" to error.message)
+            Answer(null, SourceFailure(forge.name, UpdateFailure.BadAnswer(error.message.orEmpty())))
+        } catch (_: TimeoutCancellationException) {
+            Answer(null, SourceFailure(forge.name, UpdateFailure.Network(NetworkReason.TimedOut)))
+        }
+
+    /** The newer of two offers; on a tie, the earlier forge's ([kept]). */
+    private fun newer(
+        kept: ReleaseOffer?,
+        next: ReleaseOffer,
+    ): ReleaseOffer = if (kept == null || next.version > kept.version) next else kept
+
+    /** Proves, downloads, verifies and installs [offer]; on any failure [UpdateException], and nothing installed. */
+    suspend fun install(
+        offer: ReleaseOffer,
+        cancel: CancelFlag,
+        progress: DownloadProgress,
+    ) {
+        val proof = prove(offer)
+        log.info("download_started", "version" to offer.version)
+        val file = download.fetch({ source.download(offer.apkUrl) }, proof, cancel, progress)
+        try {
+            if (cancel.isCancelled) throw UpdateException(UpdateFailure.Cancelled)
+            installer.install(file)
+            log.info("installed", "version" to offer.version)
+        } finally {
+            if (file.exists() && !file.delete()) log.warn("download_not_deleted", "file" to file.name)
+        }
+    }
+
+    /** The `.b3` and `.minisig`, checked for this version, asset name and hash before the APK is asked for. */
+    private suspend fun prove(offer: ReleaseOffer): DownloadProof {
+        val b3 = B3Line.hash(source.text(offer.checksumUrl, SMALL_FILE_LIMIT))
+        if (b3 == null) {
+            log.error("checksum_file_unreadable", null, "version" to offer.version)
+            throw UpdateException(UpdateFailure.ChecksumMismatch)
+        }
+        val signature = signatureText(offer)
+        return try {
+            val (sig, key) =
+                Minisign.checkStatement(
+                    signature,
+                    Statement(offer.version.toString(), offer.assetName, b3),
+                    copy.keys,
+                )
+            DownloadProof(b3, sig, key)
+        } catch (error: SignatureException) {
+            log.error("signature_refused", error, "version" to offer.version)
+            throw UpdateException(UpdateFailure.NotSigned, error)
+        }
+    }
+
+    /** The `.minisig` text; a missing one (404) means the release isn't signed. */
+    private suspend fun signatureText(offer: ReleaseOffer): String =
+        try {
+            source.text(offer.signatureUrl, SMALL_FILE_LIMIT)
+        } catch (error: UpdateException) {
+            val missing = error.failure == UpdateFailure.Network(NetworkReason.ServerAnswered(NOT_FOUND))
+            if (missing) log.error("signature_missing", error, "version" to offer.version)
+            throw if (missing) UpdateException(UpdateFailure.NotSigned, error) else error
+        }
+
+    companion object {
+        /** `.b3` and `.minisig` files are capped at 1 KiB. */
+        const val SMALL_FILE_LIMIT = 1024
+
+        /** The latest-release answer is capped at 1 MiB. */
+        const val ANSWER_LIMIT = 1024 * 1024
+
+        /** A whole check of one forge. */
+        const val CHECK_TIMEOUT_MILLIS = 30_000L
+
+        private const val NOT_FOUND = 404
+    }
+}

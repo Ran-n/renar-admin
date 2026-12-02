@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:09.709480
++ Revised: 	2026/12/01 11:18:09.709480
+-->
+
+<!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
+<resources>
+    <string name="app_name">renar admin</string>
+    <string name="app_description">The renar panel on your phone, opened with your fingerprint.</string>
+
+    <string name="welcome_title">Pair this phone</string>
+    <string name="welcome_body">Scan the code from the panel\'s Phones page.</string>
+    <string name="welcome_steps">On a computer, open the panel, go to Phones, type a code from your authenticator and choose Pair a phone.</string>
+    <string name="welcome_scan">Scan the code</string>
+    <string name="scanning_hint">Point the camera at the code on the panel\'s Phones page</string>
+    <string name="camera_needed">renar admin needs the camera to scan the pairing code.</string>
+    <string name="camera_allow">Allow the camera</string>
+    <string name="action_cancel">Cancel</string>
+
+    <string name="busy_loading">Opening…</string>
+    <string name="busy_pairing">Pairing with the panel…</string>
+    <string name="busy_unlocking">Signing in…</string>
+
+    <string name="locked_title">renar admin is locked</string>
+    <string name="locked_body">Unlock to open the panel on %1$s.</string>
+    <string name="locked_unlock">Unlock</string>
+
+    <string name="action_retry">Try again</string>
+    <string name="action_scan_again">Scan again</string>
+    <string name="action_pair_again">Pair again</string>
+
+    <string name="problem_no_network">The phone has no connection. Check Wi-Fi or mobile data and try again.</string>
+    <string name="problem_server_down">The panel can\'t be reached right now. Try again in a moment.</string>
+    <string name="problem_certificate">The panel\'s certificate isn\'t trusted, so it wasn\'t opened. This can\'t be skipped. Try again later or check the server.</string>
+    <string name="problem_phone_removed">This phone was removed. Pair it again.</string>
+    <string name="problem_key_invalidated">A new fingerprint was added to this phone, so its key no longer works. Pair it again.</string>
+    <string name="problem_pairing_refused">The panel refused the code: it may have expired, been used already, or your account has the most phones. Make a new code on the Phones page and scan again.</string>
+    <string name="problem_not_an_invite">That isn\'t a pairing code from the panel. Scan the code on the panel\'s Phones page.</string>
+    <string name="problem_newer_invite">That code is from a newer panel. Update renar admin, then scan again.</string>
+    <string name="problem_not_https">That code points at a server without HTTPS, so it wasn\'t used.</string>
+    <string name="problem_no_screen_lock">Set up a screen lock or a fingerprint on this phone first, then try again.</string>
+    <string name="problem_locked_out">Too many tries. Unlock the phone with its screen lock, then try again.</string>
+    <string name="problem_cancelled">Unlocking was cancelled.</string>
+    <string name="problem_app_failure">Something went wrong in renar admin. Try again; if it keeps happening, report it.</string>
+
+    <string name="reason_timed_out">the request timed out</string>
+    <string name="reason_not_found">the server couldn\'t be found</string>
+    <string name="reason_connection_failed">the connection failed</string>
+    <string name="reason_too_large">the answer was too large</string>
+    <string name="reason_not_https">the server didn\'t use HTTPS</string>
+    <string name="reason_secure_connection_failed">the secure connection failed</string>
+    <string name="reason_cut_short">the download was cut short</string>
+    <string name="reason_server_answered">the server answered %1$d</string>
+    <string name="reason_bad_answer">the server\'s answer couldn\'t be read</string>
+
+    <string name="update_available">renar admin %1$s is available.</string>
+    <string name="update_downloading_percent">Downloading renar admin %1$s… %2$d %%</string>
+    <string name="update_downloading_bytes">Downloading renar admin %1$s… %2$s MiB</string>
+    <string name="update_install">Update and restart</string>
+    <string name="update_skip">Skip this version</string>
+    <string name="update_hide">Hide</string>
+    <string name="update_checksum_mismatch">The download of renar admin %1$s didn\'t match its checksum, so it wasn\'t installed.</string>
+    <string name="update_not_signed">The download of renar admin %1$s isn\'t signed with renar admin\'s release key, so it wasn\'t installed.</string>
+    <string name="update_download_failed">renar admin %1$s couldn\'t be downloaded: %2$s. Try again.</string>
+    <string name="update_bad_answer">The answer about updates couldn\'t be read.</string>
+    <string name="update_storage_failed">renar admin %1$s couldn\'t be saved on the phone, so it wasn\'t installed. Free some space and try again.</string>
+    <string name="update_install_failed">renar admin %1$s couldn\'t be installed: %2$s</string>
+    <string name="update_cancelled">The download of renar admin %1$s was cancelled.</string>
+    <string name="check_failed">Couldn\'t check for updates: %1$s.</string>
+
+    <string name="status_source">This copy was built from source. Update it with git pull and a new build.</string>
+    <string name="status_not_checked">Not checked yet.</string>
+    <string name="status_up_to_date">renar admin is up to date (checked %1$s).</string>
+    <string name="status_available">renar admin %1$s is available (checked %2$s).</string>
+    <string name="status_skipped">renar admin %1$s is available; you chose to skip it (checked %2$s).</string>
+    <string name="updates_title">Updates</string>
+    <string name="updates_automatic">Check for updates automatically</string>
+    <string name="updates_check_now">Check now</string>
+    <string name="updates_stop_skipping">Stop skipping %1$s</string>
+
+    <string name="about_title">About renar admin</string>
+    <string name="about_version">Version %1$s (build %2$d)</string>
+    <string name="about_build_release">Release build for %1$s</string>
+    <string name="about_build_source">Built from source</string>
+    <string name="about_author">Author</string>
+    <string name="about_made_by">Made by Breren</string>
+    <string name="about_breren_logo">Breren logo</string>
+    <string name="about_license">License</string>
+    <string name="about_read_license">Read the license</string>
+    <string name="about_third_party">Third-party code</string>
+    <string name="about_links">Links</string>
+    <string name="about_source">Source code</string>
+    <string name="about_releases">Releases</string>
+    <string name="about_changelog">Changelog</string>
+    <string name="about_issues">Report a problem</string>
+    <string name="action_back">Back</string>
+
+    <string name="switch_production">Production</string>
+    <string name="switch_development">Development</string>
+    <string name="switch_menu">Servers and settings</string>
+    <string name="switch_add">Pair another panel</string>
+    <string name="switch_forget">Forget %1$s on this phone</string>
+    <string name="switch_about">About renar admin</string>
+    <string name="switch_lock">Lock now</string>
+
+    <string name="close_title">Close renar admin?</string>
+    <string name="close_confirm">Close</string>
+    <string name="close_stay">Stay</string>
+</resources>

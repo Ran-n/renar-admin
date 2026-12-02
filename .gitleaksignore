@@ -1,0 +1,3 @@
+# The release public keys are meant to be public (README, "Release keys").
+model/src/main/kotlin/com/breren/renar/admin/model/update/signature/ReleaseKeys.kt:generic-api-key:24
+model/src/main/kotlin/com/breren/renar/admin/model/update/signature/ReleaseKeys.kt:generic-api-key:25

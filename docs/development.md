@@ -1,0 +1,115 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 10:18:08.693855
++ Revised: 	2026/12/01 11:18:19.226015
+-->
+
+# Development guide
+
+[README](../README.md) · [User guide](user-guide.md) · **Development guide** · [Design decisions](design-decisions.md)
+
+How to build, test and release renar admin. New here? Read
+[Repository layout](#repository-layout), then run [the checks](#checks-and-tests).
+
+[Clone](#clone) · [Layout](#repository-layout) · [Build](#build) · [Checks and tests](#checks-and-tests) · [Screenshots](#screenshots) · [Release keys](#release-keys) · [Releases](#releases)
+
+## Clone
+
+| Forge | HTTPS | SSH |
+|---|---|---|
+| GitHub | `https://github.com/Ran-n/renar-admin.git` | `git@github.com:Ran-n/renar-admin.git` |
+| GitLab | `https://gitlab.com/Ran-n/renar-admin.git` | `git@gitlab.com:Ran-n/renar-admin.git` |
+| Codeberg | `https://codeberg.org/Ran-n/renar-admin.git` | `git@codeberg.org:Ran-n/renar-admin.git` |
+
+You need JDK 21 and the Android SDK (platform 36, build-tools 36); put the
+SDK folder in `local.properties` as `sdk.dir=...` (forward slashes on
+Windows).
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `model/` | Pure Kotlin: domain, rules, ports; JUnit 5 tests |
+| `platform/` | Android implementations: keys, network, web view, scanner, installer, storage |
+| `ui/` | Compose screens, strings (`values/`, `values-es/`), Breren logo drawables |
+| `app/` | Activity, composition root, manifest; instrumented tests in `src/androidTest` |
+| `tools/sign/` | `renar-admin-sign`, the release signing tool |
+| `build-logic/` | Gradle convention plugins (Kotlin, Android, Compose, quality checks) |
+| `config/` | detekt and Android lint settings |
+| `gradle/libs.versions.toml` | Every dependency and tool version |
+| `packaging/android/sign-release.sh` | Signs a release on the dev PC |
+| `packaging/ci/release-build.sh` | The release workflow's build step |
+| `assets/breren-logo.svg` | Breren's original logo (README footer; About draws it from `ui` drawables) |
+| `assets/renar-admin-icon.svg` | The app icon for the README |
+
+## Build
+
+```sh
+./gradlew installDebug        # debug build on a connected phone or emulator
+./gradlew assembleRelease     # unsigned release APK in app/build/outputs/apk/release/
+```
+
+Debug builds may pair with a plain-HTTP dev backend on `10.0.2.2`,
+`localhost` or `127.0.0.1`; release builds only with HTTPS.
+
+## Checks and tests
+
+```sh
+./gradlew build                        # ktlint, detekt, size checks, lint, unit tests, release build
+./gradlew ktlintFormat                 # fix formatting
+./gradlew connectedDebugAndroidTest    # instrumented tests, with an emulator running
+```
+
+The instrumented tests need an emulator with a screen lock for the Keystore
+check: `adb shell locksettings set-pin 1111`. Each test runs in a fresh
+process with no saved servers (Test Orchestrator). They run against
+`FakePanel`, a MockWebServer that implements the backend's phone routes and
+checks signatures the backend's way.
+
+| Group | Where | What |
+|---|---|---|
+| Unit (model) | `model/src/test` | Pairing data, signed bytes against the backend's vectors, links, lock timing, errors, versions, signatures, checksums, downloads |
+| Unit (tools) | `tools/sign/src/test` | Signing tool, README keys |
+| Unit (ui) | `ui/src/test` | English/Spanish parity, contrast, Breren logo |
+| Unit (app) | `app/src/test` `PublicSourceTest` | No server name, address, token or local account name in the repository or the release APK |
+| Instrumented flows | `app/src/androidTest` `PanelFlowTest`, `NetworkProblemTest`, `UpdateTest` | Pairing, sign-in, lock, removed phone, expired session, rotation, Back, links, certificate and server errors, updates from fake forges |
+| Security | `SecurityTest` | FLAG_SECURE, exported components, backups, cleartext, logcat, Keystore key |
+| Screenshots | `ScreenshotTest` | Screens light and dark, English and Spanish |
+
+## Screenshots
+
+Baselines live in `app/src/androidTest/assets/screenshots/`, made on the
+`generic_phone_api34` emulator (1080x2400, 420 dpi, API 34 Google APIs).
+Each run writes its captures to
+`app/build/outputs/connected_android_test_additional_output/`. After a
+visible change: run the tests, look at every new capture, then copy the
+reviewed ones over the baselines.
+
+## Release keys
+
+All in `~/.release-keys` on the dev PC, backed up in the owner's KeePass:
+
+| File | What |
+|---|---|
+| `renar-admin-release-signing.key.gpg` | minisign signing key (key id `66216bf3230ae11f`), GPG-encrypted |
+| `renar-admin-android-release.p12` | Android signing keystore, alias `renar-admin` |
+| `renar-admin-android-release.pass.gpg` | its password (store and key), GPG-encrypted |
+
+The backup minisign key (key id `f63affbae8b1a6e9`) is only in KeePass. The
+public keys are built into the app (`model/.../ReleaseKeys.kt`) and printed
+in the README; `SignToolTest` keeps the two equal.
+
+## Releases
+
+1. Bump `renarAdminVersion` in `gradle.properties` and promote the
+   changelog's `[Unreleased]` section; commit; tag `vX.Y.Z`; push the tag.
+2. The release workflow builds and tests, attests the unsigned APK and opens
+   a draft release (GitHub). Download its unsigned APK and check it:
+   `gh attestation verify <apk> --repo Ran-n/renar-admin`.
+3. From the tag's clean checkout:
+   `packaging/android/sign-release.sh <unsigned-apk>` (without an argument it
+   builds the APK itself). It writes the signed
+   `dist/renar-admin-<version>-android-universal-portable.apk` with its `.b3`
+   and `.minisig`.
+4. Attach the three files to the GitHub draft, the GitLab and the Codeberg
+   releases, then publish. Phones find the release on GitHub and GitLab.

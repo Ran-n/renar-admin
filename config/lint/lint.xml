@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:06.413186
++ Revised: 	2026/12/01 11:18:06.413186
+-->
+
+<!--
+  Android lint for every module: every warning is an error (build-logic sets
+  warningsAsErrors). The checks below are off, each for its reason.
+-->
+<lint>
+    <!-- Version freshness is decided when the catalog (gradle/libs.versions.toml)
+         is updated on purpose, not by a check whose answer changes every day
+         without a change in this repository. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <!-- TrulyRandom warns about SecureRandom on Android 4.3 and older. The app
+         needs Android 9 (minSdk 28), and the signing tool in tools/sign runs
+         on a desktop JVM, so neither can meet that bug. -->
+    <issue id="TrulyRandom" severity="ignore" />
+    <!-- The adaptive launcher icon must stay in mipmap-anydpi-v26: aapt2 only
+         reads an adaptive-icon from a v26 folder, whatever minSdk is (moving it
+         to mipmap-anydpi leaves the app without an icon). -->
+    <issue id="ObsoleteSdkInt">
+        <ignore regexp="mipmap-anydpi-v26" />
+    </issue>
+</lint>

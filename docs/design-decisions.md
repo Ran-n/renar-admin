@@ -1,0 +1,164 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 10:18:08.663183
++ Revised: 	2026/12/01 11:18:19.139596
+-->
+
+# Design decisions
+
+[README](../README.md) · [User guide](user-guide.md) · [Development guide](development.md) · **Design decisions**
+
+Why renar admin is built the way it is. Each entry: the decision, then why.
+
+## Modules
+
+The approved Kotlin + Android layout: Gradle modules `app`, `model`,
+`platform`, `ui`, plus `tools/sign`, with the build conventions in
+`build-logic`.
+
+- `model` is pure Kotlin/JVM: the domain types, the rules (link policy,
+  lock timing, pairing data, the signed bytes, version comparison, update
+  checks) and the interfaces (`DeviceKeys`, `PanelApi`, `UpdateSource`,
+  `AppInstaller`…) that `platform` implements. Every rule is tested on the
+  JVM, without an emulator.
+- `platform` is Android: Keystore, biometric prompt, OkHttp, the web view,
+  CameraX with ML Kit, PackageInstaller, encrypted storage.
+- `ui` is Compose screens that take state and actions; it never touches
+  `platform`.
+- `app` is the composition root (`AdminContainer`) and the activity. Only it
+  knows every concrete type; tests swap parts through `ContainerConfig`.
+- `tools/sign` is the release signing tool, the skeleton's `tools` layer. It
+  shares `model`'s signature and naming code, so a release and the app's
+  check can't drift.
+
+## The panel in a web view, not native pages
+
+The panel's pages already work at phone width; rebuilding them would double
+every change. The app adds what a browser can't: the saved sign-in with a
+hardware key. The web view runs JavaScript (the panel needs it) with file
+access, content access and mixed content off, and no JavaScript bridge.
+
+## Sign-in with a phone key
+
+Pairing gives the server the phone's P-256 public key. Each sign-in asks for
+a challenge and signs `renar-admin-phone\0<Host>\0<device id>\0<challenge>`
+(renar-backend `users/admin_devices.py`). The host is signed so a fake
+server can't relay a challenge to the real one. The key is made in the
+Android Keystore (StrongBox when the phone has it), needs an unlock for every
+use, and Android invalidates it when a new fingerprint is enrolled.
+
+- Android 11 and up: fingerprint, face or the screen lock
+  (`AUTH_BIOMETRIC_STRONG | AUTH_DEVICE_CREDENTIAL`, valid for one use).
+- Android 9 and 10 can't tie a per-use key to the screen lock, so only
+  biometrics unlock there (`BACKLOG.md` B2).
+
+## Locking
+
+More than 5 minutes in the background locks the app (measured on the
+monotonic clock, so changing the phone's time can't skip it). A lock clears
+the session cookie; unlocking signs in again and returns to the same page.
+At every start the cookies are cleared too, so no session survives the
+process.
+
+## Several servers
+
+Each paired server has its own key (alias per server). The bar at the top
+shows which one is open, green for production and amber for development,
+with the server's name, so a change never lands on the wrong one.
+
+## Storage
+
+The server list is in `noBackupFilesDir/servers.bin`, encrypted with
+AES-GCM under a Keystore key. Backups are off (`allowBackup="false"`,
+data extraction rules exclude everything). `FLAG_SECURE` keeps the screen
+out of screenshots and the recent-apps preview.
+
+## Network
+
+- Release builds talk HTTPS only, with the system's certificate authorities;
+  a certificate error is never skipped, in OkHttp or in the web view.
+- Debug builds also allow plain HTTP to `10.0.2.2`, `localhost` and
+  `127.0.0.1` (the dev backend on the computer and the emulator tests).
+- Cloudflare Access service-token headers go only to the paired server, and
+  only on the app's own calls and its top-level page loads.
+- Redirects aren't followed on the phone routes; they never redirect.
+- No network, server down and certificate errors each have their own
+  message, so the person knows what to fix.
+
+## Links
+
+Only the paired server's `ADMIN_PATH` opens inside. Its login page means the
+session ended (the app signs in again and comes back). Other `http(s)` links
+open in the browser; `javascript:`, `file:`, `intent:` and the like open
+nowhere. Downloads go through Android's download manager with the session
+cookie; `blob:` and `data:` links aren't supported (`BACKLOG.md` B1).
+
+## A public repository
+
+The code is public so anyone can check what the app does. Nothing about a
+server is in it: the address, `ADMIN_PATH` and any Cloudflare Access token
+reach the phone only in the pairing QR code, and are kept encrypted on the
+phone. `PublicSourceTest` reads the repository and the release APK and
+fails on a host name that isn't a forge, documentation or a reserved
+example, a subdomain of breren.com, a public IP address, a token or key
+shape, or the building account's name. Security rests on the phone's
+hardware key, the account's password and authenticator code (needed to
+pair), and Cloudflare Access in front of the panel; none of them is in the
+code.
+
+## Updates from GitHub and GitLab
+
+The app asks both forges at the same time, on every screen, when it opens
+(at most once a day; an hour after a failure) and from **About › Check
+now**: GitHub's `releases/latest` and GitLab's `releases/permalink/latest`
+for `Ran-n/renar-admin`. The newest version either offers wins; a tie goes
+to GitHub; a forge that fails is ignored while the other answers, and only
+when both fail does the check fail, naming each reason. Requests carry only
+the URL, `Accept` and `User-Agent: renar-admin/<version>`: no cookie, no
+Cloudflare header, no identifier. A release counts only with its APK, `.b3`
+and `.minisig`.
+
+- An offer is shown only when its version is newer than the running one;
+  older or equal is never offered.
+- The `.minisig` is checked against the two built-in keys (minisign's
+  prehashed format, a trusted comment naming the version, the file name and
+  its BLAKE3), and the BLAKE3 of the download is checked against the `.b3`
+  and the signature, before Android's installer is shown.
+- A build from source never updates itself.
+- Android installs through a PackageInstaller session; it checks the APK is
+  signed with the same certificate. After the update, Android's own "Open"
+  button starts the new version.
+
+## Release keys
+
+Two minisign keys: the signing key (also GPG-encrypted in `~/.release-keys`
+for unattended signing) and a backup key kept only in the owner's KeePass,
+for replacing the first. The Android signing keystore is a PKCS12 file in
+`~/.release-keys`, its password GPG-encrypted. No key goes to CI or a forge.
+
+## Releases
+
+A tag `vX.Y.Z` runs the release workflow: checks, tests, the unsigned
+release APK, its build provenance and a draft release (GitHub). GitLab has
+no drafts, so its job keeps the APK as an artifact. The maintainer signs on
+the dev PC (`packaging/android/sign-release.sh`, with the APK from the
+draft) and attaches the signed APK, `.b3` and `.minisig` everywhere. The APK
+is its own installer, so there is one asset:
+`renar-admin-<version>-android-universal-portable.apk`.
+
+## Tests against a fake panel
+
+The emulator tests run against a MockWebServer that implements the phone
+routes the backend's way (signature checked with the request's Host), not
+the backend itself: the backend's own suite covers its side, and the app's
+tests must run without a database. The signed bytes are checked against the
+backend's test vectors in `model`. Updates are tested against fake GitHub and
+GitLab answers on the emulator (`FakeForges`), so no test reaches the internet.
+
+## Quality numbers
+
+ktlint (`ktlint_official`, 120 columns) and detekt with the clean-code
+numbers: functions 40 lines, parameters 4, nesting 3, complexity 10, files
+500 lines (`sourceSizeCheck`), and 20 functions per file or class (detekt's
+own default is 11; Android's framework classes and the ports here need
+more). Every compiler and lint warning is an error.
