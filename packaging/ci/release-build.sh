@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/01 11:18:08.206453
-#+ Revised: 	2026/12/01 11:18:08.206453
+#+ Revised: 	2026/12/02 21:24:50.111291
 # ------------------------------------------------------------------------------
 
 # The release workflow's build step (GitHub Actions and GitLab CI run the
@@ -32,8 +32,8 @@ cp app/build/outputs/apk/release/app-release-unsigned.apk "dist/$unsigned"
 "$sign_tool" b3 "dist/$unsigned"
 
 awk -v version="$version" '
-    $0 ~ "^## \[" version "\]" { found = 1; next }
-    found && /^## \[/ { exit }
+    index($0, "## [" version "]") == 1 { found = 1; next }
+    found && index($0, "## [") == 1 { exit }
     found { print }
 ' CHANGELOG.md > dist/notes.md
 [ -s dist/notes.md ] || { echo "CHANGELOG.md has no section for $version" >&2; exit 1; }

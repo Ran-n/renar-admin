@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/02 19:29:56.070318
++ Revised: 	2026/12/02 21:34:39.149304
 -->
 
 # Development guide
@@ -73,6 +73,7 @@ checks signatures the backend's way.
 | Unit (ui) | `ui/src/test` | English/Spanish parity, contrast, Breren logo |
 | Unit (app) | `app/src/test` `PublicSourceTest` | No server name, address, token or local account name in the repository or the release APK |
 | Unit (app) | `app/src/test` `ScriptModeTest` | Every shell script and `gradlew` is executable in git (the release workflows run them) |
+| Unit (app) | `app/src/test` `ReleaseNotesTest` | The release scripts' awk program finds the notes of the version in `gradle.properties` in CHANGELOG.md (needs `awk` on the PATH) |
 | Instrumented flows | `app/src/androidTest` `PanelFlowTest`, `NetworkProblemTest`, `UpdateTest` | Pairing, sign-in, lock, removed phone, expired session, rotation, Back, links, certificate and server errors, updates from fake forges |
 | Security | `SecurityTest` | FLAG_SECURE, exported components, backups, cleartext, logcat, Keystore key |
 | Screenshots | `ScreenshotTest` | Screens light and dark, English and Spanish |
