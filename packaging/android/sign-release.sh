@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/01 11:18:08.177851
-#+ Revised: 	2026/12/01 11:18:08.177851
+#+ Revised: 	2026/12/02 22:13:33.952592
 # ------------------------------------------------------------------------------
 
 # Signs a release and writes its files:
@@ -40,7 +40,8 @@ fail() {
 find_apksigner() {
     local sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
     if [ -z "$sdk" ] && [ -f local.properties ]; then
-        sdk="$(sed -n 's/^sdk\.dir=//p' local.properties | sed 's/\:/:/g')"
+        # A properties file escapes ':' and '\' (sdk.dir=C\:\\Users\\...).
+        sdk="$(sed -n 's/^sdk\.dir=//p' local.properties | sed -e 's/\\:/:/g' -e 's#\\\\#/#g' -e 's#\\#/#g')"
     fi
     [ -n "$sdk" ] || fail "set ANDROID_HOME to the Android SDK"
     local tools

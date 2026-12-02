@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.815749
-+ Revised: 	2026/12/02 20:07:12.204192
++ Revised: 	2026/12/02 22:02:31.983064
 */
 
 /*
@@ -58,6 +58,16 @@ class PublicSourceTest {
         assertEquals(emptyList<String>(), findings)
     }
 
+    @Test
+    fun theCiGradleCacheIsSkipped() {
+        val ciHome =
+            File(root, ".gitlab-ci.yml")
+                .readLines()
+                .firstNotNullOfOrNull { Regex("""GRADLE_USER_HOME:\s*"[^"]*CI_PROJECT_DIR/([^"/]+)"""").find(it) }
+        assertTrue("no GRADLE_USER_HOME inside the checkout in .gitlab-ci.yml", ciHome != null)
+        assertTrue(ciHome!!.groupValues[1] in SKIPPED_FOLDERS)
+    }
+
     private fun userFinding(
         text: String,
         where: String,
@@ -84,7 +94,9 @@ class PublicSourceTest {
         const val CONTRIBUTORS = "CONTRIBUTORS"
 
         // Build output, tool caches and the git folder; none of it is published.
-        val SKIPPED_FOLDERS = setOf("build", ".gradle", ".git", ".idea", ".kotlin", "dist", ".jqwik-database")
+        // .gradle-home is GitLab CI's Gradle cache (GRADLE_USER_HOME in .gitlab-ci.yml), inside the checkout.
+        val SKIPPED_FOLDERS =
+            setOf("build", ".gradle", ".gradle-home", ".git", ".idea", ".kotlin", "dist", ".jqwik-database")
 
         // local.properties is ignored by git (it holds this computer's SDK path).
         val SKIPPED_FILES = setOf("local.properties", ".jqwik-database")

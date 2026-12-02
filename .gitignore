@@ -1,12 +1,13 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/01 11:18:02.834281
-#+ Revised: 	2026/12/01 11:18:37.262387
+#+ Revised: 	2026/12/02 22:02:32.030139
 # ------------------------------------------------------------------------------
 
 # Build output and machine-local files; nothing secret is ever written into
 # the repository (release keys live in ~/.release-keys, see README).
 .gradle/
+.gradle-home/
 .kotlin/
 build/
 dist/
