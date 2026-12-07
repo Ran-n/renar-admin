@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/01 11:18:18.800744
++ Revised: 	2026/12/07 23:50:13.089195
 -->
 
 <div align="center">
@@ -16,16 +16,16 @@ renar admin is the Android app for the people who run a renar server. Pair
 it once with the panel's **Phones** page; after that, a touch of the
 fingerprint sensor opens the panel, signed in.
 
-[![Download renar admin](https://img.shields.io/badge/Download-renar%20admin%20for%20Android-2e7d32?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Ran-n/renar-admin/releases/latest)
+[![Download renar admin](assets/badges/download.svg)](https://github.com/Ran-n/renar-admin/releases/latest)
 
-[![GitHub-releases](https://img.shields.io/badge/GitHub-releases-181717?style=flat-square&logo=github)](https://github.com/Ran-n/renar-admin/releases)
-[![GitLab-releases](https://img.shields.io/badge/GitLab-releases-FC6D26?style=flat-square&logo=gitlab)](https://gitlab.com/Ran-n/renar-admin/-/releases)
-[![Codeberg-releases](https://img.shields.io/badge/Codeberg-releases-2185D0?style=flat-square&logo=codeberg)](https://codeberg.org/Ran-n/renar-admin/releases)
+[![GitHub-releases](assets/badges/github-releases.svg)](https://github.com/Ran-n/renar-admin/releases)
+[![GitLab-releases](assets/badges/gitlab-releases.svg)](https://gitlab.com/Ran-n/renar-admin/-/releases)
+[![Codeberg-releases](assets/badges/codeberg-releases.svg)](https://codeberg.org/Ran-n/renar-admin/releases)
 
-[![Android 9+](https://img.shields.io/badge/Android-9%2B-3ddc84?style=flat-square)](#download-and-install)
-[![Status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat-square)](CHANGELOG.md)
-[![Languages: English, Spanish](https://img.shields.io/badge/languages-English%20%7C%20Espa%C3%B1ol-blue?style=flat-square)](#questions)
-[![License: PBL v2.0](https://img.shields.io/badge/license-PBL%20v2.0-lightgrey?style=flat-square)](LICENSE)
+[![Android 9+](assets/badges/android-9.svg)](#download-and-install)
+[![Status: pre-release](assets/badges/status.svg)](CHANGELOG.md)
+[![Languages: English, Spanish](assets/badges/languages.svg)](#questions)
+[![License: PBL v2.0](assets/badges/license.svg)](LICENSE)
 
 [Why](#why-renar-admin) · [A session](#a-session-in-renar-admin) · [Download](#download-and-install) · [Getting started](#getting-started) · [Privacy](#privacy-and-your-data) · [Open source](#open-source-and-still-safe) · [Questions](#questions) · [Source](#run-from-source)
 
@@ -267,7 +267,7 @@ license's revenue-share record.
 prompt, CameraX with ML Kit's bundled barcode scanner, OkHttp and
 BouncyCastle.
 
-**Credits:** none; every asset is the project's own.
+**Credits:** the badges in `assets/badges/` were made with [shields.io](https://shields.io), the forge logos on them come from [Simple Icons](https://simpleicons.org) (CC0); every other asset is the project's own.
 
 ---
 

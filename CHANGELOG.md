@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/02 22:21:50.376660
++ Revised: 	2026/12/07 23:50:13.121142
 -->
 
 # Changelog
@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The GitLab release job passes its public-source check (it read GitLab's Gradle cache inside the checkout)
 - `sign-release.sh` finds the Android SDK from `local.properties` without `ANDROID_HOME`
+- The README's badges show every time: they are files in `assets/badges/` instead of shields.io images fetched through GitHub's image proxy, which timed out now and then and left some of them broken
 
 ## [0.1.3] - 2026-12-02
 
