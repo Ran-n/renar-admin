@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/02 16:09:19.010467
++ Revised: 	2026/12/07 23:35:18.994714
 -->
 
 # TODO
@@ -21,17 +21,15 @@ lives in git, `CHANGELOG.md` and `docs/design-decisions.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **5** | **2** |
+| **3** | **2** |
 
 Next item number: 6
 
 ## Index
 
 - [1. Back up the release keys to KeePass and delete the plain copies](#1-back-up-the-release-keys-to-keepass-and-delete-the-plain-copies)
-- [2. Create the public remotes and push the first commit](#2-create-the-public-remotes-and-push-the-first-commit)
 - [3. Check the app on a real phone against dev and prod](#3-check-the-app-on-a-real-phone-against-dev-and-prod)
 - [4. Publish the first release and update a phone from N to N+1](#4-publish-the-first-release-and-update-a-phone-from-n-to-n1)
-- [5. Point the backend README at this app](#5-point-the-backend-readme-at-this-app)
 
 ## Adding an item
 
@@ -143,26 +141,6 @@ in a plain file.
 - [ ] KeePass holds all four entries and opens each.
 - [ ] `ls ~/.release-keys/renar-admin-*` shows only `.key.gpg`, `.p12` and `.pass.gpg` files.
 
-## 2. Create the public remotes and push the first commit
-
-`[Pending manual review]`
-
-**Why:** the repo exists only on the dev PC, with no commit yet.
-**Goal:** `main` on GitHub, GitLab and Codeberg, public.
-
-### Implementation
-1. Review `git status`, then make the first commit (`[A] renar admin app`).
-2. Create `Ran-n/renar-admin` as **public** on GitHub, GitLab and Codeberg,
-   default branch `main`. The app looks for updates at
-   `https://api.github.com/repos/Ran-n/renar-admin/releases/latest` and
-   `https://gitlab.com/api/v4/projects/Ran-n%2Frenar-admin/releases/permalink/latest`,
-   so the names must be exactly these.
-3. `git remote add github git@github.com:Ran-n/renar-admin.git` (and
-   `gitlab`, `codeberg` the same way), then push `main` to each.
-
-### Done when
-- [ ] The three forges show the commit; each repo is public.
-
 ## 3. Check the app on a real phone against dev and prod
 
 `[Pending manual review]`
@@ -208,19 +186,3 @@ offers it, and the phone installs it itself.
 ### Done when
 - [ ] The phone updates itself from N to N+1.
 - [ ] The release is on the three forges with its `.b3` and `.minisig`.
-
-## 5. Point the backend README at this app
-
-`[Pending manual review]`
-
-**Why:** renar-backend's README describes the **Phones** page but not where
-the app is.
-**Goal:** a line there links this repo.
-
-### Implementation
-1. In renar-backend's `README.md`, under "Setting up admin sign-in", after
-   the Phones page paragraph: "The phone app is
-   [renar-admin](https://github.com/Ran-n/renar-admin)."
-
-### Done when
-- [ ] The line is in renar-backend's README.
