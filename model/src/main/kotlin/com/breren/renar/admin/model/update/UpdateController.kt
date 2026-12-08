@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/08 19:41:56.875569
++ Revised: 	2026/12/08 20:41:07.438432
 */
 
 /*
@@ -81,6 +81,9 @@ class UpdateController(
     private var lastFailure: Instant? = null
     private var hiddenVersion: Version? = null
 
+    // The last offer a successful check found: a failed check later never takes it away (the banner keeps it).
+    private var knownOffer: UpdateStatus.Available? = null
+
     val view: StateFlow<UpdateView> = mutableView.asStateFlow()
 
     /** The app opened (on any screen): checks when automatic checks are on and one is due. */
@@ -95,7 +98,11 @@ class UpdateController(
 
     /** "Install update": proves, downloads and installs the offered version. */
     fun update() {
-        val offer = (mutableView.value.status as? UpdateStatus.Available)?.offer ?: return
+        val offer =
+            knownOffer?.offer ?: run {
+                log.warn("update_without_offer")
+                return
+            }
         if (installJob?.isActive == true) return // a second tap doesn't start a second download
         cancelFlag = CancelFlag()
         val flag = cancelFlag
@@ -142,7 +149,12 @@ class UpdateController(
 
     /** "Skip this version": quiet until a newer one. */
     fun skip() {
-        val status = mutableView.value.status as? UpdateStatus.Available ?: return
+        val status =
+            knownOffer ?: run {
+                log.warn("skip_without_offer")
+                return
+            }
+        knownOffer = null
         saveSettings(mutableView.value.settings.copy(skippedVersion = status.offer.version.toString()))
         mutableView.update {
             it.copy(
@@ -198,6 +210,7 @@ class UpdateController(
         now: Instant,
     ) {
         lastFailure = null
+        knownOffer = status as? UpdateStatus.Available
         saveSettings(mutableView.value.settings.copy(lastCheck = now))
         val banner =
             (status as? UpdateStatus.Available)

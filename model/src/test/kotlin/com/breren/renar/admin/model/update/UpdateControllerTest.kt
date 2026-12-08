@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.092150
-+ Revised: 	2026/12/08 19:34:02.578348
++ Revised: 	2026/12/08 20:41:07.469094
 */
 
 /*
@@ -79,6 +79,50 @@ class UpdateControllerTest {
         controller.opened()
         controller.settled()
         assertEquals(4, server.requests.size)
+    }
+
+    @Test
+    fun `after a failed check now the banner's install still installs the known offer`() {
+        server.publish("1.1.0", ByteArray(10))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        FakeReleaseServer.FORGES.forEach { server.failures[it.name] = UpdateFailure.Network(NetworkReason.TimedOut) }
+        controller.checkNow()
+        val view = controller.settled()
+        assertTrue(view.status is UpdateStatus.Failed)
+        assertEquals(Version(1, 1, 0), (view.banner as UpdateBanner.Offer).offer.version)
+
+        controller.update()
+        controller.settled()
+        assertEquals(1, installer.installed.size)
+    }
+
+    @Test
+    fun `after a failed check now the banner's skip still skips the known offer`() {
+        server.publish("1.1.0", ByteArray(10))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        FakeReleaseServer.FORGES.forEach { server.failures[it.name] = UpdateFailure.Network(NetworkReason.TimedOut) }
+        controller.checkNow()
+        controller.settled()
+
+        controller.skip()
+        val view = controller.settled()
+        assertEquals("1.1.0", store.settings.skippedVersion)
+        assertTrue(view.status is UpdateStatus.Skipped)
+        assertNull(view.banner)
+    }
+
+    @Test
+    fun `install or skip with no offer known says so in the log`() {
+        val controller = controller()
+        controller.update()
+        controller.skip()
+        controller.settled()
+        assertTrue(sink.records.any { it.event == "update_without_offer" })
+        assertTrue(sink.records.any { it.event == "skip_without_offer" })
     }
 
     @Test
