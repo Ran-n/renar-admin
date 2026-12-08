@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.812093
-+ Revised: 	2026/12/08 00:00:29.437675
++ Revised: 	2026/12/08 12:53:06.007689
 */
 
 /*
@@ -62,7 +62,9 @@ class QrScanner(
         val session =
             ScannerSession(view) {
                 reader.close()
-                providerFuture.get().unbindAll()
+                // A provider that failed to start throws again here; it was reported then.
+                runCatching { providerFuture.get().unbindAll() }
+                    .onFailure { log.warn("camera_unbind_failed", "error" to it::class.simpleName) }
             }
         providerFuture.addListener(
             {
@@ -121,9 +123,10 @@ class QrScanner(
         private val main: Executor,
         private val onCode: (String) -> Unit,
     ) : ImageAnalysis.Analyzer {
-        val executor: ExecutorService = Executors.newSingleThreadExecutor()
+        // The scanner first: if ML Kit fails to start, no executor thread is left behind.
         private val scanner: BarcodeScanner =
             BarcodeScanning.getClient(BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build())
+        val executor: ExecutorService = Executors.newSingleThreadExecutor()
         private val found = AtomicBoolean(false)
         private val closed = AtomicBoolean(false)
 

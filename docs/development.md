@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/08 12:45:09.868706
++ Revised: 	2026/12/08 13:21:18.583978
 -->
 
 # Development guide
@@ -70,7 +70,11 @@ emulator needs `-camera-back emulated` for a camera.
 ```
 
 The instrumented tests need an emulator with a screen lock for the Keystore
-check: `adb shell locksettings set-pin 1111`. Each test runs in a fresh
+check: `adb shell locksettings set-pin 1111`. Unlock it and keep it awake
+before a run: a locked or sleeping emulator fails nearly every test with "No
+compose hierarchies found" or "timed out waiting for the home page"
+(`adb shell svc power stayon true`, `adb shell input keyevent KEYCODE_WAKEUP`,
+`adb shell input keyevent 82`, `adb shell input text 1111`, `adb shell input keyevent 66`). Each test runs in a fresh
 process with no saved servers (Test Orchestrator). They run against
 `FakePanel`, a MockWebServer that implements the backend's phone routes and
 checks signatures the backend's way.
@@ -86,7 +90,7 @@ checks signatures the backend's way.
 | Unit (app) | `app/src/test` `SignScriptSdkTest` | `sign-release.sh` reads the SDK path from `local.properties` in every form Android Studio writes (needs `bash` on the PATH) |
 | Instrumented flows | `app/src/androidTest` `PanelFlowTest`, `NetworkProblemTest`, `UpdateTest` | Pairing, sign-in, lock, removed phone, expired session, rotation, Back, links, certificate and server errors, updates from fake forges |
 | Security | `SecurityTest` | FLAG_SECURE, exported components, backups, cleartext, logcat, Keystore key |
-| Screenshots | `ScreenshotTest` | Screens light and dark, English and Spanish |
+| Screenshots | `ScreenshotTest` | Screens light and dark, English and Spanish (welcome, pairing refused, camera failed, phone removed, About) |
 
 ## Screenshots
 
