@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.617762
-+ Revised: 	2026/12/01 11:18:07.617762
++ Revised: 	2026/12/08 17:39:50.267694
 */
 
 /*
@@ -25,6 +25,7 @@ import com.breren.renar.admin.model.session.PanelApi
 import com.breren.renar.admin.model.session.PhoneIdentity
 import com.breren.renar.admin.model.session.SessionCookie
 import com.breren.renar.admin.model.session.SessionCookies
+import kotlinx.coroutines.CompletableDeferred
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.Signature
@@ -63,6 +64,7 @@ class FakeKeys : DeviceKeys {
 
 class FakeApi : PanelApi {
     var pairFailure: ApiFailure? = null
+    var pairGate: CompletableDeferred<Unit>? = null
     var challengeFailure: ApiFailure? = null
     var deviceId = 41
     val calls = mutableListOf<String>()
@@ -73,6 +75,7 @@ class FakeApi : PanelApi {
         body: String,
     ): Int {
         calls += "pair ${server.base}"
+        pairGate?.await()
         pairFailure?.let { throw ApiException(it) }
         return deviceId
     }
@@ -95,11 +98,13 @@ class FakeApi : PanelApi {
 class FakeCookies : SessionCookies {
     val installed = mutableListOf<String>()
     var clears = 0
+    var refusing = false
 
     override suspend fun install(
         server: PairedServer,
         cookie: SessionCookie,
     ) {
+        if (refusing) throw ApiException(ApiFailure.CookieRefused)
         installed += server.id
     }
 

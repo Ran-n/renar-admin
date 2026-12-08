@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.143085
-+ Revised: 	2026/12/01 11:18:07.143085
++ Revised: 	2026/12/08 17:39:49.874402
 */
 
 /*
@@ -25,22 +25,24 @@ class Pairing(
     private val log: Logger,
 ) {
     /**
-     * Makes a key, pairs it and returns the new server. On any failure the key
-     * is deleted and the [ApiException] or [KeyException] is thrown on.
+     * Makes a key, pairs it and returns the new server. On any failure, a
+     * cancel included, the key is deleted and the failure is thrown on.
      */
     suspend fun pair(invite: PairingInvite): PairedServer {
         val id = phone.newServerId()
         val alias = KEY_ALIAS_PREFIX + id
         log.info("pairing_started", "server" to invite.server.base)
         val publicKey = keys.create(alias)
-        val deviceId =
-            try {
+        var deviceId: Int? = null
+        try {
+            deviceId =
                 api.pair(invite.server, invite.cloudflare, PanelContract.pairBody(invite.code, phone.name, publicKey))
-            } catch (error: ApiException) {
-                keys.delete(alias)
-                log.warn("pairing_refused", "server" to invite.server.base, "failure" to error.failure)
-                throw error
-            }
+        } catch (error: ApiException) {
+            log.warn("pairing_refused", "server" to invite.server.base, "failure" to error.failure)
+            throw error
+        } finally {
+            if (deviceId == null) keys.delete(alias)
+        }
         log.info("pairing_done", "server" to invite.server.base, "device_id" to deviceId)
         return PairedServer(id, invite.server, deviceId, alias, invite.cloudflare)
     }

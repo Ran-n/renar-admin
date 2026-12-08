@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.576642
-+ Revised: 	2026/12/01 11:18:07.576642
++ Revised: 	2026/12/08 17:39:50.365586
 */
 
 /*
@@ -14,6 +14,7 @@ package com.breren.renar.admin.model.access
 import com.breren.renar.admin.model.access.AccessHarness.Companion.INVITE
 import com.breren.renar.admin.model.logging.LogLevel
 import com.breren.renar.admin.model.session.ApiFailure
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -67,6 +68,42 @@ class AccessControllerTest {
 
         assertEquals(AccessState.Welcome(Problem.NOT_AN_INVITE), harness.state())
         assertTrue(harness.api.calls.isEmpty())
+    }
+
+    @Test
+    fun `leaving the pairing before it answers deletes the new key`() {
+        harness.api.pairGate = CompletableDeferred()
+        controller.start()
+        controller.scanned(INVITE)
+        assertEquals(AccessState.Pairing, harness.state())
+
+        controller.scan()
+
+        assertEquals(AccessState.Scanning, harness.state())
+        assertTrue(harness.keys.pairs.isEmpty())
+        assertTrue(harness.repository.saved.isEmpty)
+    }
+
+    @Test
+    fun `a pairing that can't be saved deletes the new key`() {
+        controller.start()
+        harness.state()
+        harness.repository.failing = true
+        controller.scanned(INVITE)
+
+        assertEquals(AccessState.Welcome(Problem.APP_FAILURE), harness.state())
+        assertTrue(harness.keys.pairs.isEmpty())
+    }
+
+    @Test
+    fun `a refused session cookie stops with a problem instead of signing in again and again`() {
+        harness.cookies.refusing = true
+        controller.start()
+        controller.scanned(INVITE)
+
+        assertEquals(AccessState.Locked(Problem.APP_FAILURE), harness.state())
+        assertEquals(1, harness.api.calls.count { it.startsWith("session") })
+        assertTrue(harness.sink.records.any { it.event == "step_failed_by_app" })
     }
 
     @Test

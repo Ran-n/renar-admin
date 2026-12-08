@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.784496
-+ Revised: 	2026/12/01 11:18:08.784496
++ Revised: 	2026/12/08 17:39:50.167105
 */
 
 /*
@@ -15,6 +15,8 @@ package com.breren.renar.admin.platform.panel
 import android.webkit.CookieManager
 import com.breren.renar.admin.model.logging.Logger
 import com.breren.renar.admin.model.servers.PairedServer
+import com.breren.renar.admin.model.session.ApiException
+import com.breren.renar.admin.model.session.ApiFailure
 import com.breren.renar.admin.model.session.SessionCookie
 import com.breren.renar.admin.model.session.SessionCookies
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +40,11 @@ class WebViewSessionCookies(
                 manager.setCookie(server.address.home, cookie.setCookieHeader) { continuation.resume(it) }
             }
         manager.flush()
-        if (!accepted) log.error("cookie_refused", null, "server" to server.address.base)
+        if (!accepted) {
+            // Going on would open the login page, which signs in again: a loop. Stop with a problem instead.
+            log.error("cookie_refused", null, "server" to server.address.base)
+            throw ApiException(ApiFailure.CookieRefused)
+        }
     }
 
     override suspend fun clear() =

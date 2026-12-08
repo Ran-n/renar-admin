@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.052627
-+ Revised: 	2026/12/08 17:32:40.786474
++ Revised: 	2026/12/08 17:39:49.972026
 */
 
 /*
@@ -99,6 +99,9 @@ sealed interface ApiFailure {
         val status: Int,
     ) : ApiFailure
 
+    /** The web view refused the session cookie the server set (a malformed or foreign `Set-Cookie`). */
+    data object CookieRefused : ApiFailure
+
     /** The request didn't get an answer. */
     data class Network(
         val failure: NetworkFailure,
@@ -125,7 +128,10 @@ class ApiException(
 
 /** The web view's cookies for the panels. */
 interface SessionCookies {
-    /** Puts [cookie] in the web view's jar for [server], so its pages open signed in. */
+    /**
+     * Puts [cookie] in the web view's jar for [server], so its pages open signed in.
+     * Throws [ApiException] with [ApiFailure.CookieRefused] when the jar refuses it.
+     */
     suspend fun install(
         server: PairedServer,
         cookie: SessionCookie,

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.725183
-+ Revised: 	2026/12/01 11:18:06.725183
++ Revised: 	2026/12/08 17:39:49.770590
 */
 
 /*
@@ -34,10 +34,22 @@ class ServerBook(
         log.info("servers_loaded", "count" to current.servers.size)
     }
 
-    /** Adds [server] and selects it; a server paired before at the same address is replaced and its key deleted. */
+    /**
+     * Adds [server] and selects it; a server paired before at the same address is replaced and its key deleted.
+     * If saving fails or is cancelled, [server]'s new key is deleted: nothing could ever use it.
+     */
     suspend fun adopt(server: PairedServer) {
         val replaced = current.replacedBy(server)
-        save(current.withPaired(server))
+        var saved = false
+        try {
+            save(current.withPaired(server))
+            saved = true
+        } finally {
+            if (!saved) {
+                keys.delete(server.keyAlias)
+                log.warn("new_key_dropped", "server" to server.address.base)
+            }
+        }
         replaced.forEach { keys.delete(it.keyAlias) }
     }
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.694806
-+ Revised: 	2026/12/08 17:32:40.999162
++ Revised: 	2026/12/08 17:39:50.071302
 */
 
 /*
@@ -26,7 +26,7 @@ object Problems {
     ): Problem =
         when (failure) {
             ApiFailure.Refused -> if (step == Step.PAIRING) Problem.PAIRING_REFUSED else Problem.PHONE_REMOVED
-            is ApiFailure.AppBug -> Problem.APP_FAILURE
+            is ApiFailure.AppBug, ApiFailure.CookieRefused -> Problem.APP_FAILURE
             is ApiFailure.UnexpectedAnswer -> Problem.SERVER_DOWN
             is ApiFailure.Network -> of(failure.failure)
         }
