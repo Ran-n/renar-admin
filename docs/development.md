@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/02 22:21:50.297677
++ Revised: 	2026/12/08 12:45:09.868706
 -->
 
 # Development guide
@@ -51,6 +51,15 @@ Windows).
 
 Debug builds may pair with a plain-HTTP dev backend on `10.0.2.2`,
 `localhost` or `127.0.0.1`; release builds only with HTTPS.
+
+Release builds are shrunk by R8, which the Android Gradle Plugin 9 runs in
+full mode. Full mode stripped parts of ML Kit's barcode scanner, and the app
+closed as soon as the camera opened (0.1.3). `app/proguard-rules.pro` keeps
+those classes. A debug build never shows this kind of break, so before every
+release, install the release APK on an emulator or phone, signed with the
+debug key (`apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android`),
+tap **Scan the code**, and check that the log shows `camera_started`. The
+emulator needs `-camera-back emulated` for a camera.
 
 ## Checks and tests
 

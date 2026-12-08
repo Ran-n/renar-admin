@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.737593
-+ Revised: 	2026/12/01 11:18:09.737593
++ Revised: 	2026/12/08 00:00:29.582693
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -17,6 +17,8 @@
     <string name="scanning_hint">Apunta la cámara al código de la página Móviles del panel</string>
     <string name="camera_needed">renar admin necesita la cámara para escanear el código de vinculación.</string>
     <string name="camera_allow">Permitir la cámara</string>
+    <string name="camera_failed">La cámara no se ha iniciado. Cierra cualquier otra app que la use y vuelve a intentarlo.</string>
+    <string name="camera_retry">Volver a intentar</string>
     <string name="action_cancel">Cancelar</string>
 
     <string name="busy_loading">Abriendo…</string>

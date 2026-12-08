@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.488825
-+ Revised: 	2026/12/01 11:18:03.488825
++ Revised: 	2026/12/08 00:00:29.474994
 */
 
 /*
@@ -15,10 +15,15 @@ package com.breren.renar.admin.app
 import android.Manifest
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.breren.renar.admin.model.update.UpdateController
+import com.breren.renar.admin.ui.pairing.CameraFailed
 import com.breren.renar.admin.ui.pairing.CameraNeeded
 import com.breren.renar.admin.ui.update.UpdateActions
 import com.breren.renar.admin.ui.workspace.AdminActions
@@ -108,7 +113,19 @@ fun CameraSlot(
         CameraNeeded(modifier) { activity.askCamera.launch(Manifest.permission.CAMERA) }
         return
     }
-    val session = remember { container.scanner.start(activity, activity, container.access::scanned) }
+    var attempt by remember { mutableIntStateOf(0) }
+    var failed by remember { mutableStateOf(false) }
+    if (failed) {
+        CameraFailed(modifier) {
+            failed = false
+            attempt++
+        }
+        return
+    }
+    val session =
+        remember(attempt) {
+            container.scanner.start(activity, activity, container.access::scanned) { failed = true }
+        }
     DisposableEffect(session) { onDispose { session.stop() } }
     AndroidView(factory = { session.view }, modifier = modifier)
 }

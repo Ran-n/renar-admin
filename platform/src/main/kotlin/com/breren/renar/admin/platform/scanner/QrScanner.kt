@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.812093
-+ Revised: 	2026/12/01 11:18:08.812093
++ Revised: 	2026/12/08 00:00:29.437675
 */
 
 /*
@@ -9,7 +9,9 @@
  * camera and ML Kit's bundled barcode model (inside the app, so no Google
  * service is asked) reads QR codes from each frame. The first code read is
  * handed over once; the camera stops with the lifecycle it is bound to.
- * The camera permission is the app's to ask (MainActivity).
+ * The camera permission is the app's to ask (MainActivity). A camera or a
+ * barcode reader that fails to start is logged and reported through
+ * `onError`, never thrown: the screen shows it and offers to try again.
  */
 package com.breren.renar.admin.platform.scanner
 
@@ -41,23 +43,49 @@ class QrScanner(
 ) {
     /**
      * A camera preview bound to [owner]'s lifecycle; [onCode] gets the first QR
-     * text, on the main thread. Call [ScannerSession.stop] when the view leaves
-     * the screen.
+     * text, on the main thread. A failure to start the camera or the reader
+     * goes to [onError], on the main thread. Call [ScannerSession.stop] when
+     * the view leaves the screen.
      */
     fun start(
         context: Context,
         owner: LifecycleOwner,
         onCode: (String) -> Unit,
+        onError: (Throwable) -> Unit,
     ): ScannerSession {
         val view = PreviewView(context)
-        val reader = Reader(log, ContextCompat.getMainExecutor(context), onCode)
+        val main = ContextCompat.getMainExecutor(context)
+        val reader =
+            runCatching { Reader(log, main, onCode) }
+                .getOrElse { return failed(view, main, it, onError) }
         val providerFuture = ProcessCameraProvider.getInstance(context)
-        val session = ScannerSession(view, reader, providerFuture::get)
+        val session =
+            ScannerSession(view) {
+                reader.close()
+                providerFuture.get().unbindAll()
+            }
         providerFuture.addListener(
-            { bind(providerFuture.get(), view, owner, reader) },
-            ContextCompat.getMainExecutor(context),
+            {
+                runCatching { bind(providerFuture.get(), view, owner, reader) }.onFailure {
+                    reader.close()
+                    log.error("camera_failed", it)
+                    onError(it)
+                }
+            },
+            main,
         )
         return session
+    }
+
+    private fun failed(
+        view: PreviewView,
+        main: Executor,
+        error: Throwable,
+        onError: (Throwable) -> Unit,
+    ): ScannerSession {
+        log.error("reader_failed", error)
+        main.execute { onError(error) }
+        return ScannerSession(view) {}
     }
 
     private fun bind(
@@ -82,13 +110,9 @@ class QrScanner(
     /** A running scan: its view, and how to stop the camera and the reader. */
     class ScannerSession internal constructor(
         val view: PreviewView,
-        private val reader: Reader,
-        private val provider: () -> ProcessCameraProvider,
+        private val stopAll: () -> Unit,
     ) {
-        fun stop() {
-            reader.close()
-            provider().unbindAll()
-        }
+        fun stop() = stopAll()
     }
 
     /** Reads QR codes from frames until one is found. */

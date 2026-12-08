@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.324060
-+ Revised: 	2026/12/01 11:18:09.324060
++ Revised: 	2026/12/08 00:00:29.509880
 */
 
 /*
@@ -108,6 +108,28 @@ fun CameraNeeded(
         )
         OutlinedButton(onClick = onAllow, modifier = Modifier.padding(top = 16.dp)) {
             Text(stringResource(R.string.camera_allow))
+        }
+    }
+}
+
+/** The camera or the code reader didn't start; [onRetry] tries again. */
+@Composable
+fun CameraFailed(
+    modifier: Modifier,
+    onRetry: () -> Unit,
+) {
+    Column(
+        modifier = modifier.background(MaterialTheme.colorScheme.background).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            stringResource(R.string.camera_failed),
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        OutlinedButton(onClick = onRetry, modifier = Modifier.padding(top = 16.dp)) {
+            Text(stringResource(R.string.camera_retry))
         }
     }
 }
