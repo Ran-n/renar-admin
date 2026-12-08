@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/08 21:43:42.105711
-+ Revised: 	2026/12/08 23:40:11.910206
++ Revised: 	2026/12/08 23:43:20.981973
 */
 
 /*
@@ -72,8 +72,11 @@ class ReplacingFileTest {
     @Test
     fun `a temporary file that can't be deleted is reported, never ignored`() =
         runBlocking {
+            // A folder in the file's place makes the move fail after the temporary file is written.
+            target.mkdirs()
+            target.resolve("inside").writeText("x")
             val file = ReplacingFile(target, log, deleteFile = { false })
-            runCatching { file.write { throw IOException("encryption broke") } }
+            runCatching { file.write { "data".toByteArray() } }
 
             val warning = records.single { it.event == "temporary_not_deleted" }
             assertTrue(warning.fields["file"].toString().endsWith(ReplacingFile.TEMPORARY_SUFFIX))
