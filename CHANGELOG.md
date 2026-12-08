@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 21:40:25.099657
++ Revised: 	2026/12/08 23:39:14.242649
 -->
 
 # Changelog
@@ -47,6 +47,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A download on a phone with Android's Download Manager turned off says so instead of failing silently
 - A panel link no app on the phone can open shows a short message instead of doing nothing
 - Android's install window opens only while the app is on screen (it waits if the app is in the background), and an install nobody confirms within 15 minutes fails with a message instead of leaving Installing up for good
+- Closing the app after approving an update in Android's window no longer cancels that install; only a confirmation not shown yet is dropped, and the banner then offers the version that was being installed
+- About's Install update stays available after a failed Check now, as the banner's does
 
 ## [0.1.4] - 2026-12-08
 

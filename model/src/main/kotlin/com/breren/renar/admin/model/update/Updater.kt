@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.449943
-+ Revised: 	2026/12/08 21:38:53.047815
++ Revised: 	2026/12/08 23:38:38.938392
 */
 
 /*
@@ -214,6 +214,9 @@ class Updater(
             if (file.exists() && !file.delete()) log.warn("download_not_deleted", "file" to file.name)
         }
     }
+
+    /** The app quit: see [AppInstaller.quit]. */
+    fun quit() = installer.quit()
 
     /** The `.b3` and `.minisig`, checked for this version, asset name and hash before the APK is asked for. */
     private suspend fun prove(offer: ReleaseOffer): DownloadProof {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.119423
-+ Revised: 	2026/12/08 21:38:53.106596
++ Revised: 	2026/12/08 23:38:39.054038
 */
 
 /*
@@ -231,6 +231,7 @@ class UpdaterTest {
             assertEquals(UpdateFailure.Install(InstallReason.NOT_CONFIRMED), failure(offer()))
             assertTrue(folder.listFiles().isNullOrEmpty())
             assertTrue(installer.installed.isEmpty())
+            assertTrue(installer.cancelled, "the timeout cancels the waiting installer, which abandons its session")
             assertTrue(sink.records.any { it.event == "install_not_confirmed" })
         }
 

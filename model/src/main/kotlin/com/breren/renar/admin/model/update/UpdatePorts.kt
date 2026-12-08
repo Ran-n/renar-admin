@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.417779
-+ Revised: 	2026/12/08 21:38:53.019483
++ Revised: 	2026/12/08 23:38:38.897344
 */
 
 /*
@@ -47,6 +47,12 @@ class DownloadBody(
 fun interface AppInstaller {
     /** Installs [apk] (the system asks the person to confirm); [UpdateException] (Install) on failure. */
     suspend fun install(apk: java.io.File)
+
+    /**
+     * The app quit: an install whose confirmation hasn't shown yet ends as [UpdateFailure.Cancelled]
+     * (its session abandoned); one the person sees, or approved, is left alone.
+     */
+    fun quit() = Unit
 }
 
 /** The updater's saved settings. */

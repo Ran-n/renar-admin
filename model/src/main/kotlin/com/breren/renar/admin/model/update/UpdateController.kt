@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/08 21:38:52.991128
++ Revised: 	2026/12/08 23:38:38.857697
 */
 
 /*
@@ -59,6 +59,8 @@ data class UpdateView(
     val status: UpdateStatus,
     val settings: UpdateSettings,
     val banner: UpdateBanner? = null,
+    /** The last offer a check found, kept when a later check fails: what Install update installs. */
+    val offer: ReleaseOffer? = null,
 )
 
 /** Runs checks and installs; publishes [view]. */
@@ -150,17 +152,15 @@ class UpdateController(
 
     /**
      * The person quit the app: a download stops and deletes its file (the cancel flag, checked between
-     * chunks and once more before installing), an install not yet confirmed is abandoned so Android's
-     * window never opens after quit, and the quit waits up to [QUIT_WAIT] for that, off the main thread.
+     * chunks and once more before installing); an install whose confirmation hasn't shown yet is
+     * abandoned, so Android's window never opens after quit, while one the person sees or approved is
+     * left to Android. Either way the job ends as it would on Cancel, and its banner offers the version
+     * it was installing again. The quit waits up to [QUIT_WAIT] for that, off the main thread.
      */
     fun quit() {
         val job = installJob?.takeIf { it.isActive } ?: return
         cancelFlag.cancel()
-        if (mutableView.value.banner is UpdateBanner.Installing) {
-            job.cancel()
-            // A cancelled job sets no banner of its own: offer the version again for the next open.
-            showBanner(knownOffer?.offer?.let(UpdateBanner::Offer))
-        }
+        updater.quit()
         log.info("update_stopped_at_quit")
         scope.launch {
             if (withTimeoutOrNull(QUIT_WAIT.toMillis()) { job.join() } ==
@@ -179,6 +179,7 @@ class UpdateController(
                 return
             }
         knownOffer = null
+        mutableView.update { it.copy(offer = null) }
         saveSettings(mutableView.value.settings.copy(skippedVersion = status.offer.version.toString()))
         mutableView.update {
             it.copy(
@@ -244,7 +245,9 @@ class UpdateController(
                 }?.let(UpdateBanner::Offer)
         // A running download keeps its banner; the new status still shows in About.
         val downloading = installJob?.isActive == true
-        mutableView.update { it.copy(status = status, banner = if (downloading) it.banner else banner) }
+        mutableView.update {
+            it.copy(status = status, banner = if (downloading) it.banner else banner, offer = knownOffer?.offer)
+        }
     }
 
     private fun isDue(settings: UpdateSettings): Boolean {
@@ -279,10 +282,12 @@ class UpdateController(
 
     private enum class CheckKind { AUTOMATIC, MANUAL }
 
-    private companion object {
-        val CHECK_INTERVAL: Duration = Duration.ofHours(24)
-        val RETRY_AFTER_FAILURE: Duration = Duration.ofHours(1)
-        const val PERCENT = 100L
+    companion object {
+        private val CHECK_INTERVAL: Duration = Duration.ofHours(24)
+        private val RETRY_AFTER_FAILURE: Duration = Duration.ofHours(1)
+        private const val PERCENT = 100L
+
+        /** How long a quit waits for a running update to stop. */
         val QUIT_WAIT: Duration = Duration.ofSeconds(5)
     }
 }

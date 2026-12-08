@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.390492
-+ Revised: 	2026/12/08 21:44:24.513628
++ Revised: 	2026/12/08 23:38:39.091930
 */
 
 /*
@@ -45,7 +45,12 @@ class PackageInstallerAppInstaller(
     private val activities: ActivityHolder,
     private val log: Logger,
 ) : AppInstaller {
+    // Set and read on the main thread (the status broadcasts, quit, the commit).
+    private var current: PendingInstall? = null
+    private var quitting = false
+
     override suspend fun install(apk: File) {
+        withContext(Dispatchers.Main) { quitting = false }
         val installer = context.packageManager.packageInstaller
         val sessionId = withContext(Dispatchers.IO) { writeSession(installer, apk) }
         log.info("install_session_written", "bytes" to apk.length())
@@ -97,19 +102,26 @@ class PackageInstallerAppInstaller(
         sessionId: Int,
     ) = suspendCancellableCoroutine { continuation ->
         val action = "${context.packageName}.INSTALL_STATUS.$sessionId"
-        var dropConfirmation: () -> Unit = {}
-        val receiver =
+        lateinit var receiver: BroadcastReceiver
+        val pending =
+            PendingInstall(
+                release = {
+                    context.unregisterReceiver(receiver)
+                    installer.abandonSession(sessionId)
+                },
+                failCancelled = { continuation.resumeWithException(UpdateException(UpdateFailure.Cancelled)) },
+            )
+        receiver =
             object : BroadcastReceiver() {
                 override fun onReceive(
                     receiverContext: Context,
                     intent: Intent,
                 ) {
                     val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
-                    if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-                        dropConfirmation = confirm(intent)
-                        return
-                    }
+                    if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) return askToConfirm(intent, pending)
+                    if (!pending.answered()) return
                     context.unregisterReceiver(this)
+                    current = null
                     if (status == PackageInstaller.STATUS_SUCCESS) {
                         log.info("install_done")
                         continuation.resume(Unit)
@@ -122,25 +134,18 @@ class PackageInstallerAppInstaller(
                 }
             }
         ContextCompat.registerReceiver(context, receiver, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED)
-        continuation.invokeOnCancellation {
-            dropConfirmation()
-            context.unregisterReceiver(receiver)
-            installer.abandonSession(sessionId)
-        }
-        val intent = Intent(action).setPackage(context.packageName)
-        val pending =
+        current = pending
+        continuation.invokeOnCancellation { pending.cancelled() }
+        val statusIntent =
             PendingIntent.getBroadcast(
                 context,
                 sessionId,
-                intent,
+                Intent(action).setPackage(context.packageName),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
             )
         CommitCleanup.commitOrRelease(
-            commit = { installer.openSession(sessionId).use { it.commit(pending.intentSender) } },
-            release = {
-                context.unregisterReceiver(receiver)
-                installer.abandonSession(sessionId)
-            },
+            commit = { installer.openSession(sessionId).use { it.commit(statusIntent.intentSender) } },
+            release = pending::cancelled,
             fail = { error ->
                 log.error("install_commit_failed", error)
                 continuation.resumeWithException(UpdateException(UpdateFailure.Install(InstallReason.FAILED), error))
@@ -149,11 +154,34 @@ class PackageInstallerAppInstaller(
     }
 
     /**
+     * The app quit: an install whose confirmation hasn't shown yet is abandoned (it would pop up later,
+     * out of nowhere); one whose window is up, or that the person approved, is left to Android.
+     */
+    override fun quit() {
+        quitting = true
+        if (current?.quit() == true) log.info("install_abandoned_at_quit")
+    }
+
+    private fun askToConfirm(
+        status: Intent,
+        pending: PendingInstall,
+    ) {
+        if (quitting) {
+            if (pending.quit()) log.info("install_abandoned_at_quit")
+            return
+        }
+        pending.waitingForWindow(confirm(status, pending))
+    }
+
+    /**
      * Shows the system's "Do you want to install this update?" screen from the app's window once it is
      * in front: Android may block one started from the background, and then nothing would ever answer.
      * The result drops a confirmation still waiting (the install was cancelled or timed out).
      */
-    private fun confirm(status: Intent): () -> Unit {
+    private fun confirm(
+        status: Intent,
+        pending: PendingInstall,
+    ): () -> Unit {
         val confirmation = IntentCompat.getParcelableExtra(status, Intent.EXTRA_INTENT, Intent::class.java)
         if (confirmation == null) {
             log.error("install_confirmation_missing", null)
@@ -161,6 +189,7 @@ class PackageInstallerAppInstaller(
         }
         return activities.front.whenResumed { activity ->
             log.info("install_confirmation_shown")
+            pending.confirmationShown()
             activity.startActivity(confirmation)
         }
     }

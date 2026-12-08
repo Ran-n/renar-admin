@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.092150
-+ Revised: 	2026/12/08 21:38:53.077123
++ Revised: 	2026/12/08 23:38:39.017078
 */
 
 /*
@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -160,6 +161,7 @@ class UpdateControllerTest {
         val view = controller.settled()
         assertTrue(view.status is UpdateStatus.Failed)
         assertEquals(Version(1, 1, 0), (view.banner as UpdateBanner.Offer).offer.version)
+        assertEquals(Version(1, 1, 0), view.offer?.version, "About's Install update follows the known offer")
 
         controller.update()
         controller.settled()
@@ -348,8 +350,8 @@ class UpdateControllerTest {
         assertTrue(sink.records.any { it.event == "update_stopped_at_quit" })
     }
 
-    @Test
-    fun `quitting while Android's confirmation is pending abandons the install`() {
+    /** Checks, then starts installing 1.1.0 and stops at Android's confirmation. */
+    private fun installingAtConfirmation(): UpdateController {
         server.publish("1.1.0", ByteArray(5000))
         val controller = controller()
         controller.checkNow()
@@ -357,14 +359,54 @@ class UpdateControllerTest {
         installer.gate = CompletableDeferred()
         controller.update()
         assertEquals(UpdateBanner.Installing(Version(1, 1, 0)), controller.running().banner)
+        return controller
+    }
+
+    private fun waitsOutTheQuit() {
+        scope.testScheduler.advanceTimeBy(UpdateController.QUIT_WAIT.toMillis() + 1)
+        scope.testScheduler.runCurrent()
+    }
+
+    @Test
+    fun `quitting before the confirmation shows abandons the install and offers the version again`() {
+        val controller = installingAtConfirmation()
 
         controller.quit()
         controller.running()
 
+        assertEquals(1, installer.quits)
         assertTrue(installer.installed.isEmpty())
-        assertTrue(installer.gate!!.isActive, "the installer was cancelled, not let through")
-        assertTrue(controller.view.value.banner is UpdateBanner.Offer)
+        assertTrue(folder.listFiles().isNullOrEmpty())
+        assertEquals(Version(1, 1, 0), (controller.view.value.banner as UpdateBanner.Offer).offer.version)
+        waitsOutTheQuit()
         assertTrue(sink.records.none { it.event == "update_still_running_after_quit" })
+    }
+
+    @Test
+    fun `quitting after the person approved leaves the install to Android`() {
+        val controller = installingAtConfirmation()
+        installer.approved = true
+
+        controller.quit()
+        waitsOutTheQuit()
+
+        assertFalse(installer.cancelled, "an approved install is never cancelled")
+        assertTrue(sink.records.any { it.event == "update_still_running_after_quit" })
+        installer.gate!!.complete(Unit)
+        controller.running()
+        assertEquals(1, installer.installed.size)
+    }
+
+    @Test
+    fun `quitting offers again the version being installed, not a newer one a check found meanwhile`() {
+        val controller = installingAtConfirmation()
+        server.publish("1.2.0", ByteArray(5000))
+        controller.checkNow()
+        assertEquals(Version(1, 2, 0), controller.running().offer?.version)
+
+        controller.quit()
+
+        assertEquals(Version(1, 1, 0), (controller.running().banner as UpdateBanner.Offer).offer.version)
     }
 
     @Test

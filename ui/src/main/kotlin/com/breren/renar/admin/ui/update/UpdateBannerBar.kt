@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.512682
-+ Revised: 	2026/12/08 20:47:12.009199
++ Revised: 	2026/12/08 23:38:39.128116
 */
 
 /*
@@ -121,7 +121,8 @@ fun UpdateSection(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = actions::checkNow) { Text(stringResource(R.string.updates_check_now)) }
-            if (view.status is UpdateStatus.Available) {
+            // The known offer, not the status: a failed Check now keeps the offer, as the banner does.
+            if (view.offer != null) {
                 Button(onClick = actions::update) {
                     Text(stringResource(R.string.update_install))
                 }

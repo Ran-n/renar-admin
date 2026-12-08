@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.940668
-+ Revised: 	2026/12/08 19:34:02.540020
++ Revised: 	2026/12/08 23:38:38.977850
 */
 
 /*
@@ -13,6 +13,7 @@ package com.breren.renar.admin.model.update
 
 import com.breren.renar.admin.model.update.signature.B3Line
 import com.breren.renar.admin.model.update.signature.TestSigner
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -119,13 +120,32 @@ class RecordingInstaller : AppInstaller {
     /** Thrown as it is: a bug in an installer, not an UpdateException. */
     var crash: RuntimeException? = null
 
-    /** When set, each install waits for it, so a test can act while the install runs. */
+    /** When set, each install waits for it (Android's confirmation), so a test can act while it waits. */
     var gate: CompletableDeferred<Unit>? = null
+
+    /** The person approved the install in Android's window: a quit leaves it alone. */
+    var approved = false
+
+    /** The waiting install was cancelled (a timeout); [quits] counts the app's quits. */
+    var cancelled = false
+        private set
+    var quits = 0
+        private set
 
     override suspend fun install(apk: File) {
         failure?.let { throw UpdateException(UpdateFailure.Install(it)) }
         crash?.let { throw it }
-        gate?.await()
+        try {
+            gate?.await()
+        } catch (error: CancellationException) {
+            cancelled = true
+            throw error
+        }
         installed += apk.readBytes()
+    }
+
+    override fun quit() {
+        quits++
+        if (!approved) gate?.completeExceptionally(UpdateException(UpdateFailure.Cancelled))
     }
 }
