@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/08 17:23:40.056296
-+ Revised: 	2026/12/08 17:23:40.056296
++ Revised: 	2026/12/08 18:04:59.543648
 */
 
 /*
@@ -35,7 +35,9 @@ class CameraPermissionTest {
     val rules: RuleChain = RuleChain.outerRule(compose).around(harness)
 
     @After
-    fun allowAskingAgain() = shell("pm clear-permission-flags ${harness.app.packageName} $CAMERA $FLAGS")
+    fun allowAskingAgain() {
+        shell("pm clear-permission-flags ${harness.app.packageName} $CAMERA $FLAGS")
+    }
 
     @Test
     fun aCameraRefusedForGoodOffersTheAppSettings() {
