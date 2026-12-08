@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.540620
-+ Revised: 	2026/12/08 16:44:56.103626
++ Revised: 	2026/12/08 17:01:06.130245
 */
 
 /*
@@ -119,19 +119,37 @@ private fun Step(
     val access = state.access
     when (val step = access.state) {
         AccessState.Loading -> BusyScreen(stringResource(R.string.busy_loading))
-        is AccessState.Welcome -> WelcomeScreen(step.problem, actions::scan)
+        is AccessState.Welcome -> WithServerBar(state, actions) { WelcomeScreen(step.problem, actions::scan) }
         AccessState.Scanning -> ScanningScreen(slots.camera, actions::cancelScan)
         AccessState.Pairing -> BusyScreen(stringResource(R.string.busy_pairing))
         AccessState.Unlocking -> BusyScreen(stringResource(R.string.busy_unlocking))
         is AccessState.Locked ->
-            LockedScreen(
-                access.servers.selected
-                    ?.label
-                    .orEmpty(),
-                step.problem,
-                actions,
-            )
+            WithServerBar(state, actions) {
+                LockedScreen(
+                    access.servers.selected
+                        ?.label
+                        .orEmpty(),
+                    step.problem,
+                    actions,
+                )
+            }
         is AccessState.Open -> PanelScreen(state, step, actions, slots)
+    }
+}
+
+/**
+ * The server bar above a locked or welcome screen, so a server that can't be reached never traps the
+ * person: they can still switch to another one, forget it or pair a new one. Shows nothing with no server.
+ */
+@Composable
+private fun WithServerBar(
+    state: AdminScreenState,
+    actions: AdminActions,
+    content: @Composable () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        ServerSwitch(state.access.servers, actions, lock = null)
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) { content() }
     }
 }
 
@@ -143,7 +161,7 @@ private fun PanelScreen(
     slots: AdminSlots,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        ServerSwitch(state.access.servers, actions)
+        ServerSwitch(state.access.servers, actions, lock = actions::lock)
         Box(modifier = Modifier.fillMaxWidth().weight(1f).testTag(TestTags.PANEL)) {
             slots.panel(Modifier.fillMaxSize())
             open.problem?.let { problem ->

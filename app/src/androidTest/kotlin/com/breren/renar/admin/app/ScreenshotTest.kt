@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.222165
-+ Revised: 	2026/12/08 12:53:05.980740
++ Revised: 	2026/12/08 17:15:03.620566
 */
 
 /*
@@ -19,7 +19,10 @@ package com.breren.renar.admin.app
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -40,6 +43,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.services.storage.TestStorage
 import com.breren.renar.admin.model.about.AboutInfo
 import com.breren.renar.admin.model.access.Problem
+import com.breren.renar.admin.model.servers.PairedServer
+import com.breren.renar.admin.model.servers.ServerAddress
+import com.breren.renar.admin.model.servers.ServerList
 import com.breren.renar.admin.model.update.BuildKind
 import com.breren.renar.admin.model.update.ReleaseTarget
 import com.breren.renar.admin.model.update.UpdateSettings
@@ -51,6 +57,7 @@ import com.breren.renar.admin.ui.lock.LockedScreen
 import com.breren.renar.admin.ui.pairing.CameraFailed
 import com.breren.renar.admin.ui.pairing.WelcomeScreen
 import com.breren.renar.admin.ui.shared.AdminTheme
+import com.breren.renar.admin.ui.workspace.ServerSwitch
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -75,6 +82,18 @@ class ScreenshotTest {
 
     @Test
     fun phoneRemoved() = everyLook("phone-removed") { LockedScreen("renar.example", Problem.PHONE_REMOVED, NoActions) }
+
+    @Test
+    fun lockedWithServerBar() =
+        everyLook("locked-with-bar") {
+            val server = PairedServer("1", ServerAddress.parse("https://renar.example/panel")!!, 1, "key-1")
+            Column(modifier = Modifier.fillMaxSize()) {
+                ServerSwitch(ServerList(listOf(server), server.id), NoActions, lock = null)
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    LockedScreen(server.label, Problem.SERVER_DOWN, NoActions)
+                }
+            }
+        }
 
     @Test
     fun about() =

@@ -1,14 +1,15 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.113178
-+ Revised: 	2026/12/08 16:42:40.240616
++ Revised: 	2026/12/08 17:01:05.815689
 */
 
 /*
  * Each network problem gets its own message with Try again: a server whose
  * certificate the phone doesn't trust (a real HTTPS server with a
  * self-signed certificate; the app never lets it through), a server that
- * isn't there, and a panel page that stops loading.
+ * isn't there (also once locked: its server bar can still forget it), a
+ * panel page that stops loading and a page engine that crashes.
  */
 package com.breren.renar.admin.app
 
@@ -74,6 +75,23 @@ class NetworkProblemTest {
         harness.waitFor("the server problem") { harness.state == AccessState.Welcome(Problem.SERVER_DOWN) }
         compose.onNodeWithTag(TestTags.PROBLEM).assertIsDisplayed()
         compose.onNodeWithText("The panel can't be reached right now. Try again in a moment.").assertIsDisplayed()
+    }
+
+    @Test
+    fun aLockedServerThatIsntThereCanStillBeForgotten() {
+        harness.pairAndOpen()
+        AppHarness.onMain { harness.container.access.lock() }
+        harness.waitFor("the lock") { harness.state is AccessState.Locked }
+        harness.panel.stop()
+        AppHarness.onMain { harness.container.access.unlock() }
+        harness.waitFor("the server problem") { harness.state == AccessState.Locked(Problem.SERVER_DOWN) }
+
+        compose.onNodeWithTag(TestTags.SERVER_MENU).performClick()
+        compose.onNodeWithText("Lock now").assertDoesNotExist()
+        compose.onNodeWithText("Forget", substring = true).performClick()
+
+        harness.waitFor("the welcome screen") { harness.state == AccessState.Welcome() }
+        assertEquals(0, harness.container.access.view.value.servers.servers.size)
     }
 
     @Test

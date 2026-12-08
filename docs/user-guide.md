@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/01 11:18:19.279730
++ Revised: 	2026/12/08 17:20:51.590042
 -->
 
 # User guide
@@ -39,10 +39,12 @@ Uploads and downloads work as in a browser.
 
 ## Servers
 
-The bar at the top shows the open server: green for production, amber for
-development. Press it for **Servers and settings**: switch server, **Pair
-another panel**, **Forget** a server on this phone, **Lock now** and **About
-renar admin**.
+The bar at the top shows the selected server: green for production, amber
+for development. Press **Servers and settings** on it to switch server,
+**Pair another panel**, **Forget** a server on this phone, **Lock now** and
+open **About renar admin**. The bar stays on the locked screen too, so a
+server that can't be reached never leaves you stuck: switch to another one
+or forget it there. **Lock now** shows only while a panel is open.
 
 ## Removing a phone
 

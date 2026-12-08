@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.571903
-+ Revised: 	2026/12/01 11:18:09.571903
++ Revised: 	2026/12/08 17:01:06.530833
 */
 
 /*
@@ -36,18 +36,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.breren.renar.admin.model.servers.PairedServer
 import com.breren.renar.admin.model.servers.ServerKind
 import com.breren.renar.admin.model.servers.ServerList
 import com.breren.renar.admin.ui.R
 import com.breren.renar.admin.ui.shared.LocalAdminPalette
 import com.breren.renar.admin.ui.shared.TestTags
 
-/** The coloured bar naming the open server, with its menu. */
+/** The coloured bar naming the selected server, with its menu; [lock] adds Lock now (null: nothing to lock). */
 @Composable
 fun ServerSwitch(
     servers: ServerList,
     actions: SwitchActions,
+    lock: (() -> Unit)?,
 ) {
     val selected = servers.selected ?: return
     val palette = LocalAdminPalette.current
@@ -72,7 +72,7 @@ fun ServerSwitch(
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            SwitchMenu(servers, selected, actions) { open = false }
+            SwitchMenu(servers, actions, lock) { open = false }
         }
     }
 }
@@ -80,10 +80,11 @@ fun ServerSwitch(
 @Composable
 private fun SwitchMenu(
     servers: ServerList,
-    selected: PairedServer,
     actions: SwitchActions,
+    lock: (() -> Unit)?,
     close: () -> Unit,
 ) {
+    val selected = servers.selected ?: return
     servers.servers.filter { it.id != selected.id }.forEach { server ->
         DropdownMenuItem(
             text = { Text("${kindName(server.kind)}: ${server.label}") },
@@ -94,7 +95,7 @@ private fun SwitchMenu(
         )
     }
     MenuEntry(stringResource(R.string.switch_add), close, actions::scan)
-    MenuEntry(stringResource(R.string.switch_lock), close, actions::lock)
+    if (lock != null) MenuEntry(stringResource(R.string.switch_lock), close, lock)
     MenuEntry(stringResource(R.string.switch_forget, selected.label), close) { actions.forget(selected.id) }
     HorizontalDivider()
     MenuEntry(stringResource(R.string.switch_about), close, actions::showAbout)

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 16:46:27.802254
++ Revised: 	2026/12/08 17:20:41.045705
 -->
 
 # Changelog
@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A refused or failed download closes its connection
 - If the panel's web page engine crashes, the app shows a problem with Try again instead of closing
 - Opening About or the licence and coming back keeps the panel page as it was, instead of loading an older page and losing what was typed
+- When the panel can't be reached on the locked or welcome screen, the server bar is still there to switch to another server, forget this one or pair a new one; "Lock now" shows only while the panel is open
 
 ## [0.1.4] - 2026-12-08
 
