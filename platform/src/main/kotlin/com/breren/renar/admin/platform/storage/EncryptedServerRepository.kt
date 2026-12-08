@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.846133
-+ Revised: 	2026/12/08 19:10:56.944780
++ Revised: 	2026/12/08 21:44:24.548434
 */
 
 /*
@@ -23,8 +23,6 @@ import com.breren.renar.admin.model.servers.ServerListCodec
 import com.breren.renar.admin.model.servers.ServerRepository
 import com.breren.renar.admin.model.servers.StorageException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -41,8 +39,7 @@ class EncryptedServerRepository(
     private val log: Logger,
     private val keyAlias: String = STORAGE_KEY_ALIAS,
 ) : ServerRepository {
-    private val writing = Mutex()
-    private val folder: File = requireNotNull(file.absoluteFile.parentFile) { "${file.name} needs a folder" }
+    private val saved = ReplacingFile(file)
 
     override suspend fun load(): ServerList =
         withContext(Dispatchers.IO) {
@@ -56,30 +53,13 @@ class EncryptedServerRepository(
             ServerListCodec.decode(decrypt(bytes).toString(Charsets.UTF_8))
         }
 
-    override suspend fun save(list: ServerList) =
-        writing.withLock {
-            withContext(Dispatchers.IO) {
-                val sealed = encrypt(ServerListCodec.encode(list).toByteArray(Charsets.UTF_8))
-                writeReplacing(sealed)
-                log.info("servers_saved", "count" to list.servers.size)
-            }
-        }
-
-    /** Writes [sealed] to a temporary file of its own, then renames it over [file]. */
-    private fun writeReplacing(sealed: ByteArray) {
-        var temporary: File? = null
+    override suspend fun save(list: ServerList) {
         try {
-            folder.mkdirs()
-            temporary = File.createTempFile(file.name, TEMPORARY_SUFFIX, folder)
-            temporary.outputStream().use { out ->
-                out.write(sealed)
-                out.fd.sync()
-            }
-            if (!temporary.renameTo(file)) throw IOException("can't replace ${file.name}")
+            saved.write { encrypt(ServerListCodec.encode(list).toByteArray(Charsets.UTF_8)) }
         } catch (error: IOException) {
-            temporary?.delete()
             throw StorageException("the servers can't be saved", error)
         }
+        log.info("servers_saved", "count" to list.servers.size)
     }
 
     private fun encrypt(plain: ByteArray): ByteArray =
@@ -129,6 +109,5 @@ class EncryptedServerRepository(
         private const val IV_BYTES = 12
         private const val TAG_BITS = 128
         private const val KEY_BITS = 256
-        private const val TEMPORARY_SUFFIX = ".tmp"
     }
 }

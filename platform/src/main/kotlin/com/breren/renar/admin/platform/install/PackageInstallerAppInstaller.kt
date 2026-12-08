@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.390492
-+ Revised: 	2026/12/08 21:38:53.134886
++ Revised: 	2026/12/08 21:44:24.513628
 */
 
 /*
@@ -135,14 +135,17 @@ class PackageInstallerAppInstaller(
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
             )
-        // A session Android won't commit (gone, or the phone refuses) mustn't leave the receiver and session behind.
-        runCatching { installer.openSession(sessionId).use { it.commit(pending.intentSender) } }
-            .onFailure { error ->
+        CommitCleanup.commitOrRelease(
+            commit = { installer.openSession(sessionId).use { it.commit(pending.intentSender) } },
+            release = {
                 context.unregisterReceiver(receiver)
                 installer.abandonSession(sessionId)
+            },
+            fail = { error ->
                 log.error("install_commit_failed", error)
                 continuation.resumeWithException(UpdateException(UpdateFailure.Install(InstallReason.FAILED), error))
-            }
+            },
+        )
     }
 
     /**
@@ -164,6 +167,23 @@ class PackageInstallerAppInstaller(
 
     private companion object {
         const val SESSION_ENTRY = "renar-admin.apk"
+    }
+}
+
+/**
+ * A session Android won't commit (gone, or the phone refuses) mustn't leave the status receiver and
+ * the written session behind, nor the caller waiting for a broadcast that never comes.
+ */
+internal object CommitCleanup {
+    fun commitOrRelease(
+        commit: () -> Unit,
+        release: () -> Unit,
+        fail: (Throwable) -> Unit,
+    ) {
+        runCatching(commit).onFailure { error ->
+            release()
+            fail(error)
+        }
     }
 }
 
