@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.523218
-+ Revised: 	2026/12/08 20:53:23.184310
++ Revised: 	2026/12/08 21:03:05.808399
 */
 
 /*
@@ -98,6 +98,7 @@ class MainActivity : FragmentActivity() {
         // Any way the window is closed for good (Close, the recents list) counts: the next open asks to unlock.
         if (isFinishing) {
             container.lockPolicy.closed()
+            container.updateSchedule.stop()
             container.update.quit()
         }
         super.onDestroy()
@@ -107,7 +108,7 @@ class MainActivity : FragmentActivity() {
     private fun Screen(actions: AppActions) {
         val access by container.access.view.collectAsStateWithLifecycle()
         val update by container.update.view.collectAsStateWithLifecycle()
-        LaunchedEffect(Unit) { container.update.opened() }
+        LaunchedEffect(Unit) { container.updateSchedule.start() }
         val state = AdminScreenState(access, update, container.about, overlay.value, licenseText, askingToClose.value)
         val slots =
             AdminSlots(

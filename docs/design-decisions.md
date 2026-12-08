@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/08 20:47:12.168479
++ Revised: 	2026/12/08 21:03:05.840152
 -->
 
 # Design decisions
@@ -127,9 +127,10 @@ code.
 
 ## Updates from GitHub and GitLab
 
-The app asks both forges at the same time, on every screen, when it opens
-(at most once a day; an hour after a failure) and from **About › Check
-now**: GitHub's `releases/latest` and GitLab's `releases/permalink/latest`
+The app asks both forges at the same time, on every screen: a minute after
+it opens, then whenever a check is due while it stays open (24 hours after
+the last successful check, an hour after a failure; looked at every hour,
+stopped when the app is closed), and from **About › Check now**: GitHub's `releases/latest` and GitLab's `releases/permalink/latest`
 for `Ran-n/renar-admin`. The newest version either offers wins; a tie goes
 to GitHub; a forge that fails is ignored while the other answers, and only
 when both fail does the check fail, naming each reason. Requests carry only

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.456805
-+ Revised: 	2026/12/08 19:54:30.123110
++ Revised: 	2026/12/08 21:03:05.777065
 */
 
 /*
@@ -33,6 +33,7 @@ import com.breren.renar.admin.model.update.Forges
 import com.breren.renar.admin.model.update.RunningCopy
 import com.breren.renar.admin.model.update.UpdateController
 import com.breren.renar.admin.model.update.UpdateFolder
+import com.breren.renar.admin.model.update.UpdateSchedule
 import com.breren.renar.admin.model.update.Updater
 import com.breren.renar.admin.model.update.VerifiedDownload
 import com.breren.renar.admin.model.update.Version
@@ -116,6 +117,7 @@ class AdminContainer(
     private val updateFolder = File(app.cacheDir, "updates")
 
     val update: UpdateController = buildUpdate(config)
+    val updateSchedule = UpdateSchedule(update, scope)
 
     val about = AboutInfo(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong(), copy.build)
 

@@ -1,15 +1,15 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/08 20:53:23.109091
++ Revised: 	2026/12/08 21:03:05.714993
 */
 
 /*
  * The updater as the screens see it: the status line of About › Updates and
  * the banner at the top of every screen (offer, download progress, failure). Actions
  * come from :ui (UpdateBanner, AboutScreen); checks and installs are
- * Updater's. Automatic checks run when the app opens: 24 hours after the
- * last successful check, 1 hour after a failed one; a failed automatic
+ * Updater's. Automatic checks run on UpdateSchedule's timer: 24 hours after
+ * the last successful check, 1 hour after a failed one; a failed automatic
  * check only changes the status line.
  */
 package com.breren.renar.admin.model.update
@@ -87,8 +87,8 @@ class UpdateController(
 
     val view: StateFlow<UpdateView> = mutableView.asStateFlow()
 
-    /** The app opened (on any screen): checks when automatic checks are on and one is due. */
-    fun opened() {
+    /** Checks when automatic checks are on and one is due (UpdateSchedule asks). */
+    fun checkIfDue() {
         val settings = mutableView.value.settings
         if (copy.build == BuildKind.Source || !settings.checkAutomatically || !isDue(settings)) return
         runCheck(CheckKind.AUTOMATIC)

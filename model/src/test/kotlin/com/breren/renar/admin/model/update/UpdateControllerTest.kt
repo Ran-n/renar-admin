@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.092150
-+ Revised: 	2026/12/08 20:53:23.144856
++ Revised: 	2026/12/08 21:03:05.744821
 */
 
 /*
@@ -56,7 +56,7 @@ class UpdateControllerTest {
     fun `opening the app checks and shows the offer`() {
         server.publish("1.1.0", ByteArray(10))
         val controller = controller()
-        controller.opened()
+        controller.checkIfDue()
 
         val view = controller.settled()
         assertTrue(view.status is UpdateStatus.Available)
@@ -64,19 +64,81 @@ class UpdateControllerTest {
         assertEquals(clock.now(), store.settings.lastCheck)
     }
 
+    /** Moves the app's clock and the test's virtual time together, running what falls due. */
+    private fun passes(time: Duration) {
+        clock.advance(time)
+        scope.testScheduler.advanceTimeBy(time.toMillis())
+        scope.testScheduler.runCurrent()
+    }
+
+    @Test
+    fun `the schedule checks a minute after opening, then once a day while the app lives`() {
+        server.publish("1.0.0", ByteArray(10))
+        val schedule = UpdateSchedule(controller(), scope)
+        schedule.start()
+        schedule.start() // a second open of the window adds no second timer
+
+        passes(Duration.ofSeconds(59))
+        assertEquals(0, server.requests.size)
+        passes(Duration.ofSeconds(2))
+        assertEquals(2, server.requests.size, "one check asks both forges")
+
+        passes(Duration.ofHours(23))
+        assertEquals(2, server.requests.size)
+        passes(Duration.ofHours(2))
+        assertEquals(4, server.requests.size)
+        schedule.stop()
+    }
+
+    @Test
+    fun `after a failed scheduled check the next one is an hour later`() {
+        FakeReleaseServer.FORGES.forEach { server.failures[it.name] = UpdateFailure.Network(NetworkReason.TimedOut) }
+        val schedule = UpdateSchedule(controller(), scope)
+        schedule.start()
+        passes(Duration.ofSeconds(61))
+        assertEquals(2, server.requests.size)
+
+        passes(Duration.ofHours(1))
+        assertEquals(4, server.requests.size)
+        schedule.stop()
+    }
+
+    @Test
+    fun `quitting stops the schedule`() {
+        server.publish("1.0.0", ByteArray(10))
+        val schedule = UpdateSchedule(controller(), scope)
+        schedule.start()
+        schedule.stop()
+
+        passes(Duration.ofDays(2))
+        assertEquals(0, server.requests.size)
+    }
+
+    @Test
+    fun `the schedule checks nothing when automatic checks are off`() {
+        val controller = controller()
+        controller.checkOnlyByHand()
+        val schedule = UpdateSchedule(controller, scope)
+        schedule.start()
+
+        passes(Duration.ofDays(2))
+        assertEquals(0, server.requests.size)
+        schedule.stop()
+    }
+
     @Test
     fun `no second automatic check within a day`() {
         server.publish("1.0.0", ByteArray(10))
         val controller = controller()
-        controller.opened()
+        controller.checkIfDue()
         controller.settled()
         clock.advance(Duration.ofHours(23))
-        controller.opened()
+        controller.checkIfDue()
         controller.settled()
         assertEquals(2, server.requests.size, "one check asks both forges")
 
         clock.advance(Duration.ofHours(2))
-        controller.opened()
+        controller.checkIfDue()
         controller.settled()
         assertEquals(4, server.requests.size)
     }
@@ -129,15 +191,15 @@ class UpdateControllerTest {
     fun `a failed automatic check retries after an hour and keeps a known offer`() {
         server.publish("1.1.0", ByteArray(10))
         val controller = controller()
-        controller.opened()
+        controller.checkIfDue()
         controller.settled()
         FakeReleaseServer.FORGES.forEach { server.failures[it.name] = UpdateFailure.Network(NetworkReason.TimedOut) }
         clock.advance(Duration.ofHours(25))
-        controller.opened()
+        controller.checkIfDue()
 
         assertTrue(controller.settled().status is UpdateStatus.Available)
         clock.advance(Duration.ofMinutes(30))
-        controller.opened()
+        controller.checkIfDue()
         controller.settled()
         assertEquals(4, server.requests.size)
     }
@@ -157,7 +219,7 @@ class UpdateControllerTest {
     fun `automatic checks can be turned off and are saved`() {
         val controller = controller()
         controller.checkOnlyByHand()
-        controller.opened()
+        controller.checkIfDue()
 
         controller.settled()
         assertTrue(server.requests.isEmpty())
@@ -325,7 +387,7 @@ class UpdateControllerTest {
     @Test
     fun `a source build shows no updater and asks nobody`() {
         val controller = controller(BuildKind.Source)
-        controller.opened()
+        controller.checkIfDue()
         controller.checkNow()
 
         assertEquals(UpdateStatus.SourceBuild, controller.settled().status)
