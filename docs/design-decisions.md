@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/08 19:41:56.716206
++ Revised: 	2026/12/08 19:57:59.372335
 -->
 
 # Design decisions
@@ -79,6 +79,10 @@ out of screenshots and the recent-apps preview.
   a certificate error is never skipped, in OkHttp or in the web view.
 - Debug builds also allow plain HTTP to `10.0.2.2`, `localhost` and
   `127.0.0.1` (the dev backend on the computer and the emulator tests).
+- Panel downloads follow the same rule before reaching Android's download
+  manager (which ignores the network security config): HTTPS only in
+  release builds; `blob:`, `data:` and other schemes are refused with a
+  message, and only the scheme is logged.
 - Cloudflare Access service-token headers go only to the paired server, and
   only on the app's own calls, its top-level page loads and the downloads it
   hands to Android's download manager. The page's own

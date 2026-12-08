@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.456805
-+ Revised: 	2026/12/08 19:13:07.914162
++ Revised: 	2026/12/08 19:54:30.123110
 */
 
 /*
@@ -95,7 +95,7 @@ class AdminContainer(
     val network: NetworkStatus = NetworkStatus.of(app)
     val cookies = WebViewSessionCookies(app, log.child("cookies"))
     val scanner = QrScanner(log.child("scanner"))
-    val panels = PanelWebViewFactory(PanelDownloads(app, log.child("downloads")), log.child("panel"))
+    val panels = PanelWebViewFactory(PanelDownloads(app, transport, log.child("downloads")), log.child("panel"))
     val lockPolicy = LockPolicy(MonotonicClock)
     val userAgentSuffix: String = userAgent
 

@@ -2,12 +2,14 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.880898
-+ Revised: 	2026/12/01 11:18:08.880898
++ Revised: 	2026/12/08 19:54:30.153332
 -->
 
-<!-- The system unlock prompt's texts (BiometricSigner). Every key is also in values-es. -->
+<!-- The system unlock prompt's texts (BiometricSigner) and refused downloads (PanelDownloads). Every key is also in values-es. -->
 <resources>
     <string name="unlock_title">Unlock renar admin</string>
     <string name="unlock_subtitle">Confirm it\'s you to open the panel</string>
     <string name="unlock_cancel">Cancel</string>
+    <string name="download_not_https">The file wasn\'t downloaded: the panel offered it over a connection that isn\'t secure (not HTTPS).</string>
+    <string name="download_unsupported">This file can\'t be downloaded from the app: the page made it itself (blob: or data:), not the server.</string>
 </resources>

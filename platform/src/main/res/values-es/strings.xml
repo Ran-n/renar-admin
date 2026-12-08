@@ -2,12 +2,14 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.921177
-+ Revised: 	2026/12/01 11:18:08.921177
++ Revised: 	2026/12/08 19:54:30.184705
 -->
 
-<!-- Textos del aviso de desbloqueo del sistema (BiometricSigner). -->
+<!-- Textos del aviso de desbloqueo del sistema (BiometricSigner) y de las descargas rechazadas (PanelDownloads). -->
 <resources>
     <string name="unlock_title">Desbloquear renar admin</string>
     <string name="unlock_subtitle">Confirma que eres tú para abrir el panel</string>
     <string name="unlock_cancel">Cancelar</string>
+    <string name="download_not_https">No se ha descargado el archivo: el panel lo ofrecía por una conexión que no es segura (sin HTTPS).</string>
+    <string name="download_unsupported">Este archivo no se puede descargar desde la app: lo creó la propia página (blob: o data:), no el servidor.</string>
 </resources>
