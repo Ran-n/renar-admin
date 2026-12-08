@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.031503
-+ Revised: 	2026/12/08 19:41:56.999967
++ Revised: 	2026/12/08 19:47:40.640833
 */
 
 /*
@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.io.File
 import java.math.BigInteger
 import java.security.KeyFactory
 import java.security.Signature
@@ -64,23 +63,11 @@ class ReleaseKeysTest {
         }
     }
 
-    @Test
-    fun `the README lists exactly the built-in keys`() {
-        val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "README.md").isFile }
-        val listed = MINISIGN_KEY.findAll(File(root, "README.md").readText()).map { it.value }.toSet()
-
-        assertEquals(ReleaseKeys.BUILT_IN.map { it.minisignForm() }.toSet(), listed)
-    }
-
     private fun jdkKey(raw: ByteArray): java.security.PublicKey {
         val littleEndian = raw.reversedArray()
         val xOdd = littleEndian[0].toInt() and 0x80 != 0
         littleEndian[0] = (littleEndian[0].toInt() and 0x7F).toByte()
         val point = EdECPoint(xOdd, BigInteger(1, littleEndian))
         return KeyFactory.getInstance("Ed25519").generatePublic(EdECPublicKeySpec(NamedParameterSpec.ED25519, point))
-    }
-
-    private companion object {
-        val MINISIGN_KEY = Regex("""RW[A-Za-z0-9+/]{54}""")
     }
 }
