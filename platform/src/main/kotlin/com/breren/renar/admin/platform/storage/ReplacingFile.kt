@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/08 21:42:47.121738
-+ Revised: 	2026/12/08 21:44:24.585055
++ Revised: 	2026/12/08 23:40:11.872172
 */
 
 /*
@@ -13,6 +13,7 @@
  */
 package com.breren.renar.admin.platform.storage
 
+import com.breren.renar.admin.model.logging.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -22,9 +23,11 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-/** [file], replaced whole by each [write]. */
+/** [file], replaced whole by each [write]; [deleteFile] is File.delete, replaceable in tests. */
 class ReplacingFile(
     private val file: File,
+    private val log: Logger,
+    private val deleteFile: (File) -> Boolean = File::delete,
 ) {
     private val writing = Mutex()
     private val folder: File = requireNotNull(file.absoluteFile.parentFile) { "${file.name} needs a folder" }
@@ -50,7 +53,12 @@ class ReplacingFile(
                 StandardCopyOption.ATOMIC_MOVE,
             )
         } finally {
-            temporary.delete()
+            // Moved over the file, it is gone; one still here that can't be deleted is a leftover to report.
+            if (temporary.exists() &&
+                !deleteFile(temporary)
+            ) {
+                log.warn("temporary_not_deleted", "file" to temporary.name)
+            }
         }
     }
 

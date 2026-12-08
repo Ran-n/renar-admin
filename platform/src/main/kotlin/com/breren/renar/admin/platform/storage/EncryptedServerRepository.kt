@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.846133
-+ Revised: 	2026/12/08 21:44:24.548434
++ Revised: 	2026/12/08 23:40:11.832844
 */
 
 /*
@@ -39,7 +39,7 @@ class EncryptedServerRepository(
     private val log: Logger,
     private val keyAlias: String = STORAGE_KEY_ALIAS,
 ) : ServerRepository {
-    private val saved = ReplacingFile(file)
+    private val saved = ReplacingFile(file, log)
 
     override suspend fun load(): ServerList =
         withContext(Dispatchers.IO) {
