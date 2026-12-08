@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.222165
-+ Revised: 	2026/12/08 17:15:03.620566
++ Revised: 	2026/12/08 17:26:37.361703
 */
 
 /*
@@ -54,6 +54,7 @@ import com.breren.renar.admin.model.update.UpdateView
 import com.breren.renar.admin.model.update.Version
 import com.breren.renar.admin.ui.about.AboutScreen
 import com.breren.renar.admin.ui.lock.LockedScreen
+import com.breren.renar.admin.ui.pairing.CameraBlocked
 import com.breren.renar.admin.ui.pairing.CameraFailed
 import com.breren.renar.admin.ui.pairing.WelcomeScreen
 import com.breren.renar.admin.ui.shared.AdminTheme
@@ -79,6 +80,9 @@ class ScreenshotTest {
 
     @Test
     fun cameraFailed() = everyLook("camera-failed") { CameraFailed(Modifier.fillMaxSize()) {} }
+
+    @Test
+    fun cameraBlocked() = everyLook("camera-blocked") { CameraBlocked(Modifier.fillMaxSize()) {} }
 
     @Test
     fun phoneRemoved() = everyLook("phone-removed") { LockedScreen("renar.example", Problem.PHONE_REMOVED, NoActions) }

@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/08 00:00:29.546593
++ Revised: 	2026/12/08 17:23:41.151479
 -->
 
 <!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
@@ -17,6 +17,8 @@
     <string name="scanning_hint">Point the camera at the code on the panel\'s Phones page</string>
     <string name="camera_needed">renar admin needs the camera to scan the pairing code.</string>
     <string name="camera_allow">Allow the camera</string>
+    <string name="camera_blocked">The camera is turned off for renar admin. Allow it in the app\'s settings, under Permissions, then come back.</string>
+    <string name="camera_open_settings">Open settings</string>
     <string name="camera_failed">The camera didn\'t start. Close any other app that uses it and try again.</string>
     <string name="camera_retry">Try again</string>
     <string name="action_cancel">Cancel</string>

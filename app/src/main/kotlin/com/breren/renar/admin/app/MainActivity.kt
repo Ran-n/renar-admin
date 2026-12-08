@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.523218
-+ Revised: 	2026/12/08 16:40:51.467061
++ Revised: 	2026/12/08 17:23:40.544096
 */
 
 /*
@@ -14,8 +14,6 @@
  */
 package com.breren.renar.admin.app
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -46,7 +44,7 @@ class MainActivity : FragmentActivity() {
 
     internal val overlay = mutableStateOf(Overlay.NONE)
     internal val askingToClose = mutableStateOf(false)
-    internal val cameraGranted = mutableStateOf(false)
+    internal lateinit var camera: CameraPermission
     internal lateinit var webViews: WebViewHolder
     private var pendingFiles: ((Array<Uri>?) -> Unit)? = null
     private val licenseText: String by lazy(::readLicense)
@@ -57,16 +55,13 @@ class MainActivity : FragmentActivity() {
             pendingFiles = null
         }
 
-    internal val askCamera =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { cameraGranted.value = it }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
         enableEdgeToEdge()
         container.activities.current = this
-        cameraGranted.value = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        camera = CameraPermission(this, container.log.child("camera"))
         onBackPressedDispatcher.addCallback(this, BackPress())
         if (container.access.view.value.state == AccessState.Loading) {
             container.access.start(savedInstanceState?.getString(SAVED_PAGE))
@@ -81,6 +76,11 @@ class MainActivity : FragmentActivity() {
             )
         webViews = WebViewHolder(this, host)
         setContent { AdminTheme { Screen(actions) } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        camera.refresh()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

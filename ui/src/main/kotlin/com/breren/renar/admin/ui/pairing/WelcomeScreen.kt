@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.324060
-+ Revised: 	2026/12/08 00:00:29.509880
++ Revised: 	2026/12/08 17:23:40.942610
 */
 
 /*
@@ -108,6 +108,28 @@ fun CameraNeeded(
         )
         OutlinedButton(onClick = onAllow, modifier = Modifier.padding(top = 16.dp)) {
             Text(stringResource(R.string.camera_allow))
+        }
+    }
+}
+
+/** The camera was refused and Android won't ask again; [onOpenSettings] opens the app's settings page. */
+@Composable
+fun CameraBlocked(
+    modifier: Modifier,
+    onOpenSettings: () -> Unit,
+) {
+    Column(
+        modifier = modifier.background(MaterialTheme.colorScheme.background).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            stringResource(R.string.camera_blocked),
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Button(onClick = onOpenSettings, modifier = Modifier.padding(top = 16.dp)) {
+            Text(stringResource(R.string.camera_open_settings))
         }
     }
 }

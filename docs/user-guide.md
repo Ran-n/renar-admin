@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/08 17:20:51.590042
++ Revised: 	2026/12/08 17:31:03.872747
 -->
 
 # User guide
@@ -19,7 +19,9 @@ How to use renar admin, screen by screen. New here? Start with
 2. In a browser, sign in to the panel, open **Phones**, type a code from your
    authenticator and press **Pair a phone**. A QR code appears; it works once
    and for a short time.
-3. In renar admin, press **Scan the code** and allow the camera.
+3. In renar admin, press **Scan the code** and allow the camera. If the camera
+   was refused before and Android no longer asks, the app says so: press
+   **Open settings**, allow the camera under **Permissions** and come back.
 4. Point the camera at the code. The app makes its key, pairs and opens the
    panel.
 
