@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.384832
-+ Revised: 	2026/12/01 11:18:09.384832
++ Revised: 	2026/12/08 19:20:22.785585
 */
 
 /*
@@ -60,10 +60,11 @@ fun CenteredScreen(
     }
 }
 
-/** A problem's sentence and the button for its remedy. */
+/** A problem's sentence and the button for its remedy ([remedy] when a screen can only offer another). */
 @Composable
 fun ProblemCard(
     problem: Problem,
+    remedy: Remedy = problem.remedy,
     onRemedy: (Remedy) -> Unit,
 ) {
     Card(
@@ -76,8 +77,8 @@ fun ProblemCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(problemText(problem)), style = MaterialTheme.typography.bodyLarge)
-            Button(onClick = { onRemedy(problem.remedy) }, modifier = Modifier.testTag(TestTags.REMEDY)) {
-                Text(stringResource(remedyText(problem.remedy)))
+            Button(onClick = { onRemedy(remedy) }, modifier = Modifier.testTag(TestTags.REMEDY)) {
+                Text(stringResource(remedyText(remedy)))
             }
         }
     }

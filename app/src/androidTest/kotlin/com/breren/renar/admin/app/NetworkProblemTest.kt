@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.113178
-+ Revised: 	2026/12/08 17:01:05.815689
++ Revised: 	2026/12/08 19:20:21.953822
 */
 
 /*
@@ -14,6 +14,7 @@
 package com.breren.renar.admin.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -75,6 +76,8 @@ class NetworkProblemTest {
         harness.waitFor("the server problem") { harness.state == AccessState.Welcome(Problem.SERVER_DOWN) }
         compose.onNodeWithTag(TestTags.PROBLEM).assertIsDisplayed()
         compose.onNodeWithText("The panel can't be reached right now. Try again in a moment.").assertIsDisplayed()
+        // before pairing the only retry is scanning again, so the button says so (it used to say Try again)
+        compose.onNodeWithTag(TestTags.REMEDY).assertTextEquals("Scan again")
     }
 
     @Test

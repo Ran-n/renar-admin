@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.324060
-+ Revised: 	2026/12/08 17:23:40.942610
++ Revised: 	2026/12/08 19:20:22.551211
 */
 
 /*
@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.breren.renar.admin.model.access.Problem
+import com.breren.renar.admin.model.access.Remedy
 import com.breren.renar.admin.ui.R
 import com.breren.renar.admin.ui.shared.CenteredScreen
 import com.breren.renar.admin.ui.shared.ProblemCard
@@ -44,7 +45,9 @@ fun WelcomeScreen(
 ) {
     CenteredScreen(TestTags.WELCOME) {
         Text(stringResource(R.string.welcome_title), style = MaterialTheme.typography.headlineMedium)
-        problem?.let { ProblemCard(it) { onScan() } }
+        // Before pairing, the only way to try again is to scan the code again (the failed one isn't kept),
+        // so every problem here offers that, whatever it offers elsewhere.
+        problem?.let { ProblemCard(it, Remedy.SCAN_AGAIN) { onScan() } }
         Text(
             stringResource(R.string.welcome_body),
             style = MaterialTheme.typography.titleMedium,

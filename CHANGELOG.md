@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 19:17:57.037431
++ Revised: 	2026/12/08 19:21:54.155633
 -->
 
 # Changelog
@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - If the panel keeps sending the phone back to its login page right after signing in, the app stops with a problem and Try again instead of asking for the fingerprint over and over
 - A failure the app didn't expect while signing in or pairing shows a problem with Try again instead of closing the app
 - Locking, forgetting a server or switching also clears the panel pages' web storage and cache, so nothing of one session stays on the phone for the next
+- Before pairing, a problem's button says Scan again and opens the camera, instead of a Try again that did the same
 
 ## [0.1.4] - 2026-12-08
 
