@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/08 17:38:04.998647
++ Revised: 	2026/12/08 19:48:44.874669
 -->
 
 # TODO
@@ -21,9 +21,9 @@ lives in git, `CHANGELOG.md` and `docs/design-decisions.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **4** | **2** |
+| **5** | **2** |
 
-Next item number: 7
+Next item number: 8
 
 ## Index
 
@@ -31,6 +31,7 @@ Next item number: 7
 - [3. Check the app on a real phone against dev and prod](#3-check-the-app-on-a-real-phone-against-dev-and-prod)
 - [4. Publish the first release and update a phone from N to N+1](#4-publish-the-first-release-and-update-a-phone-from-n-to-n1)
 - [6. Make the panel work behind Cloudflare Access in strict mode](#6-make-the-panel-work-behind-cloudflare-access-in-strict-mode)
+- [7. Screenshot every screen and state, and renew the About baselines](#7-screenshot-every-screen-and-state-and-renew-the-about-baselines)
 
 ## Adding an item
 
@@ -258,3 +259,54 @@ phone's credential is still turned away by Cloudflare.
 ### Done when
 - [ ] The two instrumented tests pass.
 - [ ] Item 3's prod step passes on a real phone with prod behind Access.
+
+## 7. Screenshot every screen and state, and renew the About baselines
+
+[Blocking for 1.0]
+
+**Why:** `app/src/androidTest/kotlin/com/breren/renar/admin/app/ScreenshotTest.kt`
+covers seven screens (welcome, pairing refused, camera failed, camera
+blocked, phone removed, locked with the server bar, About). The rest are
+never drawn in a test, so a broken layout, a clipped Spanish string or an
+unreadable dark colour on them goes unnoticed. The About baselines are also
+out of date: About now has two more links (Releases on GitLab, Releases on
+Codeberg), so `about-*.png` no longer match and `ScreenshotTest.about` fails
+until they are renewed.
+**Goal:** every screen and banner state has a reviewed baseline in English
+and Spanish, light and dark, and the whole `ScreenshotTest` passes.
+
+### Behaviour
+- New cases, each through `everyLook(name) { … }` as the existing ones:
+  `locked` (`LockedScreen` with no problem: the Unlock button),
+  `busy` (`BusyScreen` with the unlocking message),
+  `update-offer`, `update-downloading` (percent 42), `update-installing`,
+  `update-failed` (`UpdateFailure.Install(InstallReason.NO_SPACE)`): each
+  `UpdateBannerBar` above an empty `Box`,
+  `license` (`LicenseScreen` with the first 40 lines of `LICENSE`),
+  `close-dialog` (the "Close renar admin?" dialog: `CloseDialog` is private
+  in `ui/.../workspace/AdminScreen.kt`, so draw `AdminScreen` with
+  `AdminScreenState(askingToClose = true)` on the locked state),
+  `welcome-scan-again` (`WelcomeScreen(Problem.SERVER_DOWN)`: the button reads Scan again).
+
+### Out of scope
+- The panel web view itself (its pages are the backend's).
+
+### Implementation
+1. `ScreenshotTest.kt`: add the cases above.
+2. Run `./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.breren.renar.admin.app.ScreenshotTest`
+   on the `generic_phone_api34` emulator (docs/development.md, "Screenshots").
+3. Review every capture in
+   `app/build/outputs/connected_android_test_additional_output/`: nothing
+   clipped, both languages fit, dark text readable. Copy the reviewed ones,
+   `about-*` included, into `app/src/androidTest/assets/screenshots/`.
+
+### Tests
+- `ScreenshotTest`: every case above, four looks each.
+
+### Docs
+- `docs/development.md`: the Screenshots row of the test table lists every
+  screen. No changelog line (tests only).
+
+### Done when
+- [ ] `ScreenshotTest` passes on `generic_phone_api34`, the About cases included.
+- [ ] Every new baseline was looked at before it was added.

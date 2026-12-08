@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/08 13:21:18.583978
++ Revised: 	2026/12/08 19:48:32.520863
 -->
 
 # Development guide
@@ -82,6 +82,7 @@ checks signatures the backend's way.
 | Group | Where | What |
 |---|---|---|
 | Unit (model) | `model/src/test` | Pairing data, signed bytes against the backend's vectors, links, lock timing, errors, versions, signatures, checksums, downloads |
+| Unit (platform) | `platform/src/test` | Panel routes and update source against a MockWebServer (statuses, Cloudflare headers, session cookie, no redirects, size caps, HTTPS only), failure sorting, web view errors, install statuses, upload accept types, fingerprint prompt errors, saved update settings |
 | Unit (tools) | `tools/sign/src/test` | Signing tool, README keys |
 | Unit (ui) | `ui/src/test` | English/Spanish parity, contrast, Breren logo |
 | Unit (app) | `app/src/test` `PublicSourceTest` | No server name, address, token or local account name in the repository or the release APK |
