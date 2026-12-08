@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.608559
-+ Revised: 	2026/12/01 11:18:08.608559
++ Revised: 	2026/12/08 21:32:04.718359
 */
 
 /*
  * What a failed request means for the person: no network, a server that
  * can't be reached, or a certificate that isn't trusted (never skipped).
  * Shared by the panel calls (OkHttpPanelApi) and the updater
- * (ServerUpdateSource); the web view has its own codes (PanelWebViewClient).
+ * (ForgeUpdateSource); the web view has its own codes (PanelWebViewClient).
  */
 package com.breren.renar.admin.platform.network
 

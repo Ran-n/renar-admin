@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.664091
-+ Revised: 	2026/12/08 17:32:40.898897
++ Revised: 	2026/12/08 21:32:04.619764
 */
 
 /*
  * Every problem the person using the app can meet, by name. :ui turns each
- * into its sentence in every language (ui/.../ProblemText.kt); the model
+ * into its sentence in every language (ui/.../shared/Texts.kt); the model
  * only decides which one applies and what the screen offers next.
  */
 package com.breren.renar.admin.model.access

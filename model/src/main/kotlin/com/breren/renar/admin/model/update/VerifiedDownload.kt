@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.478164
-+ Revised: 	2026/12/08 16:35:47.625533
++ Revised: 	2026/12/08 21:32:04.683467
 */
 
 /*
@@ -11,7 +11,7 @@
  * limits; then the BLAKE3 hash must equal the `.b3` and minisign's first
  * signature must hold for the bytes. Any failure deletes the file. The
  * signature statement was already checked before the download started
- * (Updater.kt); the HTTP part is :platform's (ServerUpdateSource).
+ * (Updater.kt); the HTTP part is :platform's (ForgeUpdateSource).
  */
 package com.breren.renar.admin.model.update
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.822890
-+ Revised: 	2026/12/01 11:18:06.822890
++ Revised: 	2026/12/08 21:32:04.651937
 */
 
 /*
@@ -10,7 +10,7 @@
  * Cloudflare Access service token (`cf_client_id`, `cf_client_secret`).
  * The backend writes it in renar-backend's routers/admin/devices.py
  * (qr_payload). Scanning is :platform's (QrScanner); pairing itself is
- * session/Pairing.kt.
+ * session/SignIn.kt.
  */
 package com.breren.renar.admin.model.pairing
 
