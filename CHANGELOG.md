@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 20:43:08.222055
++ Revised: 	2026/12/08 20:46:12.393684
 -->
 
 # Changelog
@@ -40,6 +40,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A panel file offered over plain HTTP is no longer downloaded in release builds, and a refused download (not HTTPS, or made by the page itself) says why instead of doing nothing
 - Closing the app and opening it again within 5 minutes asks for the fingerprint again, as the guide says, instead of reopening the panel unlocked
 - After a Check now that fails, the update banner's Install update and Skip this version still work on the version found before
+- A forge that fails in an unexpected way no longer hides the update the other forge offers
 
 ## [0.1.4] - 2026-12-08
 

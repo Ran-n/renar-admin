@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.969125
-+ Revised: 	2026/12/01 11:18:07.969125
++ Revised: 	2026/12/08 20:44:24.625677
 */
 
 /*
@@ -19,6 +19,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.io.File
@@ -57,6 +58,25 @@ class ForgeCheckTest {
             assertEquals(Version(1, 2, 0), offer.version)
             assertEquals("GitLab", offer.source)
             assertEquals(listOf("GitHub", "GitLab"), server.requests.sorted())
+        }
+
+    @Test
+    fun `a forge that crashes doesn't hide the other forge's offer`() =
+        runTest {
+            server.publish("1.1.0", apk)
+            val crashingGitLab =
+                object : UpdateSource by server {
+                    override suspend fun latest(forge: Forge): String {
+                        check(forge.name != "GitLab") { "a bug in the GitLab reader" }
+                        return server.latest(forge)
+                    }
+                }
+
+            val offer = (check(crashingGitLab) as UpdateStatus.Available).offer
+
+            assertEquals("GitHub", offer.source)
+            assertEquals(Version(1, 1, 0), offer.version)
+            assertTrue(sink.records.any { it.event == "source_failed_unexpectedly" })
         }
 
     @Test

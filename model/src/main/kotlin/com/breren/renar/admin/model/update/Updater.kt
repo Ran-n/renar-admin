@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.449943
-+ Revised: 	2026/12/08 19:34:02.503702
++ Revised: 	2026/12/08 20:44:24.591887
 */
 
 /*
@@ -23,6 +23,7 @@ import com.breren.renar.admin.model.update.signature.Minisign
 import com.breren.renar.admin.model.update.signature.ReleaseKey
 import com.breren.renar.admin.model.update.signature.SignatureException
 import com.breren.renar.admin.model.update.signature.Statement
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -115,17 +116,29 @@ class Updater(
         val failure: SourceFailure?,
     )
 
+    // Every failure stays this forge's: one thrown out of async would cancel the other forge's answer too.
     private suspend fun ask(forge: Forge): Answer =
-        try {
+        runCatching {
             val body = withTimeout(CHECK_TIMEOUT_MILLIS) { source.latest(forge) }
             Answer(ReleaseOfferReader.read(forge, body), null)
-        } catch (error: UpdateException) {
-            Answer(null, SourceFailure(forge.name, error.failure))
-        } catch (error: OfferException) {
-            log.warn("answer_unreadable", "source" to forge.name, "detail" to error.message)
-            Answer(null, SourceFailure(forge.name, UpdateFailure.BadAnswer(error.message.orEmpty())))
-        } catch (_: TimeoutCancellationException) {
-            Answer(null, SourceFailure(forge.name, UpdateFailure.Network(NetworkReason.TimedOut)))
+        }.getOrElse { error -> Answer(null, SourceFailure(forge.name, failureOf(forge, error))) }
+
+    private fun failureOf(
+        forge: Forge,
+        error: Throwable,
+    ): UpdateFailure =
+        when (error) {
+            is TimeoutCancellationException -> UpdateFailure.Network(NetworkReason.TimedOut)
+            is CancellationException -> throw error
+            is UpdateException -> error.failure
+            is OfferException -> {
+                log.warn("answer_unreadable", "source" to forge.name, "detail" to error.message)
+                UpdateFailure.BadAnswer(error.message.orEmpty())
+            }
+            else -> {
+                log.error("source_failed_unexpectedly", error, "source" to forge.name)
+                UpdateFailure.BadAnswer(error::class.simpleName.orEmpty())
+            }
         }
 
     /** The newer of two offers; on a tie, the earlier forge's ([kept]). */
