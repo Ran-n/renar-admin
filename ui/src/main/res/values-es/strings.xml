@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.737593
-+ Revised: 	2026/12/08 17:23:41.298496
++ Revised: 	2026/12/08 17:32:41.417806
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -46,6 +46,7 @@
     <string name="problem_not_https">Ese código apunta a un servidor sin HTTPS, así que no se ha usado.</string>
     <string name="problem_no_screen_lock">Configura primero un bloqueo de pantalla o una huella en este móvil y vuelve a intentarlo.</string>
     <string name="problem_locked_out">Demasiados intentos. Desbloquea el móvil con su bloqueo de pantalla y vuelve a intentarlo.</string>
+    <string name="problem_sensor_unavailable">El sensor de huella o de cara no está disponible ahora mismo. Vuelve a intentarlo en un momento.</string>
     <string name="problem_cancelled">Se ha cancelado el desbloqueo.</string>
     <string name="problem_app_failure">Algo ha fallado en renar admin. Vuelve a intentarlo; si sigue pasando, avísanos.</string>
 

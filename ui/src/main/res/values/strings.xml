@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/08 17:23:41.151479
++ Revised: 	2026/12/08 17:32:41.318837
 -->
 
 <!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
@@ -46,6 +46,7 @@
     <string name="problem_not_https">That code points at a server without HTTPS, so it wasn\'t used.</string>
     <string name="problem_no_screen_lock">Set up a screen lock or a fingerprint on this phone first, then try again.</string>
     <string name="problem_locked_out">Too many tries. Unlock the phone with its screen lock, then try again.</string>
+    <string name="problem_sensor_unavailable">The fingerprint or face sensor isn\'t available right now. Try again in a moment.</string>
     <string name="problem_cancelled">Unlocking was cancelled.</string>
     <string name="problem_app_failure">Something went wrong in renar admin. Try again; if it keeps happening, report it.</string>
 

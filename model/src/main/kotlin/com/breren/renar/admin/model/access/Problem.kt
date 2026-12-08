@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.664091
-+ Revised: 	2026/12/01 11:18:06.664091
++ Revised: 	2026/12/08 17:32:40.898897
 */
 
 /*
@@ -44,6 +44,9 @@ enum class Problem(
 
     /** The phone has no screen lock, so no key can be protected. */
     NO_SCREEN_LOCK(Remedy.RETRY),
+
+    /** The fingerprint or face sensor is busy or unavailable for now. */
+    SENSOR_UNAVAILABLE(Remedy.RETRY),
 
     /** Too many failed attempts; the phone's lock must be used first. */
     LOCKED_OUT(Remedy.RETRY),

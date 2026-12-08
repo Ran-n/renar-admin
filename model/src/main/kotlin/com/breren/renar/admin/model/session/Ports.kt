@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.052627
-+ Revised: 	2026/12/01 11:18:07.052627
++ Revised: 	2026/12/08 17:32:40.786474
 */
 
 /*
@@ -44,6 +44,9 @@ enum class KeyProblem {
 
     /** The phone has no screen lock or fingerprint set up. */
     NO_SCREEN_LOCK,
+
+    /** The fingerprint or face sensor is busy or unavailable for now (it passes). */
+    SENSOR_UNAVAILABLE,
 
     /** Anything else the key store reported (logged as an error). */
     FAILED,

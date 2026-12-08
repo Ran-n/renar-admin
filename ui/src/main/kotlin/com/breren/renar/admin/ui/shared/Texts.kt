@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.451632
-+ Revised: 	2026/12/01 11:18:09.451632
++ Revised: 	2026/12/08 17:32:41.189853
 */
 
 /*
@@ -34,6 +34,7 @@ fun problemText(problem: Problem): Int =
         Problem.NOT_HTTPS -> R.string.problem_not_https
         Problem.NO_SCREEN_LOCK -> R.string.problem_no_screen_lock
         Problem.LOCKED_OUT -> R.string.problem_locked_out
+        Problem.SENSOR_UNAVAILABLE -> R.string.problem_sensor_unavailable
         Problem.CANCELLED -> R.string.problem_cancelled
         Problem.APP_FAILURE -> R.string.problem_app_failure
     }

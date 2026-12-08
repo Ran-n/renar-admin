@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.694806
-+ Revised: 	2026/12/01 11:18:06.694806
++ Revised: 	2026/12/08 17:32:40.999162
 */
 
 /*
@@ -44,6 +44,7 @@ object Problems {
             KeyProblem.CANCELLED -> Problem.CANCELLED
             KeyProblem.LOCKED_OUT -> Problem.LOCKED_OUT
             KeyProblem.NO_SCREEN_LOCK -> Problem.NO_SCREEN_LOCK
+            KeyProblem.SENSOR_UNAVAILABLE -> Problem.SENSOR_UNAVAILABLE
             KeyProblem.FAILED -> Problem.APP_FAILURE
         }
 }

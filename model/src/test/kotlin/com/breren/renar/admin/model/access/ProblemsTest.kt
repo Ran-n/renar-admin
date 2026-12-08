@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.739476
-+ Revised: 	2026/12/01 11:18:07.739476
++ Revised: 	2026/12/08 17:32:41.098725
 */
 
 /*
@@ -50,6 +50,7 @@ class ProblemsTest {
                 Problem.CANCELLED,
                 Problem.LOCKED_OUT,
                 Problem.NO_SCREEN_LOCK,
+                Problem.SENSOR_UNAVAILABLE,
                 Problem.APP_FAILURE,
             ),
             KeyProblem.entries.map(Problems::of),

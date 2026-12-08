@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.426247
-+ Revised: 	2026/12/01 11:18:08.426247
++ Revised: 	2026/12/08 17:32:41.535770
 */
 
 /*
@@ -13,6 +13,7 @@
 package com.breren.renar.admin.platform.keys
 
 import android.os.Build
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import androidx.biometric.BiometricManager.Authenticators
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -51,6 +52,9 @@ class BiometricSigner(
             try {
                 unlocked.update(message)
                 unlocked.sign()
+            } catch (error: KeyPermanentlyInvalidatedException) {
+                log.warn("key_invalidated_while_signing")
+                throw KeyException(KeyProblem.INVALIDATED, error)
             } catch (error: GeneralSecurityException) {
                 log.error("signing_failed", error)
                 throw KeyException(KeyProblem.FAILED, error)
@@ -116,13 +120,14 @@ object PromptErrors {
             BiometricPrompt.ERROR_USER_CANCELED,
             BiometricPrompt.ERROR_NEGATIVE_BUTTON,
             BiometricPrompt.ERROR_CANCELED,
+            BiometricPrompt.ERROR_TIMEOUT,
             -> KeyProblem.CANCELLED
             BiometricPrompt.ERROR_LOCKOUT, BiometricPrompt.ERROR_LOCKOUT_PERMANENT -> KeyProblem.LOCKED_OUT
             BiometricPrompt.ERROR_NO_BIOMETRICS,
             BiometricPrompt.ERROR_NO_DEVICE_CREDENTIAL,
             BiometricPrompt.ERROR_HW_NOT_PRESENT,
-            BiometricPrompt.ERROR_HW_UNAVAILABLE,
             -> KeyProblem.NO_SCREEN_LOCK
+            BiometricPrompt.ERROR_HW_UNAVAILABLE -> KeyProblem.SENSOR_UNAVAILABLE
             else -> KeyProblem.FAILED
         }
 }

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 17:31:03.947786
++ Revised: 	2026/12/08 17:36:13.114292
 -->
 
 # Changelog
@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Opening About or the licence and coming back keeps the panel page as it was, instead of loading an older page and losing what was typed
 - When the panel can't be reached on the locked or welcome screen, the server bar is still there to switch to another server, forget this one or pair a new one; "Lock now" shows only while the panel is open
 - A camera refused for good no longer leaves the scan screen with an Allow button that does nothing: it says the camera is turned off and opens the app's settings, and allowing it there takes effect on return
+- A fingerprint or face sensor that is busy for a moment says so with Try again, instead of asking to set up a screen lock; a key Android invalidates while signing asks to pair again instead of reporting an app failure
 
 ## [0.1.4] - 2026-12-08
 
