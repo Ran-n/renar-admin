@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.561399
-+ Revised: 	2026/12/01 11:18:03.561399
++ Revised: 	2026/12/08 16:40:51.438401
 */
 
 /*
@@ -18,7 +18,11 @@ import android.webkit.WebView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -37,12 +41,19 @@ class PanelBridge(
     private val activity: MainActivity,
     private val access: AccessController,
     private val log: Logger,
+    private val renewWebView: () -> Unit = {},
 ) : PanelEvents {
     override fun pageShown(url: String) = access.pageShown(url)
 
     override fun sessionEnded(returnUrl: String?) = access.sessionEnded(returnUrl)
 
     override fun pageProblem(problem: Problem) = access.pageProblem(problem)
+
+    /** A new web view replaces the dead one, behind the problem screen; Retry loads the page in it. */
+    override fun rendererGone() {
+        renewWebView()
+        access.pageProblem(Problem.APP_FAILURE)
+    }
 
     override fun openOutside(url: String) {
         try {
@@ -65,6 +76,7 @@ fun PanelView(
     val webView =
         remember(
             server.id,
+            holder.generation,
         ) { container.panels.create(holder.context, server, holder.host).also { holder.current = it } }
     LaunchedEffect(webView, open.visit) {
         webView.loadUrl(open.url, LinkPolicy(server).cloudflareHeadersFor(open.url))
@@ -76,7 +88,8 @@ fun PanelView(
             webView.destroy()
         }
     }
-    AndroidView(factory = { webView }, modifier = modifier)
+    // Keyed: AndroidView builds its view once, and a renewed web view must take the old one's place.
+    key(webView) { AndroidView(factory = { webView }, modifier = modifier) }
 }
 
 /** What the web views are made with, and the one on screen (so Back can go to the previous page). */
@@ -85,4 +98,12 @@ class WebViewHolder(
     val host: PanelHost,
 ) {
     var current: WebView? = null
+
+    /** Changes when the web view must be built again (its renderer died). */
+    var generation by mutableIntStateOf(0)
+        private set
+
+    fun renew() {
+        generation++
+    }
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.523218
-+ Revised: 	2026/12/01 11:18:03.523218
++ Revised: 	2026/12/08 16:40:51.467061
 */
 
 /*
@@ -74,7 +74,7 @@ class MainActivity : FragmentActivity() {
         val actions = AppActions(this, container)
         val host =
             PanelHost(
-                PanelBridge(this, container.access, container.log.child("panel")),
+                PanelBridge(this, container.access, container.log.child("panel")) { webViews.renew() },
                 ::chooseFiles,
                 container.network,
                 container.userAgentSuffix,

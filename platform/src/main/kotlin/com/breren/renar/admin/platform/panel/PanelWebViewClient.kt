@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.753010
-+ Revised: 	2026/12/01 11:18:08.753010
++ Revised: 	2026/12/08 16:40:51.495316
 */
 
 /*
@@ -18,6 +18,7 @@ package com.breren.renar.admin.platform.panel
 
 import android.graphics.Bitmap
 import android.net.http.SslError
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -43,6 +44,9 @@ interface PanelEvents {
 
     /** The page couldn't load. */
     fun pageProblem(problem: Problem)
+
+    /** The web view's renderer died; the view can't be used again and must be replaced. */
+    fun rendererGone()
 }
 
 /** Applies the panel's rules to one web view. */
@@ -120,6 +124,16 @@ class PanelWebViewClient(
         if (!request.isForMainFrame || errorResponse.statusCode < SERVER_ERROR) return
         log.warn("page_server_error", "status" to errorResponse.statusCode)
         events.pageProblem(Problem.SERVER_DOWN)
+    }
+
+    // Without this the system kills the whole app with the renderer (the default answer is false).
+    override fun onRenderProcessGone(
+        view: WebView,
+        detail: RenderProcessGoneDetail,
+    ): Boolean {
+        log.error("renderer_gone", null, "crashed" to detail.didCrash())
+        events.rendererGone()
+        return true
     }
 
     /** Lets the web view load the page, adding the Cloudflare headers itself when the page needs them. */

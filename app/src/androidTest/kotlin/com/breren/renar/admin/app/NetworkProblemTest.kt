@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.113178
-+ Revised: 	2026/12/01 11:18:03.113178
++ Revised: 	2026/12/08 16:42:40.240616
 */
 
 /*
@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.breren.renar.admin.model.access.AccessState
 import com.breren.renar.admin.model.access.Problem
@@ -84,5 +85,18 @@ class NetworkProblemTest {
 
         harness.waitFor("the page problem") { (harness.state as? AccessState.Open)?.problem == Problem.SERVER_DOWN }
         compose.onNodeWithText("Try again").assertIsDisplayed()
+    }
+
+    @Test
+    fun aRendererThatDiesShowsAProblemAndTryAgainOpensTheSamePage() {
+        harness.pairAndOpen()
+        val served = harness.panel.pagesServed.size
+
+        harness.browse("chrome://crash") // kills the web view's renderer
+
+        harness.waitFor("the renderer problem") { (harness.state as? AccessState.Open)?.problem == Problem.APP_FAILURE }
+        compose.onNodeWithText("Try again").performClick()
+        harness.waitFor("the page served again") { harness.panel.pagesServed.size > served }
+        harness.waitFor("the problem cleared") { (harness.state as? AccessState.Open)?.problem == null }
     }
 }

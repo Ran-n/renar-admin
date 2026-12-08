@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 16:39:22.574236
++ Revised: 	2026/12/08 16:44:30.562954
 -->
 
 # Changelog
@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An update that fails in an unexpected way (a full phone, an odd release address) shows a failure banner instead of closing the app
 - Checking for updates while one downloads no longer stops it or leaves the download banner stuck, and a second tap on Update doesn't start a second download
 - A refused or failed download closes its connection
+- If the panel's web page engine crashes, the app shows a problem with Try again instead of closing
 
 ## [0.1.4] - 2026-12-08
 
