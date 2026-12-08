@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.191674
-+ Revised: 	2026/12/08 16:46:27.828738
++ Revised: 	2026/12/08 19:13:07.840520
 */
 
 /*
@@ -90,6 +90,20 @@ class PanelFlowTest {
         }
         val (first, second) = harness.panel.pagesServed.filter { it.first.endsWith("/users") }
         assertNotEquals(first.second, second.second)
+    }
+
+    @Test
+    fun aLockLeavesNothingOfThePagesWebStorage() {
+        harness.pairAndOpen()
+        harness.runScript("localStorage.setItem('left', 'behind'); 'set'")
+
+        AppHarness.onMain { harness.container.access.lock() }
+        harness.waitFor("the lock") { harness.state is AccessState.Locked }
+        AppHarness.onMain { harness.container.access.unlock() }
+        harness.waitFor("the panel again") { harness.state is AccessState.Open }
+        harness.waitFor("a page shown") { harness.webViewUrl() != null }
+
+        assertEquals("null", harness.runScript("localStorage.getItem('left')"))
     }
 
     @Test

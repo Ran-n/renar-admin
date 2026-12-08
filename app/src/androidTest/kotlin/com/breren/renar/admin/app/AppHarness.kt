@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:02.972627
-+ Revised: 	2026/12/01 11:18:02.972627
++ Revised: 	2026/12/08 19:13:07.775166
 */
 
 /*
@@ -19,6 +19,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.breren.renar.admin.model.access.AccessState
 import org.junit.rules.ExternalResource
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * The fake panel and the app, for one test. With a Compose test rule, [settle] lets it
@@ -65,6 +66,14 @@ class AppHarness(
     /** The Back button. */
     fun pressBack() {
         scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+    }
+
+    /** Runs [script] in the panel's page and returns its answer as JSON text (`"null"` for none). */
+    fun runScript(script: String): String {
+        val answer = AtomicReference<String?>(null)
+        scenario.onActivity { activity -> activity.webViews.current!!.evaluateJavascript(script) { answer.set(it) } }
+        waitFor("the page's answer") { answer.get() != null }
+        return answer.get()!!
     }
 
     /** The web view's current address. */
