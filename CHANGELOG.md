@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 19:44:22.355738
++ Revised: 	2026/12/08 19:53:32.155353
 -->
 
 # Changelog
@@ -36,6 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An upload field that takes one file opens a picker for one file, and a field that accepts extensions like .pdf shows those files instead of graying them out
 - The update button says Install update instead of Update and restart: Android closes the app to replace it, and Open in its window brings it back
 - About links the releases on GitLab and Codeberg too
+- Leaving the scan screen right after opening it no longer freezes the app while the camera starts, and a frame still being read can't fail as the camera stops
 
 ## [0.1.4] - 2026-12-08
 

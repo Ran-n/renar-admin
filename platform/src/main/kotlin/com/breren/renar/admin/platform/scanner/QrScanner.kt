@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.812093
-+ Revised: 	2026/12/08 12:53:06.007689
++ Revised: 	2026/12/08 19:51:10.612531
 */
 
 /*
@@ -61,10 +61,15 @@ class QrScanner(
         val providerFuture = ProcessCameraProvider.getInstance(context)
         val session =
             ScannerSession(view) {
-                reader.close()
-                // A provider that failed to start throws again here; it was reported then.
-                runCatching { providerFuture.get().unbindAll() }
-                    .onFailure { log.warn("camera_unbind_failed", "error" to it::class.simpleName) }
+                ScannerStop.stop(
+                    providerReady = providerFuture.isDone,
+                    unbind = {
+                        // A provider that failed to start throws again here; it was reported then.
+                        runCatching { providerFuture.get().unbindAll() }
+                            .onFailure { log.warn("camera_unbind_failed", "error" to it::class.simpleName) }
+                    },
+                    closeReader = reader::close,
+                )
             }
         providerFuture.addListener(
             {
@@ -136,7 +141,7 @@ class QrScanner(
         @OptIn(ExperimentalGetImage::class)
         override fun analyze(frame: ImageProxy) {
             val image = frame.image
-            if (image == null || found.get()) return frame.close()
+            if (image == null || found.get() || closed.get()) return frame.close()
             scanner
                 .process(InputImage.fromMediaImage(image, frame.imageInfo.rotationDegrees))
                 .addOnSuccessListener { codes -> codes.firstNotNullOfOrNull { it.rawValue }?.let(::deliver) }
@@ -156,5 +161,22 @@ class QrScanner(
             scanner.close()
             executor.shutdown()
         }
+    }
+}
+
+/**
+ * The order a scan stops in, on the main thread and never waiting: with the camera provider ready,
+ * the camera is unbound first, so no frame reaches the reader after its thread is shut down; with
+ * it not ready yet, nothing is bound, and the closed reader makes the pending bind skip itself (an
+ * unbind deferred to then could stop the camera of a newer scan, the provider being shared).
+ */
+internal object ScannerStop {
+    fun stop(
+        providerReady: Boolean, // flag-ok: the provider future's own state, read once by the caller
+        unbind: () -> Unit,
+        closeReader: () -> Unit,
+    ) {
+        if (providerReady) unbind()
+        closeReader()
     }
 }
