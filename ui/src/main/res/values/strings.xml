@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/08 20:47:12.040719
++ Revised: 	2026/12/08 21:20:48.138635
 -->
 
 <!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
@@ -59,6 +59,8 @@
     <string name="reason_cut_short">the download was cut short</string>
     <string name="reason_server_answered">the server answered %1$d</string>
     <string name="reason_bad_answer">the server\'s answer couldn\'t be read</string>
+
+    <string name="link_no_app">No app on this phone can open that link.</string>
 
     <string name="update_available">renar admin %1$s is available.</string>
     <string name="update_downloading_percent">Downloading renar admin %1$s… %2$d %%</string>

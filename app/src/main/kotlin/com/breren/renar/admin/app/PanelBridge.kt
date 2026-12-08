@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.561399
-+ Revised: 	2026/12/08 19:10:56.908660
++ Revised: 	2026/12/08 21:20:48.081850
 */
 
 /*
@@ -15,6 +15,7 @@ package com.breren.renar.admin.app
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.webkit.WebView
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +36,7 @@ import com.breren.renar.admin.model.panel.LinkPolicy
 import com.breren.renar.admin.model.servers.PairedServer
 import com.breren.renar.admin.platform.panel.PanelEvents
 import com.breren.renar.admin.platform.panel.PanelHost
+import com.breren.renar.admin.ui.R
 
 /** The web view's events, dispatched to the model and the system. */
 class PanelBridge(
@@ -61,6 +63,7 @@ class PanelBridge(
         } catch (error: ActivityNotFoundException) {
             // the error's message holds the whole address (the admin path included): never logged
             log.warn("no_app_for_link", "scheme" to url.toUri().scheme, "error" to error::class.simpleName)
+            Toast.makeText(activity, R.string.link_no_app, Toast.LENGTH_LONG).show()
         }
     }
 }

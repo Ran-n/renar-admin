@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.737593
-+ Revised: 	2026/12/08 20:47:12.070944
++ Revised: 	2026/12/08 21:20:48.110528
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -59,6 +59,8 @@
     <string name="reason_cut_short">la descarga se ha cortado</string>
     <string name="reason_server_answered">el servidor ha respondido %1$d</string>
     <string name="reason_bad_answer">no se ha podido leer la respuesta del servidor</string>
+
+    <string name="link_no_app">Ninguna app de este móvil puede abrir ese enlace.</string>
 
     <string name="update_available">Hay disponible renar admin %1$s.</string>
     <string name="update_downloading_percent">Descargando renar admin %1$s… %2$d %%</string>
