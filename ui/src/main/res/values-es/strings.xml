@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.737593
-+ Revised: 	2026/12/08 21:20:48.110528
++ Revised: 	2026/12/08 21:38:53.222853
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -81,6 +81,7 @@
     <string name="install_incompatible">no funciona en este móvil</string>
     <string name="install_invalid">el archivo no es una app válida</string>
     <string name="install_blocked">la instalación de apps está bloqueada en este móvil</string>
+    <string name="install_not_confirmed">no se confirmó en 15 minutos; vuelve a intentarlo en Acerca de</string>
     <string name="install_failed">ha fallado el instalador de Android</string>
     <string name="update_cancelled">Se ha cancelado la descarga de renar admin %1$s.</string>
     <string name="check_failed">No se han podido buscar actualizaciones: %1$s.</string>

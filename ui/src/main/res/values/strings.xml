@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/08 21:20:48.138635
++ Revised: 	2026/12/08 21:38:53.251853
 -->
 
 <!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
@@ -81,6 +81,7 @@
     <string name="install_incompatible">it doesn\'t run on this phone</string>
     <string name="install_invalid">the file isn\'t a valid app</string>
     <string name="install_blocked">installing apps is blocked on this phone</string>
+    <string name="install_not_confirmed">it wasn\'t confirmed within 15 minutes; try again from About</string>
     <string name="install_failed">Android\'s installer failed</string>
     <string name="update_cancelled">The download of renar admin %1$s was cancelled.</string>
     <string name="check_failed">Couldn\'t check for updates: %1$s.</string>

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.426247
-+ Revised: 	2026/12/08 17:32:41.535770
++ Revised: 	2026/12/08 21:38:53.163457
 */
 
 /*
@@ -34,6 +34,9 @@ import kotlin.coroutines.resumeWithException
 class ActivityHolder {
     @Volatile
     var current: FragmentActivity? = null
+
+    /** The activity while it is in front (resumed), for screens that must be seen. */
+    val front = ResumedGate<FragmentActivity>()
 }
 
 /** Signs with a key that needs an unlock, after the system prompt succeeds. */

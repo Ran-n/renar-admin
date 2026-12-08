@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 21:31:23.445509
++ Revised: 	2026/12/08 21:40:25.099657
 -->
 
 # Changelog
@@ -46,6 +46,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Automatic update checks run a minute after the app opens and then once a day while it stays open, instead of only when its window is created
 - A download on a phone with Android's Download Manager turned off says so instead of failing silently
 - A panel link no app on the phone can open shows a short message instead of doing nothing
+- Android's install window opens only while the app is on screen (it waits if the app is in the background), and an install nobody confirms within 15 minutes fails with a message instead of leaving Installing up for good
 
 ## [0.1.4] - 2026-12-08
 

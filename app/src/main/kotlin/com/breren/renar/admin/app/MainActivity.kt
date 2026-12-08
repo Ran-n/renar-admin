@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.523218
-+ Revised: 	2026/12/08 21:03:05.808399
++ Revised: 	2026/12/08 21:38:52.159584
 */
 
 /*
@@ -86,6 +86,12 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         camera.refresh()
+        container.activities.front.resumed(this)
+    }
+
+    override fun onPause() {
+        container.activities.front.paused(this)
+        super.onPause()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.417779
-+ Revised: 	2026/12/08 19:34:02.469442
++ Revised: 	2026/12/08 21:38:53.019483
 */
 
 /*
@@ -119,6 +119,9 @@ enum class InstallReason {
 
     /** Android or the phone's owner blocks installs. */
     BLOCKED,
+
+    /** Nobody confirmed it in Android's window in time (Updater.CONFIRM_TIMEOUT_MILLIS). */
+    NOT_CONFIRMED,
 
     /** Anything else. */
     FAILED,

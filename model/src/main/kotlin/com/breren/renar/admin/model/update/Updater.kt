@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.449943
-+ Revised: 	2026/12/08 20:47:11.869484
++ Revised: 	2026/12/08 21:38:53.047815
 */
 
 /*
@@ -29,6 +29,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 
 /** What a check found. */
@@ -203,7 +204,11 @@ class Updater(
         try {
             if (cancel.isCancelled) throw UpdateException(UpdateFailure.Cancelled)
             installing()
-            installer.install(file)
+            // Only Android's answer ends an install: one nobody confirms would leave Installing up for good.
+            withTimeoutOrNull(CONFIRM_TIMEOUT_MILLIS) { installer.install(file) }
+                ?: throw UpdateException(UpdateFailure.Install(InstallReason.NOT_CONFIRMED)).also {
+                    log.warn("install_not_confirmed", "version" to offer.version)
+                }
             log.info("installed", "version" to offer.version)
         } finally {
             if (file.exists() && !file.delete()) log.warn("download_not_deleted", "file" to file.name)
@@ -248,6 +253,9 @@ class Updater(
 
         /** The latest-release answer is capped at 1 MiB. */
         const val ANSWER_LIMIT = 1024 * 1024
+
+        /** How long Android's install confirmation may wait for the person before the install fails. */
+        const val CONFIRM_TIMEOUT_MILLIS = 15 * 60 * 1000L
 
         /** A whole check of one forge. */
         const val CHECK_TIMEOUT_MILLIS = 30_000L

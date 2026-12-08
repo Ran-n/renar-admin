@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.451632
-+ Revised: 	2026/12/08 19:34:02.685827
++ Revised: 	2026/12/08 21:38:53.193652
 */
 
 /*
@@ -64,6 +64,7 @@ fun installReasonText(reason: InstallReason): Int =
         InstallReason.INCOMPATIBLE -> R.string.install_incompatible
         InstallReason.INVALID -> R.string.install_invalid
         InstallReason.BLOCKED -> R.string.install_blocked
+        InstallReason.NOT_CONFIRMED -> R.string.install_not_confirmed
         InstallReason.FAILED -> R.string.install_failed
     }
 

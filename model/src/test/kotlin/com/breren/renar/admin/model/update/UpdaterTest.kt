@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.119423
-+ Revised: 	2026/12/08 19:34:02.614875
++ Revised: 	2026/12/08 21:38:53.106596
 */
 
 /*
@@ -14,6 +14,7 @@ package com.breren.renar.admin.model.update
 import com.breren.renar.admin.model.RecordingSink
 import com.breren.renar.admin.model.TestClock
 import com.breren.renar.admin.model.update.signature.TestSigner
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -219,6 +220,18 @@ class UpdaterTest {
             assertEquals(UpdateFailure.Cancelled, error.failure)
             assertTrue(folder.listFiles().isNullOrEmpty())
             assertTrue(installer.installed.isEmpty())
+        }
+
+    @Test
+    fun `an install nobody confirms fails after the timeout, so it can be tried again`() =
+        runTest {
+            server.publish("1.1.0", apk)
+            installer.gate = CompletableDeferred()
+
+            assertEquals(UpdateFailure.Install(InstallReason.NOT_CONFIRMED), failure(offer()))
+            assertTrue(folder.listFiles().isNullOrEmpty())
+            assertTrue(installer.installed.isEmpty())
+            assertTrue(sink.records.any { it.event == "install_not_confirmed" })
         }
 
     @Test

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.390492
-+ Revised: 	2026/12/08 19:34:31.754551
++ Revised: 	2026/12/08 21:38:53.134886
 */
 
 /*
@@ -97,6 +97,7 @@ class PackageInstallerAppInstaller(
         sessionId: Int,
     ) = suspendCancellableCoroutine { continuation ->
         val action = "${context.packageName}.INSTALL_STATUS.$sessionId"
+        var dropConfirmation: () -> Unit = {}
         val receiver =
             object : BroadcastReceiver() {
                 override fun onReceive(
@@ -104,7 +105,10 @@ class PackageInstallerAppInstaller(
                     intent: Intent,
                 ) {
                     val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
-                    if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) return confirm(intent)
+                    if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                        dropConfirmation = confirm(intent)
+                        return
+                    }
                     context.unregisterReceiver(this)
                     if (status == PackageInstaller.STATUS_SUCCESS) {
                         log.info("install_done")
@@ -119,6 +123,7 @@ class PackageInstallerAppInstaller(
             }
         ContextCompat.registerReceiver(context, receiver, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED)
         continuation.invokeOnCancellation {
+            dropConfirmation()
             context.unregisterReceiver(receiver)
             installer.abandonSession(sessionId)
         }
@@ -140,15 +145,20 @@ class PackageInstallerAppInstaller(
             }
     }
 
-    /** Shows the system's "Do you want to install this update?" screen. */
-    private fun confirm(status: Intent) {
-        val confirmation = IntentCompat.getParcelableExtra(status, Intent.EXTRA_INTENT, Intent::class.java) ?: return
-        val activity = activities.current
-        log.info("install_confirmation_shown")
-        if (activity != null) {
+    /**
+     * Shows the system's "Do you want to install this update?" screen from the app's window once it is
+     * in front: Android may block one started from the background, and then nothing would ever answer.
+     * The result drops a confirmation still waiting (the install was cancelled or timed out).
+     */
+    private fun confirm(status: Intent): () -> Unit {
+        val confirmation = IntentCompat.getParcelableExtra(status, Intent.EXTRA_INTENT, Intent::class.java)
+        if (confirmation == null) {
+            log.error("install_confirmation_missing", null)
+            return {}
+        }
+        return activities.front.whenResumed { activity ->
+            log.info("install_confirmation_shown")
             activity.startActivity(confirmation)
-        } else {
-            context.startActivity(confirmation.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
 

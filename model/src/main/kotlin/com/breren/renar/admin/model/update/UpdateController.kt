@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/08 21:03:05.714993
++ Revised: 	2026/12/08 21:38:52.991128
 */
 
 /*
@@ -156,7 +156,11 @@ class UpdateController(
     fun quit() {
         val job = installJob?.takeIf { it.isActive } ?: return
         cancelFlag.cancel()
-        if (mutableView.value.banner is UpdateBanner.Installing) job.cancel()
+        if (mutableView.value.banner is UpdateBanner.Installing) {
+            job.cancel()
+            // A cancelled job sets no banner of its own: offer the version again for the next open.
+            showBanner(knownOffer?.offer?.let(UpdateBanner::Offer))
+        }
         log.info("update_stopped_at_quit")
         scope.launch {
             if (withTimeoutOrNull(QUIT_WAIT.toMillis()) { job.join() } ==

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.092150
-+ Revised: 	2026/12/08 21:03:05.744821
++ Revised: 	2026/12/08 21:38:53.077123
 */
 
 /*
@@ -45,6 +45,12 @@ class UpdateControllerTest {
         val download = VerifiedDownload(folder, clock, sink.logger(), io = io)
         val updater = Updater(copy, FakeReleaseServer.FORGES, server, download, installer, sink.logger())
         return UpdateController(updater, copy, store, scope, clock, sink.logger())
+    }
+
+    /** Runs what is ready without moving time, so a pending install doesn't reach its confirmation timeout. */
+    private fun UpdateController.running(): UpdateView {
+        scope.testScheduler.runCurrent()
+        return view.value
     }
 
     private fun UpdateController.settled(): UpdateView {
@@ -291,7 +297,7 @@ class UpdateControllerTest {
         installer.gate = gate
         controller.update()
         controller.checkNow()
-        assertEquals(UpdateBanner.Installing(Version(1, 1, 0)), controller.settled().banner)
+        assertEquals(UpdateBanner.Installing(Version(1, 1, 0)), controller.running().banner)
         gate.complete(Unit)
         assertNull(controller.settled().banner)
         assertEquals(1, installer.installed.size)
@@ -306,7 +312,7 @@ class UpdateControllerTest {
         val gate = CompletableDeferred<Unit>()
         installer.gate = gate
         controller.update()
-        assertEquals(UpdateBanner.Installing(Version(1, 1, 0)), controller.settled().banner)
+        assertEquals(UpdateBanner.Installing(Version(1, 1, 0)), controller.running().banner)
         controller.cancel()
         gate.complete(Unit)
         assertNull(controller.settled().banner)
@@ -350,13 +356,14 @@ class UpdateControllerTest {
         controller.settled()
         installer.gate = CompletableDeferred()
         controller.update()
-        assertEquals(UpdateBanner.Installing(Version(1, 1, 0)), controller.settled().banner)
+        assertEquals(UpdateBanner.Installing(Version(1, 1, 0)), controller.running().banner)
 
         controller.quit()
-        controller.settled()
+        controller.running()
 
         assertTrue(installer.installed.isEmpty())
         assertTrue(installer.gate!!.isActive, "the installer was cancelled, not let through")
+        assertTrue(controller.view.value.banner is UpdateBanner.Offer)
         assertTrue(sink.records.none { it.event == "update_still_running_after_quit" })
     }
 
@@ -377,7 +384,7 @@ class UpdateControllerTest {
         val gate = CompletableDeferred<Unit>()
         installer.gate = gate
         controller.update()
-        controller.settled()
+        controller.running()
         controller.update()
         gate.complete(Unit)
         controller.settled()
