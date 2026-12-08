@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.390492
-+ Revised: 	2026/12/08 19:34:02.650378
++ Revised: 	2026/12/08 19:34:31.754551
 */
 
 /*
@@ -130,7 +130,14 @@ class PackageInstallerAppInstaller(
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
             )
-        installer.openSession(sessionId).use { it.commit(pending.intentSender) }
+        // A session Android won't commit (gone, or the phone refuses) mustn't leave the receiver and session behind.
+        runCatching { installer.openSession(sessionId).use { it.commit(pending.intentSender) } }
+            .onFailure { error ->
+                context.unregisterReceiver(receiver)
+                installer.abandonSession(sessionId)
+                log.error("install_commit_failed", error)
+                continuation.resumeWithException(UpdateException(UpdateFailure.Install(InstallReason.FAILED), error))
+            }
     }
 
     /** Shows the system's "Do you want to install this update?" screen. */
