@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.488825
-+ Revised: 	2026/12/08 17:23:40.697062
++ Revised: 	2026/12/08 20:37:27.865660
 */
 
 /*
@@ -71,8 +71,10 @@ class AppActions(
 
     override fun openLink(url: String) = bridge.openOutside(url)
 
+    // Closing locks: the session ends now, and opening the app again (the process may still live) asks to unlock.
     override fun confirmClose() {
         activity.askingToClose.value = false
+        access.lock()
         activity.finish()
     }
 

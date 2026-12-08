@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 19:58:00.230806
++ Revised: 	2026/12/08 20:40:05.809704
 -->
 
 # Changelog
@@ -38,6 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - About links the releases on GitLab and Codeberg too
 - Leaving the scan screen right after opening it no longer freezes the app while the camera starts, and a frame still being read can't fail as the camera stops
 - A panel file offered over plain HTTP is no longer downloaded in release builds, and a refused download (not HTTPS, or made by the page itself) says why instead of doing nothing
+- Closing the app and opening it again within 5 minutes asks for the fingerprint again, as the guide says, instead of reopening the panel unlocked
 
 ## [0.1.4] - 2026-12-08
 

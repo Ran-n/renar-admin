@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.799625
-+ Revised: 	2026/12/01 11:18:07.799625
++ Revised: 	2026/12/08 20:37:27.814048
 */
 
 /*
@@ -24,6 +24,17 @@ class LockPolicyTest {
         policy.wentToBackground()
         clock.advance(Duration.ofMinutes(5))
 
+        assertFalse(policy.cameBackNeedsLock())
+    }
+
+    @Test
+    fun `reopening a closed app locks even within five minutes, once`() {
+        policy.closed()
+        policy.wentToBackground()
+        clock.advance(Duration.ofSeconds(2))
+
+        assertTrue(policy.cameBackNeedsLock())
+        policy.wentToBackground()
         assertFalse(policy.cameBackNeedsLock())
     }
 

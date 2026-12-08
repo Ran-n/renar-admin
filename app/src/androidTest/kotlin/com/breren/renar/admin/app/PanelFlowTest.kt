@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.191674
-+ Revised: 	2026/12/08 19:28:08.261857
++ Revised: 	2026/12/08 20:37:27.946577
 */
 
 /*
@@ -22,6 +22,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.breren.renar.admin.model.access.AccessState
@@ -68,6 +69,21 @@ class PanelFlowTest {
         harness.waitFor("the refusal") { harness.state == AccessState.Welcome(Problem.PAIRING_REFUSED) }
         compose.onNodeWithTag(TestTags.PROBLEM).assertIsDisplayed()
         compose.onNodeWithText("Scan again").assertIsDisplayed()
+    }
+
+    // The process lives on after Close; opening again must still sign in anew, however soon.
+    @Test
+    fun closingAndReopeningSoonSignsInAgain() {
+        harness.pairAndOpen()
+        val before = harness.panel.sessionsOpened.get()
+
+        harness.pressBack()
+        compose.onNodeWithText("Close").performClick()
+        harness.waitFor("the lock") { harness.state is AccessState.Locked }
+        harness.scenario.close()
+        harness.scenario = ActivityScenario.launch(MainActivity::class.java)
+
+        harness.waitFor("a new sign-in") { harness.panel.sessionsOpened.get() == before + 1 }
     }
 
     @Test

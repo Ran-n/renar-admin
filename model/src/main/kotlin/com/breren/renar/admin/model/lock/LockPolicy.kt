@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.753267
-+ Revised: 	2026/12/08 19:41:56.831375
++ Revised: 	2026/12/08 20:37:27.764271
 */
 
 /*
@@ -23,17 +23,28 @@ class LockPolicy(
     private val timeout: Duration = DEFAULT_TIMEOUT,
 ) {
     private var backgroundSince: Instant? = null
+    private var closedByPerson = false
 
     /** The app went to the background now. */
     fun wentToBackground() {
         backgroundSince = clock.now()
     }
 
-    /** The app came back now; true when it was away longer than the timeout (the caller then locks). */
+    /**
+     * The person closed the app (its window finished, the process may live on): the next open asks
+     * to unlock whatever the time away, as a fresh start does.
+     */
+    fun closed() {
+        closedByPerson = true
+    }
+
+    /** The app came back now; true when it was closed or away longer than the timeout (the caller then locks). */
     fun cameBackNeedsLock(): Boolean {
-        val since = backgroundSince ?: return false
+        val since = backgroundSince
+        val wasClosed = closedByPerson
         backgroundSince = null
-        return Duration.between(since, clock.now()) > timeout
+        closedByPerson = false
+        return wasClosed || (since != null && Duration.between(since, clock.now()) > timeout)
     }
 
     companion object {
