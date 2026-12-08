@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.456805
-+ Revised: 	2026/12/01 11:18:03.456805
++ Revised: 	2026/12/08 19:13:07.914162
 */
 
 /*
@@ -58,6 +58,7 @@ import com.breren.renar.admin.platform.panel.PanelWebViewFactory
 import com.breren.renar.admin.platform.panel.WebViewSessionCookies
 import com.breren.renar.admin.platform.scanner.QrScanner
 import com.breren.renar.admin.platform.storage.EncryptedServerRepository
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -78,7 +79,13 @@ class AdminContainer(
     config: ContainerConfig,
 ) {
     private val app = context.applicationContext
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    // the handler logs a failure no flow caught (they catch their own) instead of letting it close the app
+    private val scope =
+        CoroutineScope(
+            SupervisorJob() + Dispatchers.Main.immediate +
+                CoroutineExceptionHandler { _, error -> log.error("coroutine_failed", error) },
+        )
     private val transport = if (BuildConfig.DEBUG) TransportPolicy.HTTP_ALLOWED else TransportPolicy.HTTPS_ONLY
     private val userAgent = "renar-admin/${BuildConfig.VERSION_NAME}"
     private val failures = HttpFailures(NetworkStatus.of(app))
@@ -86,7 +93,7 @@ class AdminContainer(
     val log: Logger = Logger.root(AndroidLogSink(if (BuildConfig.DEBUG) LogLevel.DEBUG else LogLevel.INFO))
     val activities = ActivityHolder()
     val network: NetworkStatus = NetworkStatus.of(app)
-    val cookies = WebViewSessionCookies(log.child("cookies"))
+    val cookies = WebViewSessionCookies(app, log.child("cookies"))
     val scanner = QrScanner(log.child("scanner"))
     val panels = PanelWebViewFactory(PanelDownloads(app, log.child("downloads")), log.child("panel"))
     val lockPolicy = LockPolicy(MonotonicClock)

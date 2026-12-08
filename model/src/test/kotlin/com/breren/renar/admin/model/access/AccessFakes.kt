@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.617762
-+ Revised: 	2026/12/08 17:39:50.267694
++ Revised: 	2026/12/08 19:13:08.036639
 */
 
 /*
@@ -66,6 +66,7 @@ class FakeApi : PanelApi {
     var pairFailure: ApiFailure? = null
     var pairGate: CompletableDeferred<Unit>? = null
     var challengeFailure: ApiFailure? = null
+    var challengeCrash: RuntimeException? = null
     var deviceId = 41
     val calls = mutableListOf<String>()
 
@@ -83,6 +84,7 @@ class FakeApi : PanelApi {
     override suspend fun challenge(server: PairedServer): String {
         calls += "challenge ${server.deviceId}"
         challengeFailure?.let { throw ApiException(it) }
+        challengeCrash?.let { throw it }
         return "challenge-${calls.size}"
     }
 

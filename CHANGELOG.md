@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 19:17:26.719813
++ Revised: 	2026/12/08 19:17:39.550701
 -->
 
 # Changelog
@@ -25,6 +25,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A session cookie the phone refuses now shows a problem with Try again, instead of signing in again and again
 - The log names a server by its address only, never by the panel's admin path
 - Two quick changes to the server list (switch, then forget) can no longer write the saved list at the same time and corrupt it
+- If the panel keeps sending the phone back to its login page right after signing in, the app stops with a problem and Try again instead of asking for the fingerprint over and over
+- A failure the app didn't expect while signing in or pairing shows a problem with Try again instead of closing the app
 
 ## [0.1.4] - 2026-12-08
 

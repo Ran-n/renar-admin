@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.570696
-+ Revised: 	2026/12/01 11:18:06.570696
++ Revised: 	2026/12/08 19:13:07.949347
 */
 
 /*
@@ -23,6 +23,7 @@ import com.breren.renar.admin.model.session.KeyException
 import com.breren.renar.admin.model.session.Pairing
 import com.breren.renar.admin.model.session.SessionCookies
 import com.breren.renar.admin.model.session.SignIn
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +52,10 @@ class AccessController(
     private var stateBeforeScan: AccessState = AccessState.Welcome()
     private var shownUrl: String? = null
     private var visits = 0
+
+    // Session ends since the panel last showed a page: a second one in a row means signing in doesn't stick
+    // (a cookie the panel doesn't take back), and prompting again would only loop.
+    private var endsWithoutPage = 0
 
     /** What the screen draws. */
     val view: StateFlow<AccessView> = mutableView.asStateFlow()
@@ -106,19 +111,32 @@ class AccessController(
         }
 
     /** Asks to unlock again and signs in to the selected server. */
-    fun unlock() = launchFlow { unlockSelected() }
+    fun unlock() =
+        launchFlow {
+            endsWithoutPage = 0
+            unlockSelected()
+        }
 
-    /** The panel sent the person to its login page: the session ended. Signs in again and returns to [returnUrl]. */
+    /**
+     * The panel sent the person to its login page: the session ended. Signs in again and returns to
+     * [returnUrl]; when that happens twice with no page in between, stops with a problem instead.
+     */
     fun sessionEnded(returnUrl: String?) =
         launchFlow {
             log.info("session_ended", "has_return" to (returnUrl != null))
             if (returnUrl != null) shownUrl = returnUrl
+            if (++endsWithoutPage > 1) {
+                log.error("session_not_kept", null, "ends" to endsWithoutPage)
+                show(AccessState.Locked(Problem.APP_FAILURE))
+                return@launchFlow
+            }
             unlockSelected()
         }
 
     /** The web view shows [url] (a page of the panel). */
     fun pageShown(url: String) {
         shownUrl = url
+        endsWithoutPage = 0
     }
 
     /** The page couldn't load: shows [problem] over the panel, with Retry. */
@@ -215,17 +233,37 @@ class AccessController(
         mutableView.value = AccessView(state, book.current)
     }
 
-    /** Runs [block] as the one current flow, cancelling the one before; a storage failure shows APP_FAILURE. */
+    /**
+     * Runs [block] as the one current flow, cancelling the one before. A storage failure, or anything else
+     * no step expected, is logged and shows APP_FAILURE instead of closing the app.
+     */
     private fun launchFlow(block: suspend () -> Unit) {
         job?.cancel()
         job =
             scope.launch {
-                try {
-                    block()
-                } catch (error: StorageException) {
-                    log.error("servers_storage_failed", error)
-                    show(AccessState.Welcome(Problem.APP_FAILURE))
-                }
+                runCatching { block() }.onFailure(::flowFailed)
             }
+    }
+
+    private fun flowFailed(error: Throwable) {
+        when (error) {
+            is CancellationException -> throw error
+            is StorageException -> {
+                log.error("servers_storage_failed", error)
+                show(AccessState.Welcome(Problem.APP_FAILURE))
+            }
+            else -> {
+                log.error("flow_failed_unexpectedly", error)
+                show(
+                    if (book.current.isEmpty) {
+                        AccessState.Welcome(
+                            Problem.APP_FAILURE,
+                        )
+                    } else {
+                        AccessState.Locked(Problem.APP_FAILURE)
+                    },
+                )
+            }
+        }
     }
 }

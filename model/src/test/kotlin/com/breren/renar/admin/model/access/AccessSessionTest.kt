@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.706282
-+ Revised: 	2026/12/01 11:18:07.706282
++ Revised: 	2026/12/08 19:13:08.001621
 */
 
 /*
@@ -197,5 +197,51 @@ class AccessSessionTest {
         harness.state()
 
         assertEquals(1, harness.cookies.clears)
+    }
+
+    @Test
+    fun `a sign-in the panel doesn't keep stops with a problem instead of asking again and again`() {
+        harness.openProd()
+        controller.sessionEnded(stats)
+        assertEquals(AccessState.Open(stats, 2), harness.state())
+
+        controller.sessionEnded(stats) // the login page again, before any page showed
+
+        assertEquals(AccessState.Locked(Problem.APP_FAILURE), harness.state())
+        assertEquals(2, harness.cookies.installed.size)
+        assertTrue(harness.sink.records.any { it.event == "session_not_kept" })
+    }
+
+    @Test
+    fun `a page between two ended sessions signs in again each time`() {
+        harness.openProd()
+        controller.sessionEnded(stats)
+        harness.state()
+        controller.pageShown(stats)
+        controller.sessionEnded(stats)
+
+        assertEquals(AccessState.Open(stats, 3), harness.state())
+    }
+
+    @Test
+    fun `trying again after the problem signs in once more`() {
+        harness.openProd()
+        controller.sessionEnded(stats)
+        controller.sessionEnded(stats)
+        harness.state()
+
+        controller.unlock()
+
+        assertEquals(AccessState.Open(stats, 3), harness.state())
+    }
+
+    @Test
+    fun `a failure no step expected shows a problem instead of closing the app`() {
+        harness.paired(Samples.server())
+        harness.api.challengeCrash = IllegalStateException("unexpected")
+        controller.start()
+
+        assertEquals(AccessState.Locked(Problem.APP_FAILURE), harness.state())
+        assertTrue(harness.sink.records.any { it.event == "flow_failed_unexpectedly" })
     }
 }
