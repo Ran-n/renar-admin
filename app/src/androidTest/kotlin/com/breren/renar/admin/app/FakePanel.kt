@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.071943
-+ Revised: 	2026/12/02 19:18:34.919334
++ Revised: 	2026/12/08 19:25:09.646355
 */
 
 /*
@@ -155,6 +155,7 @@ class FakePanel(
             <a id="users" href="$ADMIN_PATH/users">Users</a>
             <a id="settings" href="$ADMIN_PATH/settings">Settings</a>
             <a id="outside" href="https://example.org/elsewhere">Elsewhere</a>
+            <form id="post-outside" method="post" action="https://example.org/elsewhere"></form>
             """.trimIndent()
         return html("Panel $path", links)
     }

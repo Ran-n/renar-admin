@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.860199
-+ Revised: 	2026/12/01 11:18:07.860199
++ Revised: 	2026/12/08 19:25:09.737299
 */
 
 /*
@@ -29,6 +29,8 @@ class LinkPolicyTest {
             "https://panel.example.org/admin-path/",
             "https://panel.example.org/admin-path/users?page=2",
             "https://PANEL.example.org:443/admin-path/devices#top",
+            "https://panel.example.org/admin-path/./users",
+            "https://panel.example.org/admin-path/users/../devices",
         ],
     )
     fun `pages of the paired panel stay inside`(url: String) {
@@ -46,6 +48,10 @@ class LinkPolicyTest {
             "https://evil.example.com/admin-path/",
             "https://panel.example.org.evil.example/admin-path/",
             "mailto:someone@example.com",
+            "https://panel.example.org/admin-path/../other",
+            "https://panel.example.org/admin-path/%2e%2e/other",
+            "https://panel.example.org/admin-path/%2E%2E/other",
+            "https://panel.example.org/../admin-path/",
         ],
     )
     fun `everything else opens in the browser`(url: String) {
@@ -66,6 +72,7 @@ class LinkPolicyTest {
             "https://panel.example.org/admin-path/login",
             "https://panel.example.org/admin-path/login/",
             "https://panel.example.org/admin-path/login?next=/admin-path/users",
+            "https://panel.example.org/admin-path/users/../login",
         ],
     )
     fun `the login page means the session ended`(url: String) {

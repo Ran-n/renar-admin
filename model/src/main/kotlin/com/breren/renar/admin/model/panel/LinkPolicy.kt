@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.854156
-+ Revised: 	2026/12/01 11:18:06.854156
++ Revised: 	2026/12/08 19:25:09.706324
 */
 
 /*
@@ -44,13 +44,25 @@ class LinkPolicy(
     fun target(url: String): LinkTarget {
         val uri = parse(url) ?: return LinkTarget.BLOCKED
         val scheme = uri.scheme?.lowercase()
+        val path = pathOf(uri)
         return when {
             scheme !in OPENABLE_SCHEMES -> LinkTarget.BLOCKED
             !isSameServer(uri) -> LinkTarget.OUTSIDE
-            !isUnderAdminPath(uri.rawPath.orEmpty()) -> LinkTarget.OUTSIDE
-            isLoginPage(uri.rawPath.orEmpty()) -> LinkTarget.LOGIN
+            path == null || !isUnderAdminPath(path) -> LinkTarget.OUTSIDE
+            isLoginPage(path) -> LinkTarget.LOGIN
             else -> LinkTarget.INSIDE
         }
+    }
+
+    /**
+     * The path as the web view will request it: `.` and `..` segments resolved, so
+     * `/admin/../other` is `/other`. Null when it still climbs above the root or hides a dot
+     * segment as `%2e`, which no panel page needs.
+     */
+    private fun pathOf(uri: URI): String? {
+        val path = uri.normalize().rawPath.orEmpty()
+        val hidesDots = path.contains(ENCODED_DOT, ignoreCase = true)
+        return path.takeUnless { hidesDots || it.startsWith("/..") }
     }
 
     /** The Cloudflare Access headers for a request to [url]: the token's, only for the paired host; none otherwise. */
@@ -84,5 +96,6 @@ class LinkPolicy(
 
     companion object {
         private val OPENABLE_SCHEMES = setOf("http", "https", "mailto", "tel")
+        private const val ENCODED_DOT = "%2e"
     }
 }

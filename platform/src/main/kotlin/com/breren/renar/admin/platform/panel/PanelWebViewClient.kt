@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.753010
-+ Revised: 	2026/12/08 16:40:51.495316
++ Revised: 	2026/12/08 19:25:09.768329
 */
 
 /*
@@ -81,7 +81,15 @@ class PanelWebViewClient(
             // The page being opened, so an expired session returns to it (also for loads the app starts).
             LinkTarget.INSIDE -> lastInsideUrl = url
             LinkTarget.LOGIN -> endSession(view)
-            else -> Unit
+            // Loads shouldOverrideUrlLoading never sees (a form POST, a load the app starts) get the same rules.
+            LinkTarget.OUTSIDE -> {
+                view.stopLoading()
+                events.openOutside(url)
+            }
+            LinkTarget.BLOCKED -> {
+                view.stopLoading()
+                log.warn("link_blocked", "scheme" to url.substringBefore(':', "").take(MAX_SCHEME))
+            }
         }
     }
 
@@ -136,7 +144,12 @@ class PanelWebViewClient(
         return true
     }
 
-    /** Lets the web view load the page, adding the Cloudflare headers itself when the page needs them. */
+    /**
+     * Lets the web view load the page, adding the Cloudflare headers itself when the page needs them.
+     * loadUrl(url, headers) is the only way a web view sends extra headers on a navigation, so a link
+     * that needs them is cancelled here and started again with them. Redirects are left to the web
+     * view: loading one again would repeat it.
+     */
     private fun openInside(
         view: WebView,
         request: WebResourceRequest,
@@ -158,6 +171,7 @@ class PanelWebViewClient(
 
     private companion object {
         const val SERVER_ERROR = 500
+        const val MAX_SCHEME = 16
     }
 }
 

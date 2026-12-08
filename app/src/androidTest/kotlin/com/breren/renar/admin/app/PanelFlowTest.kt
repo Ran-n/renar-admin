@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.191674
-+ Revised: 	2026/12/08 19:13:07.840520
++ Revised: 	2026/12/08 19:28:08.261857
 */
 
 /*
@@ -207,6 +207,25 @@ class PanelFlowTest {
 
         harness.waitFor("the browser asked") { browser.hits == 1 }
         assertTrue(harness.webViewUrl().orEmpty().startsWith(harness.panel.base))
+        InstrumentationRegistry.getInstrumentation().removeMonitor(browser)
+    }
+
+    // A form POST never reaches shouldOverrideUrlLoading: onPageStarted must stop it and open the browser.
+    @Test
+    fun aFormPostingElsewhereOpensTheBrowserNotTheApp() {
+        val filter =
+            IntentFilter(Intent.ACTION_VIEW).apply {
+                addCategory(Intent.CATEGORY_BROWSABLE)
+                addCategory(Intent.CATEGORY_DEFAULT)
+                addDataScheme("https")
+            }
+        val result = Instrumentation.ActivityResult(Activity.RESULT_OK, null)
+        val browser = InstrumentationRegistry.getInstrumentation().addMonitor(filter, result, true)
+        harness.pairAndOpen()
+
+        harness.runScript("document.getElementById('post-outside').submit(); 'sent'")
+
+        harness.waitFor("the browser asked") { browser.hits == 1 }
         InstrumentationRegistry.getInstrumentation().removeMonitor(browser)
     }
 }
