@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/08 23:38:38.857697
++ Revised: 	2026/12/09 00:48:51.601021
 */
 
 /*
@@ -129,16 +129,17 @@ class UpdateController(
     private fun installBanner(
         offer: ReleaseOffer,
         error: Throwable,
-    ): UpdateBanner {
+    ): UpdateBanner? {
         if (error is CancellationException) throw error
         val failure =
             (error as? UpdateException)?.failure ?: UpdateFailure.Install(InstallReason.FAILED).also {
                 log.error("update_failed_unexpectedly", error)
             }
+        // After a Cancel or a quit the banner offers what its buttons act on: the known offer (none, no banner).
         return if (failure ==
             UpdateFailure.Cancelled
         ) {
-            UpdateBanner.Offer(offer)
+            knownOffer?.offer?.let(UpdateBanner::Offer)
         } else {
             UpdateBanner.Failed(offer.version, failure)
         }
@@ -152,16 +153,17 @@ class UpdateController(
 
     /**
      * The person quit the app: a download stops and deletes its file (the cancel flag, checked between
-     * chunks and once more before installing); an install whose confirmation hasn't shown yet is
-     * abandoned, so Android's window never opens after quit, while one the person sees or approved is
-     * left to Android. Either way the job ends as it would on Cancel, and its banner offers the version
-     * it was installing again. The quit waits up to [QUIT_WAIT] for that, off the main thread.
+     * chunks and once more before installing), and an install whose confirmation hasn't shown yet is
+     * abandoned, so Android's window never opens after quit; those end as a Cancel does, and the quit
+     * waits up to [QUIT_WAIT] for them, off the main thread. An install whose window the person sees,
+     * or approved, is left to Android: its job goes on until Android answers, and nothing waits for it.
      */
     fun quit() {
         val job = installJob?.takeIf { it.isActive } ?: return
         cancelFlag.cancel()
-        updater.quit()
-        log.info("update_stopped_at_quit")
+        val result = updater.quit()
+        log.info("update_quit", "result" to result)
+        if (result == QuitResult.LEFT_TO_ANDROID) return
         scope.launch {
             if (withTimeoutOrNull(QUIT_WAIT.toMillis()) { job.join() } ==
                 null

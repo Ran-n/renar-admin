@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.092150
-+ Revised: 	2026/12/08 23:38:39.017078
++ Revised: 	2026/12/09 00:48:51.966593
 */
 
 /*
@@ -347,7 +347,7 @@ class UpdateControllerTest {
         assertTrue(installer.installed.isEmpty())
         assertTrue(folder.listFiles().isNullOrEmpty())
         assertTrue(view.banner is UpdateBanner.Offer)
-        assertTrue(sink.records.any { it.event == "update_stopped_at_quit" })
+        assertTrue(sink.records.any { it.event == "update_quit" && it.fields["result"] == QuitResult.STOPPED })
     }
 
     /** Checks, then starts installing 1.1.0 and stops at Android's confirmation. */
@@ -367,6 +367,11 @@ class UpdateControllerTest {
         scope.testScheduler.runCurrent()
     }
 
+    /** The next install doesn't wait for a confirmation (the quit already answered the last one). */
+    private fun confirmsAtOnce() {
+        installer.gate = null
+    }
+
     @Test
     fun `quitting before the confirmation shows abandons the install and offers the version again`() {
         val controller = installingAtConfirmation()
@@ -383,30 +388,86 @@ class UpdateControllerTest {
     }
 
     @Test
-    fun `quitting after the person approved leaves the install to Android`() {
+    fun `after a quit the banner's install and skip act on the version it shows`() {
         val controller = installingAtConfirmation()
-        installer.approved = true
+        controller.quit()
+        controller.running()
+        confirmsAtOnce()
+
+        controller.update()
+        controller.settled()
+        assertEquals(5000, installer.installed.single().size)
+
+        val skipping = installingAtConfirmation()
+        skipping.quit()
+        skipping.skip()
+        assertEquals("1.1.0", store.settings.skippedVersion)
+    }
+
+    @Test
+    fun `after a quit with a newer version found meanwhile, the banner shows it and its buttons act on it`() {
+        val controller = installingAtConfirmation()
+        server.publish("1.2.0", ByteArray(6000))
+        controller.checkNow()
+        assertEquals(Version(1, 2, 0), controller.running().offer?.version)
+
+        controller.quit()
+        assertEquals(Version(1, 2, 0), (controller.running().banner as UpdateBanner.Offer).offer.version)
+        confirmsAtOnce()
+        controller.update()
+        controller.settled()
+        assertEquals(6000, installer.installed.single().size)
+        controller.skip()
+        assertEquals("1.2.0", store.settings.skippedVersion)
+    }
+
+    @Test
+    fun `after a quit with no offer known any more, there is no banner to tap`() {
+        val controller = installingAtConfirmation()
+        server.publish("1.0.0", ByteArray(10))
+        controller.checkNow()
+        assertNull(controller.running().offer)
+
+        controller.quit()
+        assertNull(controller.running().banner)
+        controller.update()
+        assertTrue(sink.records.any { it.event == "update_without_offer" })
+    }
+
+    @Test
+    fun `quitting while the person has Android's window leaves the install to Android, with no warning`() {
+        val controller = installingAtConfirmation()
+        installer.showConfirmation()
 
         controller.quit()
         waitsOutTheQuit()
 
-        assertFalse(installer.cancelled, "an approved install is never cancelled")
-        assertTrue(sink.records.any { it.event == "update_still_running_after_quit" })
+        assertFalse(installer.cancelled, "an install the person sees is never cancelled")
+        assertTrue(sink.records.any { it.event == "update_quit" && it.fields["result"] == QuitResult.LEFT_TO_ANDROID })
+        assertTrue(sink.records.none { it.event == "update_still_running_after_quit" })
         installer.gate!!.complete(Unit)
         controller.running()
         assertEquals(1, installer.installed.size)
     }
 
     @Test
-    fun `quitting offers again the version being installed, not a newer one a check found meanwhile`() {
-        val controller = installingAtConfirmation()
-        server.publish("1.2.0", ByteArray(5000))
+    fun `a quit while the session is being written abandons it instead of committing`() {
+        server.publish("1.1.0", ByteArray(5000))
+        val controller = controller()
         controller.checkNow()
-        assertEquals(Version(1, 2, 0), controller.running().offer?.version)
+        controller.settled()
+        val writing = CompletableDeferred<Unit>()
+        installer.writing = writing
+        controller.update()
+        controller.running()
 
         controller.quit()
+        writing.complete(Unit)
+        controller.running()
 
-        assertEquals(Version(1, 1, 0), (controller.running().banner as UpdateBanner.Offer).offer.version)
+        assertTrue(installer.abandonedBeforeCommit)
+        assertTrue(installer.installed.isEmpty())
+        assertTrue(controller.view.value.banner is UpdateBanner.Offer)
     }
 
     @Test
@@ -414,7 +475,7 @@ class UpdateControllerTest {
         val controller = controller()
         controller.quit()
         controller.settled()
-        assertTrue(sink.records.none { it.event == "update_stopped_at_quit" })
+        assertTrue(sink.records.none { it.event == "update_quit" })
     }
 
     @Test

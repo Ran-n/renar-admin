@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.940668
-+ Revised: 	2026/12/08 23:38:38.977850
++ Revised: 	2026/12/09 00:48:51.766992
 */
 
 /*
@@ -120,32 +120,61 @@ class RecordingInstaller : AppInstaller {
     /** Thrown as it is: a bug in an installer, not an UpdateException. */
     var crash: RuntimeException? = null
 
+    /** When set, each install waits for it after "writing", so a test can quit mid-write. */
+    var writing: CompletableDeferred<Unit>? = null
+
     /** When set, each install waits for it (Android's confirmation), so a test can act while it waits. */
     var gate: CompletableDeferred<Unit>? = null
 
-    /** The person approved the install in Android's window: a quit leaves it alone. */
-    var approved = false
-
-    /** The waiting install was cancelled (a timeout); [quits] counts the app's quits. */
+    /** The waiting install was cancelled (a timeout); a session written after a quit was abandoned. */
     var cancelled = false
+        private set
+    var abandonedBeforeCommit = false
         private set
     var quits = 0
         private set
 
+    // The same session rules as PackageInstallerAppInstaller, so the controller tests run them.
+    private val quitCount = InstallQuits()
+    private var pending: PendingInstall? = null
+
     override suspend fun install(apk: File) {
+        val ticket = quitCount.begin()
         failure?.let { throw UpdateException(UpdateFailure.Install(it)) }
         crash?.let { throw it }
-        try {
-            gate?.await()
-        } catch (error: CancellationException) {
-            cancelled = true
-            throw error
-        }
+        writing?.await()
+        ticket.checkBeforeCommit { abandonedBeforeCommit = true }
+        gate?.let { waitForAnswer(it) }
         installed += apk.readBytes()
     }
 
-    override fun quit() {
+    private suspend fun waitForAnswer(gate: CompletableDeferred<Unit>) {
+        val session =
+            PendingInstall(
+                release = {},
+                failCancelled = { gate.completeExceptionally(UpdateException(UpdateFailure.Cancelled)) },
+            )
+        pending = session
+        try {
+            gate.await()
+        } catch (error: CancellationException) {
+            cancelled = true
+            session.cancelled()
+            throw error
+        }
+        session.answered()
+    }
+
+    /** Android's window comes up: from now on a quit leaves the install to the person. */
+    fun showConfirmation() {
+        requireNotNull(pending) { "no install waits for its confirmation" }.confirmationShown()
+    }
+
+    override fun quit(): QuitResult {
         quits++
-        if (!approved) gate?.completeExceptionally(UpdateException(UpdateFailure.Cancelled))
+        quitCount.quit()
+        val session = pending ?: return QuitResult.STOPPED
+        session.quit()
+        return session.quitResult()
     }
 }

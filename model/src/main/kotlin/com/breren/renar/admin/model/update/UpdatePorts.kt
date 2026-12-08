@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.417779
-+ Revised: 	2026/12/08 23:38:38.897344
++ Revised: 	2026/12/09 00:48:51.639420
 */
 
 /*
@@ -50,9 +50,10 @@ fun interface AppInstaller {
 
     /**
      * The app quit: an install whose confirmation hasn't shown yet ends as [UpdateFailure.Cancelled]
-     * (its session abandoned); one the person sees, or approved, is left alone.
+     * (its session abandoned, also one still being written); one the person sees, or approved, is left
+     * alone and reported as [QuitResult.LEFT_TO_ANDROID].
      */
-    fun quit() = Unit
+    fun quit(): QuitResult = QuitResult.STOPPED
 }
 
 /** The updater's saved settings. */

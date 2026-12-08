@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.390492
-+ Revised: 	2026/12/08 23:38:39.091930
++ Revised: 	2026/12/09 00:48:52.031714
 */
 
 /*
@@ -27,7 +27,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import com.breren.renar.admin.model.logging.Logger
 import com.breren.renar.admin.model.update.AppInstaller
+import com.breren.renar.admin.model.update.InstallQuits
 import com.breren.renar.admin.model.update.InstallReason
+import com.breren.renar.admin.model.update.PendingInstall
+import com.breren.renar.admin.model.update.QuitResult
 import com.breren.renar.admin.model.update.UpdateException
 import com.breren.renar.admin.model.update.UpdateFailure
 import com.breren.renar.admin.platform.keys.ActivityHolder
@@ -45,16 +48,25 @@ class PackageInstallerAppInstaller(
     private val activities: ActivityHolder,
     private val log: Logger,
 ) : AppInstaller {
+    private val quits = InstallQuits()
+
     // Set and read on the main thread (the status broadcasts, quit, the commit).
     private var current: PendingInstall? = null
-    private var quitting = false
 
     override suspend fun install(apk: File) {
-        withContext(Dispatchers.Main) { quitting = false }
+        // Read here, on the caller's thread: a quit from now on is this install's, whatever thread it waits on.
+        val ticket = quits.begin()
         val installer = context.packageManager.packageInstaller
         val sessionId = withContext(Dispatchers.IO) { writeSession(installer, apk) }
         log.info("install_session_written", "bytes" to apk.length())
-        withContext(Dispatchers.Main) { commit(installer, sessionId) }
+        withContext(Dispatchers.Main) {
+            // A quit during the write found nothing to abandon yet: the written session is abandoned here.
+            ticket.checkBeforeCommit {
+                installer.abandonSession(sessionId)
+                log.info("install_abandoned_at_quit", "stage" to "written")
+            }
+            commit(installer, sessionId, ticket)
+        }
     }
 
     private fun writeSession(
@@ -100,6 +112,7 @@ class PackageInstallerAppInstaller(
     private suspend fun commit(
         installer: PackageInstaller,
         sessionId: Int,
+        ticket: InstallQuits.Ticket,
     ) = suspendCancellableCoroutine { continuation ->
         val action = "${context.packageName}.INSTALL_STATUS.$sessionId"
         lateinit var receiver: BroadcastReceiver
@@ -118,7 +131,11 @@ class PackageInstallerAppInstaller(
                     intent: Intent,
                 ) {
                     val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
-                    if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) return askToConfirm(intent, pending)
+                    if (status ==
+                        PackageInstaller.STATUS_PENDING_USER_ACTION
+                    ) {
+                        return askToConfirm(intent, pending, ticket)
+                    }
                     if (!pending.answered()) return
                     context.unregisterReceiver(this)
                     current = null
@@ -157,17 +174,20 @@ class PackageInstallerAppInstaller(
      * The app quit: an install whose confirmation hasn't shown yet is abandoned (it would pop up later,
      * out of nowhere); one whose window is up, or that the person approved, is left to Android.
      */
-    override fun quit() {
-        quitting = true
-        if (current?.quit() == true) log.info("install_abandoned_at_quit")
+    override fun quit(): QuitResult {
+        quits.quit()
+        val pending = current ?: return QuitResult.STOPPED
+        if (pending.quit()) log.info("install_abandoned_at_quit", "stage" to "committed")
+        return pending.quitResult()
     }
 
     private fun askToConfirm(
         status: Intent,
         pending: PendingInstall,
+        ticket: InstallQuits.Ticket,
     ) {
-        if (quitting) {
-            if (pending.quit()) log.info("install_abandoned_at_quit")
+        if (ticket.quitSince) {
+            if (pending.quit()) log.info("install_abandoned_at_quit", "stage" to "confirmation")
             return
         }
         pending.waitingForWindow(confirm(status, pending))

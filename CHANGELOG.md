@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 23:39:14.242649
++ Revised: 	2026/12/09 00:50:46.909561
 -->
 
 # Changelog
@@ -49,6 +49,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Android's install window opens only while the app is on screen (it waits if the app is in the background), and an install nobody confirms within 15 minutes fails with a message instead of leaving Installing up for good
 - Closing the app after approving an update in Android's window no longer cancels that install; only a confirmation not shown yet is dropped, and the banner then offers the version that was being installed
 - About's Install update stays available after a failed Check now, as the banner's does
+- After an update is cancelled or the app closed mid-install, the banner offers the version its buttons install (the newest one found), and closing the app while an install's files are still being prepared stops it before Android is asked
 
 ## [0.1.4] - 2026-12-08
 
