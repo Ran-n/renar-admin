@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.538803
-+ Revised: 	2026/12/01 11:18:06.538803
++ Revised: 	2026/12/08 19:41:56.792295
 */
 
 /*
@@ -60,6 +60,8 @@ data class AboutInfo(
 data class AboutLinks(
     val source: String = "https://github.com/Ran-n/renar-admin",
     val releases: String = "https://github.com/Ran-n/renar-admin/releases",
+    val gitlabReleases: String = "https://gitlab.com/Ran-n/renar-admin/-/releases",
+    val codebergReleases: String = "https://codeberg.org/Ran-n/renar-admin/releases",
     val changelog: String = "https://github.com/Ran-n/renar-admin/blob/main/CHANGELOG.md",
     val issues: String = "https://github.com/Ran-n/renar-admin/issues",
 )

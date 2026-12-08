@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/08 17:46:08.666076
++ Revised: 	2026/12/08 19:41:56.716206
 -->
 
 # Design decisions
@@ -80,7 +80,8 @@ out of screenshots and the recent-apps preview.
 - Debug builds also allow plain HTTP to `10.0.2.2`, `localhost` and
   `127.0.0.1` (the dev backend on the computer and the emulator tests).
 - Cloudflare Access service-token headers go only to the paired server, and
-  only on the app's own calls and its top-level page loads. The page's own
+  only on the app's own calls, its top-level page loads and the downloads it
+  hands to Android's download manager. The page's own
   requests then rely on the `CF_Authorization` cookie Access returns, which
   it doesn't in strict service-token mode (on for every organization created
   since 2026-10-05): until TODO item 6, the panel can't sit behind Access in

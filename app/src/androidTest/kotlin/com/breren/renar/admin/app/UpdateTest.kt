@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.324278
-+ Revised: 	2026/12/01 11:18:03.324278
++ Revised: 	2026/12/08 19:41:56.677229
 */
 
 /*
@@ -68,7 +68,7 @@ class UpdateTest {
 
         harness.waitFor("the offer") { harness.container.update.view.value.banner is UpdateBanner.Offer }
         compose.onNodeWithTag(TestTags.UPDATE_BANNER).assertIsDisplayed()
-        compose.onNodeWithText("Update and restart").performClick()
+        compose.onNodeWithText("Install update").performClick()
 
         harness.waitFor("the install") { RecordingInstaller.installed.isNotEmpty() }
         assertArrayEquals(apk, RecordingInstaller.installed.single())

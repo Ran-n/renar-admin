@@ -1,14 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.358865
-+ Revised: 	2026/12/01 11:18:07.358865
++ Revised: 	2026/12/08 19:41:56.919077
 */
 
 /*
  * The release public keys built into the app. The first signs every
- * release; the second is the backup, kept only in the owner's KeePass and
- * used only to sign a key rotation. README "Check that a download is
- * genuine" lists both in minisign's form, and a test keeps the two equal.
+ * release; the second is the backup, kept only in the owner's KeePass for
+ * a key rotation. The app accepts a release signed by either, so the backup
+ * can sign the release that brings a new signing key. README "Check that a
+ * download is genuine" lists both in minisign's form, and ReleaseKeysTest
+ * keeps the README and this list equal.
  */
 package com.breren.renar.admin.model.update.signature
 

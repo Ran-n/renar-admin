@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.239464
-+ Revised: 	2026/12/01 11:18:09.239464
++ Revised: 	2026/12/08 19:41:57.040232
 */
 
 /*
@@ -123,6 +123,8 @@ private fun Links(
     listOf(
         R.string.about_source to info.links.source,
         R.string.about_releases to info.links.releases,
+        R.string.about_releases_gitlab to info.links.gitlabReleases,
+        R.string.about_releases_codeberg to info.links.codebergReleases,
         R.string.about_changelog to info.links.changelog,
         R.string.about_issues to info.links.issues,
     ).forEach { (label, url) ->

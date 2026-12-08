@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/08 19:34:02.784583
++ Revised: 	2026/12/08 19:41:57.161071
 -->
 
 <!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
@@ -63,7 +63,7 @@
     <string name="update_available">renar admin %1$s is available.</string>
     <string name="update_downloading_percent">Downloading renar admin %1$s… %2$d %%</string>
     <string name="update_downloading_bytes">Downloading renar admin %1$s… %2$s MiB</string>
-    <string name="update_install">Update and restart</string>
+    <string name="update_install">Install update</string>
     <string name="update_skip">Skip this version</string>
     <string name="update_hide">Hide</string>
     <string name="update_checksum_mismatch">The download of renar admin %1$s didn\'t match its checksum, so it wasn\'t installed.</string>
@@ -105,7 +105,9 @@
     <string name="about_third_party">Third-party code</string>
     <string name="about_links">Links</string>
     <string name="about_source">Source code</string>
-    <string name="about_releases">Releases</string>
+    <string name="about_releases">Releases on GitHub</string>
+    <string name="about_releases_gitlab">Releases on GitLab</string>
+    <string name="about_releases_codeberg">Releases on Codeberg</string>
     <string name="about_changelog">Changelog</string>
     <string name="about_issues">Report a problem</string>
     <string name="action_back">Back</string>

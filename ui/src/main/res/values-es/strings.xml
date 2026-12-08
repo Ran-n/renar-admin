@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.737593
-+ Revised: 	2026/12/08 19:34:02.751581
++ Revised: 	2026/12/08 19:41:57.122256
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -63,7 +63,7 @@
     <string name="update_available">Hay disponible renar admin %1$s.</string>
     <string name="update_downloading_percent">Descargando renar admin %1$s… %2$d %%</string>
     <string name="update_downloading_bytes">Descargando renar admin %1$s… %2$s MiB</string>
-    <string name="update_install">Actualizar y reiniciar</string>
+    <string name="update_install">Instalar actualización</string>
     <string name="update_skip">Saltar esta versión</string>
     <string name="update_hide">Ocultar</string>
     <string name="update_checksum_mismatch">La descarga de renar admin %1$s no coincidía con su suma de comprobación, así que no se ha instalado.</string>
@@ -105,7 +105,9 @@
     <string name="about_third_party">Código de terceros</string>
     <string name="about_links">Enlaces</string>
     <string name="about_source">Código fuente</string>
-    <string name="about_releases">Versiones publicadas</string>
+    <string name="about_releases">Versiones en GitHub</string>
+    <string name="about_releases_gitlab">Versiones en GitLab</string>
+    <string name="about_releases_codeberg">Versiones en Codeberg</string>
     <string name="about_changelog">Registro de cambios</string>
     <string name="about_issues">Informar de un problema</string>
     <string name="action_back">Volver</string>

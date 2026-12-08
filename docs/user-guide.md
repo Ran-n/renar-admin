@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/08 17:46:08.548259
++ Revised: 	2026/12/08 19:41:56.753116
 -->
 
 # User guide
@@ -27,10 +27,11 @@ How to use renar admin, screen by screen. New here? Start with
 
 ## Unlocking
 
-Each time the app opens, and after more than 5 minutes away, it shows
-**renar admin is locked**. Press **Unlock** and use your fingerprint, face or
-(Android 11 and up) the screen lock. When the panel's 8-hour session ends the
-app asks again and comes back to the page you were on.
+Each time the app opens, and after more than 5 minutes away, it asks at once
+for your fingerprint, face or (Android 11 and up) the screen lock. If you close
+that prompt, **renar admin is locked** shows, and **Unlock** asks again. When
+the panel's 8-hour session ends the app asks again and comes back to the page
+you were on.
 
 ## The panel
 
@@ -62,10 +63,11 @@ also remove it from the server, remove it on the **Phones** page.
 ## Updates
 
 When GitHub or GitLab has a newer version, a banner says so above every screen
-(on About, its Updates part offers **Update and restart** instead): **Update and
-restart**, **Skip this version** or **Hide**. The download is checked against
-its signature and checksum, then Android asks to install it (the first time,
-also to allow installs from renar admin). After it, press **Open**.
+(on About, its Updates part offers **Install update** instead): **Install
+update**, **Skip this version** or **Hide**. The download is checked against
+its signature and checksum; the banner then says it is installing, and Android
+asks to install it (the first time, also to allow installs from renar admin).
+Android closes the app to replace it: press **Open** in its window to come back.
 **About › Check now** looks right away; **Check for updates automatically**
 turns the automatic checks on or off.
 

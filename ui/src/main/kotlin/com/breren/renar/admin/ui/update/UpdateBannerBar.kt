@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.512682
-+ Revised: 	2026/12/08 19:34:02.719161
++ Revised: 	2026/12/08 19:41:57.081058
 */
 
 /*
  * The updater on screen: the banner above the panel (offer, download
  * progress, failure) and the Updates section of About (status line,
- * automatic checks, Check now, Stop skipping, Update and restart). Drawn
+ * automatic checks, Check now, Stop skipping, Install update). Drawn
  * from the model's UpdateView; actions go to UpdateController. A build from
  * source shows only its sentence, no controls.
  */

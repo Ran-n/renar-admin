@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/08 19:34:02.436877
++ Revised: 	2026/12/08 19:41:56.875569
 */
 
 /*
@@ -93,7 +93,7 @@ class UpdateController(
     /** "Check now" in About. */
     fun checkNow() = runCheck(CheckKind.MANUAL)
 
-    /** "Update and restart": proves, downloads and installs the offered version. */
+    /** "Install update": proves, downloads and installs the offered version. */
     fun update() {
         val offer = (mutableView.value.status as? UpdateStatus.Available)?.offer ?: return
         if (installJob?.isActive == true) return // a second tap doesn't start a second download

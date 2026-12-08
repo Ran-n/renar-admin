@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.753267
-+ Revised: 	2026/12/01 11:18:06.753267
++ Revised: 	2026/12/08 19:41:56.831375
 */
 
 /*
@@ -9,7 +9,7 @@
  * five minutes. A lock ends the panel session (the cookie is cleared) and
  * the next look at the app asks for the fingerprint again. The app tells
  * the policy when it goes to the background and comes back
- * (app/AppLifecycleWatcher.kt); the clock is injected so tests set the time.
+ * (LockWatcher in app/AdminApplication.kt); the clock is injected so tests set the time.
  */
 package com.breren.renar.admin.model.lock
 
