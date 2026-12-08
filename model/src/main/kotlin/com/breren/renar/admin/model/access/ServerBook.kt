@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.725183
-+ Revised: 	2026/12/08 17:39:49.770590
++ Revised: 	2026/12/08 17:46:08.971320
 */
 
 /*
@@ -47,7 +47,7 @@ class ServerBook(
         } finally {
             if (!saved) {
                 keys.delete(server.keyAlias)
-                log.warn("new_key_dropped", "server" to server.address.base)
+                log.warn("new_key_dropped", "server" to server.address.origin)
             }
         }
         replaced.forEach { keys.delete(it.keyAlias) }
@@ -57,7 +57,7 @@ class ServerBook(
     suspend fun forget(server: PairedServer) {
         save(current.without(server.id))
         keys.delete(server.keyAlias)
-        log.info("server_forgotten", "server" to server.address.base)
+        log.info("server_forgotten", "server" to server.address.origin)
     }
 
     /** Selects the server [id]. */

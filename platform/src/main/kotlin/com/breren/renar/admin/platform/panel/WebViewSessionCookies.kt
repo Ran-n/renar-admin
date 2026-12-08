@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.784496
-+ Revised: 	2026/12/08 17:39:50.167105
++ Revised: 	2026/12/08 17:46:09.206790
 */
 
 /*
@@ -42,7 +42,7 @@ class WebViewSessionCookies(
         manager.flush()
         if (!accepted) {
             // Going on would open the login page, which signs in again: a loop. Stop with a problem instead.
-            log.error("cookie_refused", null, "server" to server.address.base)
+            log.error("cookie_refused", null, "server" to server.address.origin)
             throw ApiException(ApiFailure.CookieRefused)
         }
     }

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/07 23:50:13.089195
++ Revised: 	2026/12/08 17:46:08.421545
 -->
 
 <div align="center">
@@ -45,7 +45,7 @@ The renar panel already works at phone width; what a browser can't do is keep
 you signed in safely. renar admin can.
 
 - **One touch to get in.** Your fingerprint, face or screen lock opens the panel, already signed in.
-- **Nothing to steal.** The phone signs in with its own key, kept in the phone's secure hardware; there is no password to type or leak.
+- **Nothing to steal.** The phone signs in with its own key, kept in Android's keystore (in the phone's secure hardware when it has one); there is no password to type or leak.
 - **Never the wrong server.** Prod and dev sit behind a switch at the top, in different colours.
 - **Locks itself.** More than 5 minutes away and it asks again; locking signs the panel out.
 - **Out of reach when lost.** Remove the phone on the panel's **Phones** page and it can't get in any more.
@@ -129,8 +129,8 @@ at the top and choose **Forget <name> on this phone**.
 ## Privacy and your data
 
 - **No account, no telemetry.** The app talks to the servers you paired and, to look for updates, to GitHub and GitLab (the request carries only the app's name and version; **About › Check for updates automatically** turns it off).
-- **The key never leaves the phone.** It is made inside the phone's secure hardware (StrongBox when there is one) and works only right after you unlock.
-- **What is saved:** the list of paired servers (address, name, the phone's number on each, any Cloudflare Access token), encrypted with a key in the phone's secure hardware. The session cookie is cleared at every lock.
+- **The key never leaves the phone.** It is made in Android's keystore, inside the phone's secure hardware when it has one (StrongBox, or the trusted execution environment), and works only right after you unlock.
+- **What is saved:** the list of paired servers (address, name, the phone's number on each, any Cloudflare Access token), encrypted with a key in Android's keystore. The session cookie is cleared at every lock.
 - **No backups, no screenshots.** Nothing goes into Android backups, and the screen is hidden from screenshots and the recent-apps preview.
 - **Links stay apart.** Only the paired server's admin pages open inside; anything else opens in your browser.
 
@@ -151,7 +151,7 @@ name, an address or a token ever appears in the repository or the APK.
 
 Security rests on what a stranger can't get from the code:
 
-- **The phone's own key**, made inside its secure hardware and usable only after your fingerprint, face or screen lock.
+- **The phone's own key**, kept in Android's keystore and usable only after your fingerprint, face or screen lock.
 - **Your account's password and authenticator code**, needed on the panel to pair a phone at all.
 - **Cloudflare Access** in front of the panel, which turns away anyone without its token.
 

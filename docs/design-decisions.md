@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/08 17:38:05.231138
++ Revised: 	2026/12/08 17:46:08.666076
 -->
 
 # Design decisions
@@ -88,6 +88,16 @@ out of screenshots and the recent-apps preview.
 - Redirects aren't followed on the phone routes; they never redirect.
 - No network, server down and certificate errors each have their own
   message, so the person knows what to fix.
+
+## Logging
+
+Records are structured (an event name and key=value fields) and go to
+logcat through `AndroidLogSink`: DEBUG and up in debug builds, INFO and up
+in release builds. Since logcat can be read over USB debugging, no field
+ever holds a secret: no pairing code, challenge, signature, cookie,
+Cloudflare token or the panel's admin path. A server is logged by its
+origin (`https://host`) only. `AccessControllerTest` checks the log of a
+whole pairing, sign-in, lock and unlock for each of these.
 
 ## Links
 

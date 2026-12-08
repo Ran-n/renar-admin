@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.143085
-+ Revised: 	2026/12/08 17:39:49.874402
++ Revised: 	2026/12/08 17:46:09.084679
 */
 
 /*
@@ -31,19 +31,19 @@ class Pairing(
     suspend fun pair(invite: PairingInvite): PairedServer {
         val id = phone.newServerId()
         val alias = KEY_ALIAS_PREFIX + id
-        log.info("pairing_started", "server" to invite.server.base)
+        log.info("pairing_started", "server" to invite.server.origin)
         val publicKey = keys.create(alias)
         var deviceId: Int? = null
         try {
             deviceId =
                 api.pair(invite.server, invite.cloudflare, PanelContract.pairBody(invite.code, phone.name, publicKey))
         } catch (error: ApiException) {
-            log.warn("pairing_refused", "server" to invite.server.base, "failure" to error.failure)
+            log.warn("pairing_refused", "server" to invite.server.origin, "failure" to error.failure)
             throw error
         } finally {
             if (deviceId == null) keys.delete(alias)
         }
-        log.info("pairing_done", "server" to invite.server.base, "device_id" to deviceId)
+        log.info("pairing_done", "server" to invite.server.origin, "device_id" to deviceId)
         return PairedServer(id, invite.server, deviceId, alias, invite.cloudflare)
     }
 
@@ -70,12 +70,12 @@ class SignIn(
 ) {
     /** Gets a challenge, signs it (the person unlocks), opens a session and installs its cookie; throws on failure. */
     suspend fun into(server: PairedServer) {
-        log.info("sign_in_started", "server" to server.address.base, "device_id" to server.deviceId)
+        log.info("sign_in_started", "server" to server.address.origin, "device_id" to server.deviceId)
         val challenge = api.challenge(server)
         val message = SignedMessage.bytes(server.address.hostHeader, server.deviceId, challenge)
         val signature = keys.sign(server.keyAlias, message)
         val cookie = api.openSession(server, PanelContract.sessionBody(server.deviceId, challenge, signature))
         cookies.install(server, cookie)
-        log.info("sign_in_done", "server" to server.address.base, "device_id" to server.deviceId)
+        log.info("sign_in_done", "server" to server.address.origin, "device_id" to server.deviceId)
     }
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.576642
-+ Revised: 	2026/12/08 17:39:50.365586
++ Revised: 	2026/12/08 17:46:09.317433
 */
 
 /*
@@ -146,12 +146,17 @@ class AccessControllerTest {
     }
 
     @Test
-    fun `no secret reaches the log`() {
+    fun `no secret reaches the log, the admin path included`() {
         controller.start()
         controller.scanned(INVITE)
+        harness.state()
+        controller.lock()
+        controller.unlock()
         harness.state()
 
         val text = harness.sink.allText()
         assertFalse("one-use" in text || "cf-s" in text || "challenge-" in text || "session-" in text, text)
+        assertFalse("admin-path" in text, text)
+        assertTrue("https://panel.example.org" in text, text)
     }
 }

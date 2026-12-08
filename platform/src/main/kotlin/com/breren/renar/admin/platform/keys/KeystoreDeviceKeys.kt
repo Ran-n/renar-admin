@@ -1,12 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.472755
-+ Revised: 	2026/12/01 11:18:08.472755
++ Revised: 	2026/12/08 17:46:08.844762
 */
 
 /*
  * The phone's signing keys in the Android Keystore: one P-256 key per paired
- * server, made inside secure hardware (StrongBox when the phone has it),
+ * server, asked for in StrongBox when the phone has it and otherwise in the
+ * trusted execution environment (where a phone has neither, Android keeps it
+ * in software; the app doesn't refuse such phones),
  * usable only right after the person unlocks with a fingerprint, face or
  * (Android 11 and up) the phone's screen lock, and invalidated by Android
  * when a new fingerprint is enrolled. Signing shows the system's biometric

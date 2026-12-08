@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 17:44:05.815940
++ Revised: 	2026/12/08 17:49:28.498773
 -->
 
 # Changelog
@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A fingerprint or face sensor that is busy for a moment says so with Try again, instead of asking to set up a screen lock; a key Android invalidates while signing asks to pair again instead of reporting an app failure
 - A pairing left before the panel answers, or one that can't be saved, no longer leaves an unused key in the phone's key store
 - A session cookie the phone refuses now shows a problem with Try again, instead of signing in again and again
+- The log names a server by its address only, never by the panel's admin path
 
 ## [0.1.4] - 2026-12-08
 

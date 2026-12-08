@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/08 17:31:03.872747
++ Revised: 	2026/12/08 17:46:08.548259
 -->
 
 # User guide
@@ -42,7 +42,11 @@ Uploads and downloads work as in a browser.
 ## Servers
 
 The bar at the top shows the selected server: green for production, amber
-for development. Press **Servers and settings** on it to switch server,
+for development. A server counts as development when its address is plain
+`http`, a local name or an IP address, or has `dev`, `development`,
+`local`, `staging` or `test` as a part of its host name
+(`dev.example.com`, `api-test.example.com`); every other server is
+production. Press **Servers and settings** on it to switch server,
 **Pair another panel**, **Forget** a server on this phone, **Lock now** and
 open **About renar admin**. The bar stays on the locked screen too, so a
 server that can't be reached never leaves you stuck: switch to another one
@@ -57,7 +61,8 @@ also remove it from the server, remove it on the **Phones** page.
 
 ## Updates
 
-When GitHub or GitLab has a newer version, a banner says so on any screen: **Update and
+When GitHub or GitLab has a newer version, a banner says so above every screen
+(on About, its Updates part offers **Update and restart** instead): **Update and
 restart**, **Skip this version** or **Hide**. The download is checked against
 its signature and checksum, then Android asks to install it (the first time,
 also to allow installs from renar admin). After it, press **Open**.
