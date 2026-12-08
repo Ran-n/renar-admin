@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/08 19:48:44.874669
++ Revised: 	2026/12/08 19:49:08.839806
 -->
 
 # TODO
@@ -21,9 +21,9 @@ lives in git, `CHANGELOG.md` and `docs/design-decisions.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **5** | **2** |
+| **6** | **2** |
 
-Next item number: 8
+Next item number: 9
 
 ## Index
 
@@ -32,6 +32,7 @@ Next item number: 8
 - [4. Publish the first release and update a phone from N to N+1](#4-publish-the-first-release-and-update-a-phone-from-n-to-n1)
 - [6. Make the panel work behind Cloudflare Access in strict mode](#6-make-the-panel-work-behind-cloudflare-access-in-strict-mode)
 - [7. Screenshot every screen and state, and renew the About baselines](#7-screenshot-every-screen-and-state-and-renew-the-about-baselines)
+- [8. Check every push and merge request in CI, with pinned actions](#8-check-every-push-and-merge-request-in-ci-with-pinned-actions)
 
 ## Adding an item
 
@@ -310,3 +311,56 @@ and Spanish, light and dark, and the whole `ScreenshotTest` passes.
 ### Done when
 - [ ] `ScreenshotTest` passes on `generic_phone_api34`, the About cases included.
 - [ ] Every new baseline was looked at before it was added.
+
+## 8. Check every push and merge request in CI, with pinned actions
+
+[Blocking for 1.0]
+
+**Why:** CI runs only on a `v*` tag (`.github/workflows/release.yml`,
+`.gitlab-ci.yml`), so a push to `main` or a merge request that breaks the
+build, lint or a test is found only when a release is tagged. The GitHub
+workflow also names its actions by a moving tag (`actions/checkout@v4`,
+`actions/setup-java@v4`, `actions/attest-build-provenance@v2`,
+`actions/upload-artifact@v4`, `actions/download-artifact@v4`): whoever
+controls those tags controls code that runs with the release job's
+`id-token: write` and `attestations: write`.
+**Goal:** every push and merge request on GitHub and GitLab runs the same
+checks and JVM tests as a release; every action is pinned to a full commit
+SHA with its version in a comment.
+
+### Behaviour
+- A push to any branch and every pull/merge request runs `./gradlew --no-daemon build`
+  (ktlint, detekt, source size, Android lint, every JVM test).
+- No signing, no APK upload, no release on those runs; tags keep the release jobs as today.
+- Codeberg gets no CI (its runners are FLOSS-only and time-limited).
+
+### Out of scope
+- Instrumented tests in CI (they need an emulator with a screen lock).
+- Changing the release jobs beyond the pinning.
+
+### Implementation
+1. `.github/workflows/check.yml`: `on: push` (branches `**`) and
+   `pull_request`; `permissions: contents: read`; one job on
+   `ubuntu-24.04`: checkout, setup-java (temurin 21, gradle cache),
+   `./gradlew --no-daemon build`.
+2. `.github/workflows/release.yml` and `check.yml`: replace every `uses: x@vN`
+   by `uses: x@<40-char SHA> # vN.M.K`, the SHA of the release the tag points
+   to today (`gh api repos/actions/checkout/git/ref/tags/v4.2.2` and so on;
+   follow an annotated tag to its commit).
+3. `.gitlab-ci.yml`: a `check` job on the same image with
+   `rules: - if: $CI_PIPELINE_SOURCE == "merge_request_event"` and
+   `- if: $CI_COMMIT_BRANCH`, running `./gradlew --no-daemon build`; pin the
+   image by digest (`ghcr.io/cirruslabs/android-sdk:36@sha256:…`) in both jobs.
+4. Push a throwaway branch to see both checks go green, then delete it.
+
+### Tests
+- The new workflows themselves: one green run on GitHub and on GitLab for a push and for a merge request.
+
+### Docs
+- `docs/development.md`, "Releases": the checks on every push and merge
+  request, and how to bump a pinned SHA. No changelog line (CI only).
+
+### Done when
+- [ ] A push to a branch runs `build` on GitHub and GitLab, and it passes.
+- [ ] `grep -rn "uses:" .github/workflows` shows only 40-character SHAs.
+- [ ] The GitLab image is pinned by digest.
