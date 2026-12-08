@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.390492
-+ Revised: 	2026/12/01 11:18:08.390492
++ Revised: 	2026/12/08 16:35:47.762330
 */
 
 /*
@@ -60,15 +60,25 @@ class PackageInstallerAppInstaller(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
         }
-        val sessionId = installer.createSession(params)
+        // A full disk fails here already, before any session exists to abandon.
+        val sessionId =
+            try {
+                installer.createSession(params)
+            } catch (error: IOException) {
+                throw installFailed(error)
+            }
         try {
             installer.openSession(sessionId).use { session -> copyInto(session, apk) }
         } catch (error: IOException) {
             installer.abandonSession(sessionId)
-            log.error("install_session_failed", error)
-            throw UpdateException(UpdateFailure.Install(error.message.orEmpty()), error)
+            throw installFailed(error)
         }
         return sessionId
+    }
+
+    private fun installFailed(error: IOException): UpdateException {
+        log.error("install_session_failed", error)
+        return UpdateException(UpdateFailure.Install(error.message.orEmpty()), error)
     }
 
     private fun copyInto(

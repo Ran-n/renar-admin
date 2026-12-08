@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.537996
-+ Revised: 	2026/12/01 11:18:08.537996
++ Revised: 	2026/12/08 16:35:47.791758
 */
 
 /*
@@ -24,6 +24,7 @@ import com.breren.renar.admin.model.update.UpdateSource
 import com.breren.renar.admin.model.update.Updater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -75,12 +76,15 @@ class ForgeUpdateSource(
     private fun request(
         url: String,
         accept: String,
-    ): Request =
-        Request
+    ): Request {
+        // The address comes from a release answer: a malformed one is a bad answer, never a crash.
+        val address = url.toHttpUrlOrNull() ?: throw UpdateException(UpdateFailure.BadAnswer("not a web address"))
+        return Request
             .Builder()
-            .url(url)
+            .url(address)
             .header("Accept", accept)
             .build()
+    }
 
     private fun <T> execute(
         request: Request,

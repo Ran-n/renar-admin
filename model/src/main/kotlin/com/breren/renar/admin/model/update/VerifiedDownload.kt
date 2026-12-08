@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.478164
-+ Revised: 	2026/12/01 11:18:07.478164
++ Revised: 	2026/12/08 16:35:47.625533
 */
 
 /*
@@ -92,24 +92,39 @@ class VerifiedDownload(
         cancel: CancelFlag,
         progress: DownloadProgress,
     ): File {
-        val declared = body.declaredLength
-        if (declared != null && declared > limits.maxBytes) fail(NetworkReason.TooLarge)
-        folder.mkdirs()
-        val file = File.createTempFile(UpdateFolder.PREFIX, ".apk", folder)
-        try {
-            val hashes = body.use { stream(it, file, cancel, progress) }
-            verify(hashes, proof)
-            stopIfCancelled(cancel)
-            log.info("download_verified", "bytes" to file.length())
-            return file
-        } catch (error: UpdateException) {
-            deleteQuietly(file)
-            throw error
-        } catch (error: IOException) {
-            deleteQuietly(file)
-            log.error("download_not_saved", error)
-            throw UpdateException(UpdateFailure.Storage(error.message.orEmpty()), error)
+        // Closed on every path, the early refusals included, so no connection is left open.
+        body.use {
+            val declared = it.declaredLength
+            if (declared != null && declared > limits.maxBytes) fail(NetworkReason.TooLarge)
+            val file = newFile()
+            try {
+                val hashes = stream(it, file, cancel, progress)
+                verify(hashes, proof)
+                stopIfCancelled(cancel)
+                log.info("download_verified", "bytes" to file.length())
+                return file
+            } catch (error: UpdateException) {
+                deleteQuietly(file)
+                throw error
+            } catch (error: IOException) {
+                deleteQuietly(file)
+                throw notSaved(error)
+            }
         }
+    }
+
+    /** The file the download goes to; a full or unwritable folder is a Storage failure, never a crash. */
+    private fun newFile(): File =
+        try {
+            folder.mkdirs()
+            File.createTempFile(UpdateFolder.PREFIX, ".apk", folder)
+        } catch (error: IOException) {
+            throw notSaved(error)
+        }
+
+    private fun notSaved(error: IOException): UpdateException {
+        log.error("download_not_saved", error)
+        return UpdateException(UpdateFailure.Storage(error.message.orEmpty()), error)
     }
 
     private fun stream(

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.119423
-+ Revised: 	2026/12/01 11:18:08.119423
++ Revised: 	2026/12/08 16:35:47.732019
 */
 
 /*
@@ -168,6 +168,33 @@ class UpdaterTest {
 
             assertEquals(UpdateFailure.Network(NetworkReason.ConnectionFailed), failure(offer()))
             assertTrue(folder.listFiles().isNullOrEmpty())
+        }
+
+    @Test
+    fun `a declared size over the limit closes the download it refused`() =
+        runTest {
+            server.publish("1.1.0", apk)
+            val small = updater(DownloadLimits(maxBytes = 10))
+            assertEquals(UpdateFailure.Network(NetworkReason.TooLarge), failure(offer(), small))
+            assertEquals(1, server.closedBodies)
+        }
+
+    @Test
+    fun `a folder that can't hold the file is a storage failure, not a crash`() =
+        runTest {
+            server.publish("1.1.0", apk)
+            val blocked = File(folder, "not-a-folder").apply { writeText("x") }
+            val updater =
+                Updater(
+                    copy,
+                    FakeReleaseServer.FORGES,
+                    server,
+                    VerifiedDownload(File(blocked, "updates"), clock, sink.logger()),
+                    installer,
+                    sink.logger(),
+                )
+            assertTrue(failure(offer(), updater) is UpdateFailure.Storage)
+            assertEquals(1, server.closedBodies)
         }
 
     @Test

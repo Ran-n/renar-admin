@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 13:22:07.005922
++ Revised: 	2026/12/08 16:39:22.574236
 -->
 
 # Changelog
@@ -11,6 +11,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+### Fixed
+- An update that fails in an unexpected way (a full phone, an odd release address) shows a failure banner instead of closing the app
+- Checking for updates while one downloads no longer stops it or leaves the download banner stuck, and a second tap on Update doesn't start a second download
+- A refused or failed download closes its connection
 
 ## [0.1.4] - 2026-12-08
 

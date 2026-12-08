@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.092150
-+ Revised: 	2026/12/01 11:18:08.092150
++ Revised: 	2026/12/08 16:35:47.698507
 */
 
 /*
@@ -13,6 +13,7 @@ package com.breren.renar.admin.model.update
 import com.breren.renar.admin.model.RecordingSink
 import com.breren.renar.admin.model.TestClock
 import com.breren.renar.admin.model.update.signature.TestSigner
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -159,6 +160,51 @@ class UpdateControllerTest {
         server.publish("1.1.0", apk, signature = TestSigner().sign(apk, "1.1.0", ReleaseTarget.assetName("1.1.0")))
         controller.update()
         assertEquals(UpdateBanner.Failed(Version(1, 1, 0), UpdateFailure.NotSigned), controller.settled().banner)
+    }
+
+    @Test
+    fun `an unexpected installer error shows a failure banner instead of closing the app`() {
+        server.publish("1.1.0", ByteArray(5000))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        installer.crash = IllegalStateException("no space left")
+        controller.update()
+        val banner = controller.settled().banner
+        assertEquals(UpdateBanner.Failed(Version(1, 1, 0), UpdateFailure.Install("IllegalStateException")), banner)
+        assertTrue(sink.records.any { it.event == "update_failed_unexpectedly" })
+    }
+
+    @Test
+    fun `a check during a download neither cancels it nor replaces its banner`() {
+        server.publish("1.1.0", ByteArray(5000))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        val gate = CompletableDeferred<Unit>()
+        installer.gate = gate
+        controller.update()
+        controller.checkNow()
+        assertTrue(controller.settled().banner is UpdateBanner.Downloading)
+        gate.complete(Unit)
+        assertNull(controller.settled().banner)
+        assertEquals(1, installer.installed.size)
+    }
+
+    @Test
+    fun `a second tap on update while one runs starts no second download`() {
+        server.publish("1.1.0", ByteArray(5000))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        val gate = CompletableDeferred<Unit>()
+        installer.gate = gate
+        controller.update()
+        controller.settled()
+        controller.update()
+        gate.complete(Unit)
+        controller.settled()
+        assertEquals(1, installer.installed.size)
     }
 
     @Test

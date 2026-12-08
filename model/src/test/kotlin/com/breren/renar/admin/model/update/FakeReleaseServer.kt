@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.940668
-+ Revised: 	2026/12/01 11:18:07.940668
++ Revised: 	2026/12/08 16:35:47.660073
 */
 
 /*
@@ -13,6 +13,7 @@ package com.breren.renar.admin.model.update
 
 import com.breren.renar.admin.model.update.signature.B3Line
 import com.breren.renar.admin.model.update.signature.TestSigner
+import kotlinx.coroutines.CompletableDeferred
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
@@ -64,8 +65,12 @@ class FakeReleaseServer(
     override suspend fun download(url: String): DownloadBody {
         requests += url
         val stream: InputStream = breakAfter?.let { BreakingStream(apk, it) } ?: ByteArrayInputStream(apk)
-        return DownloadBody(stream, declaredLength) {}
+        return DownloadBody(stream, declaredLength) { closedBodies++ }
     }
+
+    /** Bodies the download closed: every one it opened, on every path. */
+    var closedBodies = 0
+        private set
 
     fun apkRequests(): Int = requests.count { it.endsWith(".apk") }
 
@@ -111,8 +116,16 @@ class RecordingInstaller : AppInstaller {
     val installed = mutableListOf<ByteArray>()
     var failure: String? = null
 
+    /** Thrown as it is: a bug in an installer, not an UpdateException. */
+    var crash: RuntimeException? = null
+
+    /** When set, each install waits for it, so a test can act while the install runs. */
+    var gate: CompletableDeferred<Unit>? = null
+
     override suspend fun install(apk: File) {
         failure?.let { throw UpdateException(UpdateFailure.Install(it)) }
+        crash?.let { throw it }
+        gate?.await()
         installed += apk.readBytes()
     }
 }

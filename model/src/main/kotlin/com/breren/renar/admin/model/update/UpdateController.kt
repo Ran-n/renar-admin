@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/01 11:18:07.388660
++ Revised: 	2026/12/08 16:35:47.591533
 */
 
 /*
@@ -16,6 +16,7 @@ package com.breren.renar.admin.model.update
 
 import com.breren.renar.admin.model.logging.Logger
 import com.breren.renar.admin.model.time.Clock
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,7 +68,10 @@ class UpdateController(
         MutableStateFlow(
             UpdateView(copy.build, copy.version, initialStatus(), store.load()),
         )
-    private var job: Job? = null
+
+    // Apart, so a check never cancels a download that is running (and can't stop it: it watches the CancelFlag).
+    private var checkJob: Job? = null
+    private var installJob: Job? = null
     private var cancelFlag = CancelFlag()
     private var lastFailure: Instant? = null
     private var hiddenVersion: Version? = null
@@ -87,22 +91,37 @@ class UpdateController(
     /** "Update and restart": proves, downloads and installs the offered version. */
     fun update() {
         val offer = (mutableView.value.status as? UpdateStatus.Available)?.offer ?: return
+        if (installJob?.isActive == true) return // a second tap doesn't start a second download
         cancelFlag = CancelFlag()
         val flag = cancelFlag
-        job?.cancel()
-        job =
+        installJob =
             scope.launch {
                 showBanner(UpdateBanner.Downloading(offer.version, null, 0))
-                try {
-                    updater.install(offer, flag) { received, total -> showProgress(offer.version, received, total) }
-                    showBanner(null)
-                } catch (error: UpdateException) {
-                    val cancelled = error.failure == UpdateFailure.Cancelled
-                    showBanner(
-                        if (cancelled) UpdateBanner.Offer(offer) else UpdateBanner.Failed(offer.version, error.failure),
-                    )
-                }
+                val result =
+                    runCatching {
+                        updater.install(offer, flag) { received, total -> showProgress(offer.version, received, total) }
+                    }
+                showBanner(result.exceptionOrNull()?.let { installBanner(offer, it) })
             }
+    }
+
+    /** The banner after a failed install; anything but an UpdateException is a bug, logged and shown as one. */
+    private fun installBanner(
+        offer: ReleaseOffer,
+        error: Throwable,
+    ): UpdateBanner {
+        if (error is CancellationException) throw error
+        val failure =
+            (error as? UpdateException)?.failure ?: UpdateFailure.Install(error::class.simpleName.orEmpty()).also {
+                log.error("update_failed_unexpectedly", error)
+            }
+        return if (failure ==
+            UpdateFailure.Cancelled
+        ) {
+            UpdateBanner.Offer(offer)
+        } else {
+            UpdateBanner.Failed(offer.version, failure)
+        }
     }
 
     /** Stops a download; the file is deleted by the download itself. */
@@ -141,8 +160,8 @@ class UpdateController(
 
     private fun runCheck(kind: CheckKind) {
         if (copy.build == BuildKind.Source) return
-        job?.cancel()
-        job =
+        checkJob?.cancel()
+        checkJob =
             scope.launch {
                 val settings = mutableView.value.settings
                 val skipped = settings.skippedVersion?.let(Version::parse)
@@ -176,7 +195,9 @@ class UpdateController(
                 ?.takeIf {
                     it.version != hiddenVersion
                 }?.let(UpdateBanner::Offer)
-        mutableView.update { it.copy(status = status, banner = banner) }
+        // A running download keeps its banner; the new status still shows in About.
+        val downloading = installJob?.isActive == true
+        mutableView.update { it.copy(status = status, banner = if (downloading) it.banner else banner) }
     }
 
     private fun isDue(settings: UpdateSettings): Boolean {
