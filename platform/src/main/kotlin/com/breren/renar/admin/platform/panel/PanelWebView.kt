@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.720347
-+ Revised: 	2026/12/01 11:18:08.720347
++ Revised: 	2026/12/08 19:37:33.660547
 */
 
 /*
@@ -17,6 +17,7 @@ package com.breren.renar.admin.platform.panel
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
+import android.webkit.MimeTypeMap
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
@@ -28,9 +29,9 @@ import com.breren.renar.admin.platform.network.NetworkStatus
 
 /** Opens the system file picker for an upload field; the app owns the activity result. */
 fun interface FileChooser {
-    /** Shows the picker for [mimeTypes]; [onChosen] gets the files, or null when the person cancels. */
+    /** Shows the picker for [request]; [onChosen] gets the files, or null when the person cancels. */
     fun choose(
-        mimeTypes: Array<String>,
+        request: FileRequest,
         onChosen: (Array<Uri>?) -> Unit,
     )
 }
@@ -92,8 +93,13 @@ private class UploadChromeClient(
         filePathCallback: ValueCallback<Array<Uri>>,
         fileChooserParams: FileChooserParams,
     ): Boolean {
-        val types = fileChooserParams.acceptTypes.filter { it.isNotBlank() }.toTypedArray()
-        chooser.choose(types) { filePathCallback.onReceiveValue(it) }
+        val types =
+            AcceptTypes.mimeTypes(fileChooserParams.acceptTypes.orEmpty().toList()) {
+                MimeTypeMap.getSingleton().getMimeTypeFromExtension(it)
+            }
+        val multiple = fileChooserParams.mode == FileChooserParams.MODE_OPEN_MULTIPLE
+        val request = FileRequest(types, if (multiple) FileCount.MANY else FileCount.ONE)
+        chooser.choose(request) { filePathCallback.onReceiveValue(it) }
         return true
     }
 }

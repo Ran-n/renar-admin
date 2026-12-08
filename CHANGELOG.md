@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 19:36:49.523917
++ Revised: 	2026/12/08 19:40:00.661198
 -->
 
 # Changelog
@@ -33,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Once an update is downloaded and proven, its banner says it is installing and to confirm in Android's window, instead of a download at 100 % with a Cancel that no longer stopped anything
 - A failed install says why in your language (cancelled, no space, clashes with the installed app, …) instead of Android's own English message
 - An update Android won't start installing shows a failure banner instead of an Installing banner that never ends
+- An upload field that takes one file opens a picker for one file, and a field that accepts extensions like .pdf shows those files instead of graying them out
 
 ## [0.1.4] - 2026-12-08
 

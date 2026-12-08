@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.523218
-+ Revised: 	2026/12/08 17:23:40.544096
++ Revised: 	2026/12/08 19:37:33.719573
 */
 
 /*
@@ -29,6 +29,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.breren.renar.admin.model.access.AccessState
+import com.breren.renar.admin.platform.panel.FileCount
+import com.breren.renar.admin.platform.panel.FileRequest
 import com.breren.renar.admin.platform.panel.PanelHost
 import com.breren.renar.admin.ui.shared.AdminTheme
 import com.breren.renar.admin.ui.workspace.AdminScreen
@@ -51,8 +53,11 @@ class MainActivity : FragmentActivity() {
 
     private val pickFiles =
         registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-            pendingFiles?.invoke(uris.toTypedArray().takeIf { it.isNotEmpty() })
-            pendingFiles = null
+            deliverFiles(uris.toTypedArray().takeIf { it.isNotEmpty() })
+        }
+    private val pickFile =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            deliverFiles(uri?.let { arrayOf(it) })
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -111,13 +116,23 @@ class MainActivity : FragmentActivity() {
         AdminScreen(state, actions, slots)
     }
 
+    // A field without `multiple` gets a picker for one file, so the page never receives more than it asked for.
     private fun chooseFiles(
-        mimeTypes: Array<String>,
+        request: FileRequest,
         onChosen: (Array<Uri>?) -> Unit,
     ) {
         pendingFiles?.invoke(null)
         pendingFiles = onChosen
-        pickFiles.launch(mimeTypes.ifEmpty { arrayOf("*/*") })
+        val types = request.mimeTypes.toTypedArray()
+        when (request.count) {
+            FileCount.ONE -> pickFile.launch(types)
+            FileCount.MANY -> pickFiles.launch(types)
+        }
+    }
+
+    private fun deliverFiles(files: Array<Uri>?) {
+        pendingFiles?.invoke(files)
+        pendingFiles = null
     }
 
     private fun readLicense(): String =
