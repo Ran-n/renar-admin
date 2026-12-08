@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 20:07:12.154406
-+ Revised: 	2026/12/08 12:42:22.513821
++ Revised: 	2026/12/08 17:43:14.295981
 */
 
 /*
@@ -32,6 +32,7 @@ object SourceRules {
             "gradle.org",
             "shields.io",
             "simpleicons.org",
+            "developers.cloudflare.com",
             "adoptium.net",
             "keepachangelog.com",
             "semver.org",
