@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/08 21:03:05.840152
++ Revised: 	2026/12/08 23:39:41.870270
 -->
 
 # Design decisions
@@ -55,7 +55,10 @@ use, and Android invalidates it when a new fingerprint is enrolled.
 ## Locking
 
 More than 5 minutes in the background locks the app (measured on the
-monotonic clock, so changing the phone's time can't skip it). A lock clears
+monotonic clock, so changing the phone's time can't skip it). **Close**
+locks at once, and the next open always asks to unlock, however soon:
+Android usually keeps the process after the window closes, so a closed
+window is counted as a lock (`LockPolicy.closed`). A lock clears
 the session cookie; unlocking signs in again and returns to the same page.
 At every start the cookies are cleared too, so no session survives the
 process.

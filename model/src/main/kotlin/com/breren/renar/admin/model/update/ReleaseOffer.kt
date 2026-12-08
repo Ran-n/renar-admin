@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.213232
-+ Revised: 	2026/12/08 20:47:11.943474
++ Revised: 	2026/12/08 23:39:41.830325
 */
 
 /*
@@ -69,14 +69,16 @@ class OfferException(
     cause: Throwable? = null,
 ) : Exception(message, cause)
 
-/** Reads the forges' latest-release JSON. */
-
-/** A forge's latest release: its [version], and its [offer] when it has a complete build. */
+/**
+ * A forge's latest release: its [version], and its [offer] when it has a complete build (the APK, its
+ * `.b3` and its `.minisig`); a newer version without one is the check's NoBuild.
+ */
 data class ForgeRelease(
     val version: Version,
     val offer: ReleaseOffer?,
 )
 
+/** Reads the forges' latest-release JSON. */
 object ReleaseOfferReader {
     private val json = Json { ignoreUnknownKeys = true }
 
