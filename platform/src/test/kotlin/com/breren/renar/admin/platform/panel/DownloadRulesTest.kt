@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/08 19:54:30.046508
-+ Revised: 	2026/12/08 19:54:30.046508
++ Revised: 	2026/12/08 21:11:16.711969
 */
 
 /*
@@ -13,6 +13,7 @@
 package com.breren.renar.admin.platform.panel
 
 import com.breren.renar.admin.model.pairing.TransportPolicy
+import com.breren.renar.admin.platform.R
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -48,6 +49,14 @@ class DownloadRulesTest {
                 debug,
             ).forEach { assertEquals(DownloadVerdict.UNSUPPORTED, DownloadRules.verdictFor(url, it)) }
         }
+    }
+
+    @Test
+    fun `each refusal has its own message, a missing download manager included`() {
+        val refusals = DownloadVerdict.entries - DownloadVerdict.ALLOWED
+        val messages = refusals.map(DownloadRules::messageOf)
+        assertEquals(refusals.size, messages.toSet().size)
+        assertEquals(R.string.download_no_downloader, DownloadRules.messageOf(DownloadVerdict.NO_DOWNLOADER))
     }
 
     @Test

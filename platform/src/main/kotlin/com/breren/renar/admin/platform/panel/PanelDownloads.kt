@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.685493
-+ Revised: 	2026/12/08 19:54:30.089662
++ Revised: 	2026/12/08 21:11:16.603123
 */
 
 /*
@@ -53,6 +53,10 @@ class PanelDownloads(
     ) {
         val verdict = DownloadRules.verdictFor(download.url, transport)
         if (verdict != DownloadVerdict.ALLOWED) return refuse(download.url, verdict)
+        // A phone with the download manager turned off has none: say so, never report it queued.
+        val manager =
+            context.getSystemService(DownloadManager::class.java)
+                ?: return refuse(download.url, DownloadVerdict.NO_DOWNLOADER)
         val uri = download.url.toUri()
         val name = URLUtil.guessFileName(download.url, download.contentDisposition, download.mimeType)
         val request =
@@ -71,8 +75,7 @@ class PanelDownloads(
         } else {
             request.setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, name)
         }
-        context.getSystemService(DownloadManager::class.java)?.enqueue(request)
-            ?: log.error("download_manager_missing", null)
+        manager.enqueue(request)
         log.info("download_queued", "mime" to download.mimeType)
     }
 
@@ -81,9 +84,7 @@ class PanelDownloads(
         verdict: DownloadVerdict,
     ) {
         log.warn("download_refused", "scheme" to DownloadRules.schemeOf(url), "verdict" to verdict)
-        @StringRes val message =
-            if (verdict == DownloadVerdict.NOT_HTTPS) R.string.download_not_https else R.string.download_unsupported
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        Toast.makeText(context, DownloadRules.messageOf(verdict), Toast.LENGTH_LONG).show()
     }
 }
 
@@ -96,6 +97,9 @@ enum class DownloadVerdict {
 
     /** Anything that isn't a web address the download manager can fetch (`blob:`, `data:`, …). */
     UNSUPPORTED,
+
+    /** The phone has no download manager (turned off in its settings). */
+    NO_DOWNLOADER,
 }
 
 /** The download rules, apart so they can be tested without Android. */
@@ -117,6 +121,16 @@ object DownloadRules {
                     DownloadVerdict.NOT_HTTPS
                 }
             else -> DownloadVerdict.UNSUPPORTED
+        }
+
+    /** The sentence telling the person why a download didn't start. */
+    @StringRes
+    fun messageOf(verdict: DownloadVerdict): Int =
+        when (verdict) {
+            DownloadVerdict.NOT_HTTPS -> R.string.download_not_https
+            DownloadVerdict.UNSUPPORTED -> R.string.download_unsupported
+            DownloadVerdict.NO_DOWNLOADER -> R.string.download_no_downloader
+            DownloadVerdict.ALLOWED -> error("an allowed download has no refusal message")
         }
 
     /** The scheme alone, lower case and short: the only part of a refused address that is logged. */
