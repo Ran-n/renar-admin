@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.940668
-+ Revised: 	2026/12/08 16:35:47.660073
++ Revised: 	2026/12/08 19:34:02.540020
 */
 
 /*
@@ -114,7 +114,7 @@ class FakeReleaseServer(
 
 class RecordingInstaller : AppInstaller {
     val installed = mutableListOf<ByteArray>()
-    var failure: String? = null
+    var failure: InstallReason? = null
 
     /** Thrown as it is: a bug in an installer, not an UpdateException. */
     var crash: RuntimeException? = null

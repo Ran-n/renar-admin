@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.417779
-+ Revised: 	2026/12/01 11:18:07.417779
++ Revised: 	2026/12/08 19:34:02.469442
 */
 
 /*
@@ -91,13 +91,37 @@ sealed interface UpdateFailure {
         val detail: String,
     ) : UpdateFailure
 
-    /** The installer refused or failed. */
+    /** The installer refused or failed; the installer's own words go only to the log. */
     data class Install(
-        val detail: String,
+        val reason: InstallReason,
     ) : UpdateFailure
 
     /** The person cancelled. */
     data object Cancelled : UpdateFailure
+}
+
+/** Why Android didn't install an update, in a fixed set the screens can word in every language. */
+enum class InstallReason {
+    /** The person said no in the system's confirmation, or closed it. */
+    REFUSED,
+
+    /** Not enough room on the phone. */
+    NO_SPACE,
+
+    /** It clashes with the installed app (another signing key, an older version). */
+    CONFLICT,
+
+    /** It doesn't run on this phone. */
+    INCOMPATIBLE,
+
+    /** The file isn't a valid app. */
+    INVALID,
+
+    /** Android or the phone's owner blocks installs. */
+    BLOCKED,
+
+    /** Anything else. */
+    FAILED,
 }
 
 /** Why one forge couldn't be asked. */

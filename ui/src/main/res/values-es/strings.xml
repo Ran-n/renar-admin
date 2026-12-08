@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.737593
-+ Revised: 	2026/12/08 17:32:41.417806
++ Revised: 	2026/12/08 19:34:02.751581
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -71,7 +71,15 @@
     <string name="update_download_failed">No se ha podido descargar renar admin %1$s: %2$s. Vuelve a intentarlo.</string>
     <string name="update_bad_answer">No se ha podido leer la respuesta sobre actualizaciones.</string>
     <string name="update_storage_failed">No se ha podido guardar renar admin %1$s en el móvil, así que no se ha instalado. Libera espacio y vuelve a intentarlo.</string>
-    <string name="update_install_failed">No se ha podido instalar renar admin %1$s: %2$s</string>
+    <string name="update_install_failed">No se ha podido instalar renar admin %1$s: %2$s.</string>
+    <string name="update_installing">Instalando renar admin %1$s… confírmalo en la ventana de Android.</string>
+    <string name="install_refused">se ha cancelado la instalación</string>
+    <string name="install_no_space">el móvil no tiene espacio</string>
+    <string name="install_conflict">choca con la app instalada</string>
+    <string name="install_incompatible">no funciona en este móvil</string>
+    <string name="install_invalid">el archivo no es una app válida</string>
+    <string name="install_blocked">la instalación de apps está bloqueada en este móvil</string>
+    <string name="install_failed">ha fallado el instalador de Android</string>
     <string name="update_cancelled">Se ha cancelado la descarga de renar admin %1$s.</string>
     <string name="check_failed">No se han podido buscar actualizaciones: %1$s.</string>
 

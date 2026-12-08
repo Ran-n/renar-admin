@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.092150
-+ Revised: 	2026/12/08 16:35:47.698507
++ Revised: 	2026/12/08 19:34:02.578348
 */
 
 /*
@@ -171,7 +171,7 @@ class UpdateControllerTest {
         installer.crash = IllegalStateException("no space left")
         controller.update()
         val banner = controller.settled().banner
-        assertEquals(UpdateBanner.Failed(Version(1, 1, 0), UpdateFailure.Install("IllegalStateException")), banner)
+        assertEquals(UpdateBanner.Failed(Version(1, 1, 0), UpdateFailure.Install(InstallReason.FAILED)), banner)
         assertTrue(sink.records.any { it.event == "update_failed_unexpectedly" })
     }
 
@@ -185,10 +185,38 @@ class UpdateControllerTest {
         installer.gate = gate
         controller.update()
         controller.checkNow()
-        assertTrue(controller.settled().banner is UpdateBanner.Downloading)
+        assertEquals(UpdateBanner.Installing(Version(1, 1, 0)), controller.settled().banner)
         gate.complete(Unit)
         assertNull(controller.settled().banner)
         assertEquals(1, installer.installed.size)
+    }
+
+    @Test
+    fun `once downloaded the banner says it is installing, and a late cancel stops nothing`() {
+        server.publish("1.1.0", ByteArray(5000))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        val gate = CompletableDeferred<Unit>()
+        installer.gate = gate
+        controller.update()
+        assertEquals(UpdateBanner.Installing(Version(1, 1, 0)), controller.settled().banner)
+        controller.cancel()
+        gate.complete(Unit)
+        assertNull(controller.settled().banner)
+        assertEquals(1, installer.installed.size)
+    }
+
+    @Test
+    fun `an install Android refuses shows its reason, not the installer's words`() {
+        server.publish("1.1.0", ByteArray(5000))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        installer.failure = InstallReason.NO_SPACE
+        controller.update()
+        val banner = controller.settled().banner
+        assertEquals(UpdateBanner.Failed(Version(1, 1, 0), UpdateFailure.Install(InstallReason.NO_SPACE)), banner)
     }
 
     @Test

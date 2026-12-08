@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.119423
-+ Revised: 	2026/12/08 16:35:47.732019
++ Revised: 	2026/12/08 19:34:02.614875
 */
 
 /*
@@ -225,9 +225,9 @@ class UpdaterTest {
     fun `a refused install is reported and the file deleted`() =
         runTest {
             server.publish("1.1.0", apk)
-            installer.failure = "the person said no"
+            installer.failure = InstallReason.REFUSED
 
-            assertEquals(UpdateFailure.Install("the person said no"), failure(offer()))
+            assertEquals(UpdateFailure.Install(InstallReason.REFUSED), failure(offer()))
             assertTrue(folder.listFiles().isNullOrEmpty())
         }
 

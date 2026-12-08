@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.512682
-+ Revised: 	2026/12/01 11:18:09.512682
++ Revised: 	2026/12/08 19:34:02.719161
 */
 
 /*
@@ -71,6 +71,9 @@ fun UpdateBannerBar(
                     Text(downloadingText(banner))
                     OutlinedButton(onClick = actions::cancel) { Text(stringResource(R.string.action_cancel)) }
                 }
+                // No Cancel: Android's own window has one, and the app can't stop an install it handed over.
+                is UpdateBanner.Installing ->
+                    Text(stringResource(R.string.update_installing, banner.version.toString()))
                 is UpdateBanner.Failed -> {
                     Text(updateFailureSentence(banner.version.toString(), banner.failure))
                     TextButton(onClick = actions::hideBanner) { Text(stringResource(R.string.update_hide)) }

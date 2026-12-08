@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/08 17:32:41.318837
++ Revised: 	2026/12/08 19:34:02.784583
 -->
 
 <!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
@@ -71,7 +71,15 @@
     <string name="update_download_failed">renar admin %1$s couldn\'t be downloaded: %2$s. Try again.</string>
     <string name="update_bad_answer">The answer about updates couldn\'t be read.</string>
     <string name="update_storage_failed">renar admin %1$s couldn\'t be saved on the phone, so it wasn\'t installed. Free some space and try again.</string>
-    <string name="update_install_failed">renar admin %1$s couldn\'t be installed: %2$s</string>
+    <string name="update_install_failed">renar admin %1$s couldn\'t be installed: %2$s.</string>
+    <string name="update_installing">Installing renar admin %1$s… confirm in Android\'s window.</string>
+    <string name="install_refused">the installation was cancelled</string>
+    <string name="install_no_space">the phone is out of space</string>
+    <string name="install_conflict">it clashes with the installed app</string>
+    <string name="install_incompatible">it doesn\'t run on this phone</string>
+    <string name="install_invalid">the file isn\'t a valid app</string>
+    <string name="install_blocked">installing apps is blocked on this phone</string>
+    <string name="install_failed">Android\'s installer failed</string>
     <string name="update_cancelled">The download of renar admin %1$s was cancelled.</string>
     <string name="check_failed">Couldn\'t check for updates: %1$s.</string>
 

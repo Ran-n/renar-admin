@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.451632
-+ Revised: 	2026/12/08 17:32:41.189853
++ Revised: 	2026/12/08 19:34:02.685827
 */
 
 /*
@@ -15,6 +15,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.breren.renar.admin.model.access.Problem
+import com.breren.renar.admin.model.update.InstallReason
 import com.breren.renar.admin.model.update.NetworkReason
 import com.breren.renar.admin.model.update.UpdateFailure
 import com.breren.renar.admin.ui.R
@@ -53,6 +54,19 @@ fun reasonText(reason: NetworkReason): Int =
         is NetworkReason.ServerAnswered -> R.string.reason_server_answered
     }
 
+/** Why Android didn't install an update, as words. */
+@StringRes
+fun installReasonText(reason: InstallReason): Int =
+    when (reason) {
+        InstallReason.REFUSED -> R.string.install_refused
+        InstallReason.NO_SPACE -> R.string.install_no_space
+        InstallReason.CONFLICT -> R.string.install_conflict
+        InstallReason.INCOMPATIBLE -> R.string.install_incompatible
+        InstallReason.INVALID -> R.string.install_invalid
+        InstallReason.BLOCKED -> R.string.install_blocked
+        InstallReason.FAILED -> R.string.install_failed
+    }
+
 /** The reason as text ("the server answered 503"). */
 @Composable
 fun reasonSentence(reason: NetworkReason): String =
@@ -80,7 +94,12 @@ fun updateFailureSentence(
             )
         is UpdateFailure.BadAnswer, is UpdateFailure.AllSources -> stringResource(R.string.update_bad_answer)
         is UpdateFailure.Storage -> stringResource(R.string.update_storage_failed, version)
-        is UpdateFailure.Install -> stringResource(R.string.update_install_failed, version, failure.detail)
+        is UpdateFailure.Install ->
+            stringResource(
+                R.string.update_install_failed,
+                version,
+                stringResource(installReasonText(failure.reason)),
+            )
     }
 
 /** Why a check failed, as one sentence: "Couldn't check for updates: GitHub: …; GitLab: …." */

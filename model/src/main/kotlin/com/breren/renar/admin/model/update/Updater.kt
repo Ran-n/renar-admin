@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.449943
-+ Revised: 	2026/12/01 11:18:07.449943
++ Revised: 	2026/12/08 19:34:02.503702
 */
 
 /*
@@ -134,10 +134,14 @@ class Updater(
         next: ReleaseOffer,
     ): ReleaseOffer = if (kept == null || next.version > kept.version) next else kept
 
-    /** Proves, downloads, verifies and installs [offer]; on any failure [UpdateException], and nothing installed. */
+    /**
+     * Proves, downloads, verifies and installs [offer]; on any failure [UpdateException], and nothing installed.
+     * [installing] is called once the download is proven, as Android's installer takes over.
+     */
     suspend fun install(
         offer: ReleaseOffer,
         cancel: CancelFlag,
+        installing: () -> Unit = {},
         progress: DownloadProgress,
     ) {
         val proof = prove(offer)
@@ -145,6 +149,7 @@ class Updater(
         val file = download.fetch({ source.download(offer.apkUrl) }, proof, cancel, progress)
         try {
             if (cancel.isCancelled) throw UpdateException(UpdateFailure.Cancelled)
+            installing()
             installer.install(file)
             log.info("installed", "version" to offer.version)
         } finally {

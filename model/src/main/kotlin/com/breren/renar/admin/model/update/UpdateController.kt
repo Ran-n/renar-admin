@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/08 16:35:47.591533
++ Revised: 	2026/12/08 19:34:02.436877
 */
 
 /*
@@ -38,6 +38,11 @@ sealed interface UpdateBanner {
         val version: Version,
         val percent: Int?,
         val receivedBytes: Long,
+    ) : UpdateBanner
+
+    /** Downloaded and proven; Android installs it, after the person confirms in its window. Can't be cancelled. */
+    data class Installing(
+        val version: Version,
     ) : UpdateBanner
 
     data class Failed(
@@ -99,7 +104,12 @@ class UpdateController(
                 showBanner(UpdateBanner.Downloading(offer.version, null, 0))
                 val result =
                     runCatching {
-                        updater.install(offer, flag) { received, total -> showProgress(offer.version, received, total) }
+                        updater.install(
+                            offer,
+                            flag,
+                            progress = { received, total -> showProgress(offer.version, received, total) },
+                            installing = { showBanner(UpdateBanner.Installing(offer.version)) },
+                        )
                     }
                 showBanner(result.exceptionOrNull()?.let { installBanner(offer, it) })
             }
@@ -112,7 +122,7 @@ class UpdateController(
     ): UpdateBanner {
         if (error is CancellationException) throw error
         val failure =
-            (error as? UpdateException)?.failure ?: UpdateFailure.Install(error::class.simpleName.orEmpty()).also {
+            (error as? UpdateException)?.failure ?: UpdateFailure.Install(InstallReason.FAILED).also {
                 log.error("update_failed_unexpectedly", error)
             }
         return if (failure ==
@@ -124,7 +134,7 @@ class UpdateController(
         }
     }
 
-    /** Stops a download; the file is deleted by the download itself. */
+    /** Stops a download (not an install: Android's window has its own Cancel); the download deletes its file. */
     fun cancel() {
         cancelFlag.cancel()
         log.info("download_cancelled")

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 19:28:37.686073
++ Revised: 	2026/12/08 19:34:02.933465
 -->
 
 # Changelog
@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Locking, forgetting a server or switching also clears the panel pages' web storage and cache, so nothing of one session stays on the phone for the next
 - Before pairing, a problem's button says Scan again and opens the camera, instead of a Try again that did the same
 - A form on a panel page that posts to another site opens the browser instead of loading that site inside the app, and a link like admin/../other is judged by where it really leads
+- Once an update is downloaded and proven, its banner says it is installing and to confirm in Android's window, instead of a download at 100 % with a Cancel that no longer stopped anything
+- A failed install says why in your language (cancelled, no space, clashes with the installed app, …) instead of Android's own English message
 
 ## [0.1.4] - 2026-12-08
 

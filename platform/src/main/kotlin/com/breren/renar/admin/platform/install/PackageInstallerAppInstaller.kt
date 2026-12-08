@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.390492
-+ Revised: 	2026/12/08 16:35:47.762330
++ Revised: 	2026/12/08 19:34:02.650378
 */
 
 /*
@@ -27,6 +27,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import com.breren.renar.admin.model.logging.Logger
 import com.breren.renar.admin.model.update.AppInstaller
+import com.breren.renar.admin.model.update.InstallReason
 import com.breren.renar.admin.model.update.UpdateException
 import com.breren.renar.admin.model.update.UpdateFailure
 import com.breren.renar.admin.platform.keys.ActivityHolder
@@ -78,7 +79,7 @@ class PackageInstallerAppInstaller(
 
     private fun installFailed(error: IOException): UpdateException {
         log.error("install_session_failed", error)
-        return UpdateException(UpdateFailure.Install(error.message.orEmpty()), error)
+        return UpdateException(UpdateFailure.Install(InstallStatuses.reasonOf(error)), error)
     }
 
     private fun copyInto(
@@ -111,7 +112,8 @@ class PackageInstallerAppInstaller(
                     } else {
                         val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
                         log.error("install_refused", null, "status" to status, "message" to message)
-                        continuation.resumeWithException(UpdateException(UpdateFailure.Install(message)))
+                        val failure = UpdateFailure.Install(InstallStatuses.reasonOf(status))
+                        continuation.resumeWithException(UpdateException(failure))
                     }
                 }
             }
@@ -146,4 +148,30 @@ class PackageInstallerAppInstaller(
     private companion object {
         const val SESSION_ENTRY = "renar-admin.apk"
     }
+}
+
+/** PackageInstaller's answers as the model's fixed reasons; its own message is only logged. */
+object InstallStatuses {
+    fun reasonOf(status: Int): InstallReason =
+        when (status) {
+            PackageInstaller.STATUS_FAILURE_ABORTED -> InstallReason.REFUSED
+            PackageInstaller.STATUS_FAILURE_STORAGE -> InstallReason.NO_SPACE
+            PackageInstaller.STATUS_FAILURE_CONFLICT -> InstallReason.CONFLICT
+            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> InstallReason.INCOMPATIBLE
+            PackageInstaller.STATUS_FAILURE_INVALID -> InstallReason.INVALID
+            PackageInstaller.STATUS_FAILURE_BLOCKED -> InstallReason.BLOCKED
+            else -> InstallReason.FAILED
+        }
+
+    /** A session that couldn't be written: Android says "No space left" only in the message. */
+    fun reasonOf(error: IOException): InstallReason =
+        if (error.message.orEmpty().contains(
+                "space",
+                ignoreCase = true,
+            )
+        ) {
+            InstallReason.NO_SPACE
+        } else {
+            InstallReason.FAILED
+        }
 }
