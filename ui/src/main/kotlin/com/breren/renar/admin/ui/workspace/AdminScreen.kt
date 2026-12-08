@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.540620
-+ Revised: 	2026/12/01 11:18:09.540620
++ Revised: 	2026/12/08 16:44:56.103626
 */
 
 /*
@@ -89,14 +89,21 @@ fun AdminScreen(
 ) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-            when (state.overlay) {
-                Overlay.ABOUT -> AboutScreen(state.about, state.update, actions, actions)
-                Overlay.LICENSE -> LicenseScreen(state.licenseText, actions::back)
-                Overlay.NONE ->
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        UpdateBannerBar(state.update.banner, actions)
-                        Box(modifier = Modifier.fillMaxWidth().weight(1f)) { Step(state, actions, slots) }
+            // The panel stays composed under About and the licence: leaving it would destroy its web view,
+            // and coming back would reload an older page and lose what was typed into it.
+            Column(modifier = Modifier.fillMaxSize()) {
+                if (state.overlay == Overlay.NONE) UpdateBannerBar(state.update.banner, actions)
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) { Step(state, actions, slots) }
+            }
+            if (state.overlay != Overlay.NONE) {
+                // An opaque Surface: it hides the panel and takes every touch meant for it.
+                Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                    when (state.overlay) {
+                        Overlay.ABOUT -> AboutScreen(state.about, state.update, actions, actions)
+                        Overlay.LICENSE -> LicenseScreen(state.licenseText, actions::back)
+                        Overlay.NONE -> Unit
                     }
+                }
             }
         }
         if (state.askingToClose) CloseDialog(actions)

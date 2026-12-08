@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.191674
-+ Revised: 	2026/12/01 11:18:03.191674
++ Revised: 	2026/12/08 16:46:27.828738
 */
 
 /*
@@ -137,6 +137,24 @@ class PanelFlowTest {
         assertTrue(harness.state is AccessState.Open)
         harness.waitFor("the users page kept") { harness.webViewUrl().orEmpty().endsWith("/users") }
         assertEquals(1, harness.panel.sessionsOpened.get())
+    }
+
+    @Test
+    fun aboutAndBackKeepThePageWithoutLoadingItAgain() {
+        harness.pairAndOpen()
+        harness.click("users")
+        harness.waitFor("the users page") { harness.webViewUrl().orEmpty().endsWith("/users") }
+        val served = harness.panel.pagesServed.size
+
+        compose.onNodeWithTag(TestTags.SERVER_MENU).performClick()
+        compose.onNodeWithText("About renar admin").performClick()
+        compose.onNodeWithTag(TestTags.ABOUT).assertIsDisplayed()
+        harness.pressBack()
+        compose.waitForIdle()
+
+        compose.onNodeWithTag(TestTags.PANEL).assertIsDisplayed()
+        assertTrue(harness.webViewUrl().orEmpty().endsWith("/users"))
+        assertEquals(served, harness.panel.pagesServed.size)
     }
 
     @Test

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 16:44:30.562954
++ Revised: 	2026/12/08 16:46:27.802254
 -->
 
 # Changelog
@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Checking for updates while one downloads no longer stops it or leaves the download banner stuck, and a second tap on Update doesn't start a second download
 - A refused or failed download closes its connection
 - If the panel's web page engine crashes, the app shows a problem with Try again instead of closing
+- Opening About or the licence and coming back keeps the panel page as it was, instead of loading an older page and losing what was typed
 
 ## [0.1.4] - 2026-12-08
 
