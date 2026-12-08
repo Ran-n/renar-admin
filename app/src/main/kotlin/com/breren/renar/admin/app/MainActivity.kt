@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.523218
-+ Revised: 	2026/12/08 20:37:27.907194
++ Revised: 	2026/12/08 20:53:23.184310
 */
 
 /*
@@ -96,7 +96,10 @@ class MainActivity : FragmentActivity() {
     override fun onDestroy() {
         if (container.activities.current === this) container.activities.current = null
         // Any way the window is closed for good (Close, the recents list) counts: the next open asks to unlock.
-        if (isFinishing) container.lockPolicy.closed()
+        if (isFinishing) {
+            container.lockPolicy.closed()
+            container.update.quit()
+        }
         super.onDestroy()
     }
 

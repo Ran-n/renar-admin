@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/08 20:41:07.438432
++ Revised: 	2026/12/08 20:53:23.109091
 */
 
 /*
@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Duration
 import java.time.Instant
 
@@ -147,6 +148,25 @@ class UpdateController(
         log.info("download_cancelled")
     }
 
+    /**
+     * The person quit the app: a download stops and deletes its file (the cancel flag, checked between
+     * chunks and once more before installing), an install not yet confirmed is abandoned so Android's
+     * window never opens after quit, and the quit waits up to [QUIT_WAIT] for that, off the main thread.
+     */
+    fun quit() {
+        val job = installJob?.takeIf { it.isActive } ?: return
+        cancelFlag.cancel()
+        if (mutableView.value.banner is UpdateBanner.Installing) job.cancel()
+        log.info("update_stopped_at_quit")
+        scope.launch {
+            if (withTimeoutOrNull(QUIT_WAIT.toMillis()) { job.join() } ==
+                null
+            ) {
+                log.warn("update_still_running_after_quit")
+            }
+        }
+    }
+
     /** "Skip this version": quiet until a newer one. */
     fun skip() {
         val status =
@@ -259,5 +279,6 @@ class UpdateController(
         val CHECK_INTERVAL: Duration = Duration.ofHours(24)
         val RETRY_AFTER_FAILURE: Duration = Duration.ofHours(1)
         const val PERCENT = 100L
+        val QUIT_WAIT: Duration = Duration.ofSeconds(5)
     }
 }

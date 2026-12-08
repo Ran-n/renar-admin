@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.092150
-+ Revised: 	2026/12/08 20:41:07.469094
++ Revised: 	2026/12/08 20:53:23.144856
 */
 
 /*
@@ -261,6 +261,49 @@ class UpdateControllerTest {
         controller.update()
         val banner = controller.settled().banner
         assertEquals(UpdateBanner.Failed(Version(1, 1, 0), UpdateFailure.Install(InstallReason.NO_SPACE)), banner)
+    }
+
+    @Test
+    fun `quitting during a download cancels it, deletes the file and installs nothing`() {
+        server.publish("1.1.0", ByteArray(5000))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        controller.update() // launched, not yet run: the quit lands while it downloads
+
+        controller.quit()
+        val view = controller.settled()
+
+        assertTrue(installer.installed.isEmpty())
+        assertTrue(folder.listFiles().isNullOrEmpty())
+        assertTrue(view.banner is UpdateBanner.Offer)
+        assertTrue(sink.records.any { it.event == "update_stopped_at_quit" })
+    }
+
+    @Test
+    fun `quitting while Android's confirmation is pending abandons the install`() {
+        server.publish("1.1.0", ByteArray(5000))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        installer.gate = CompletableDeferred()
+        controller.update()
+        assertEquals(UpdateBanner.Installing(Version(1, 1, 0)), controller.settled().banner)
+
+        controller.quit()
+        controller.settled()
+
+        assertTrue(installer.installed.isEmpty())
+        assertTrue(installer.gate!!.isActive, "the installer was cancelled, not let through")
+        assertTrue(sink.records.none { it.event == "update_still_running_after_quit" })
+    }
+
+    @Test
+    fun `quitting with nothing running does nothing`() {
+        val controller = controller()
+        controller.quit()
+        controller.settled()
+        assertTrue(sink.records.none { it.event == "update_stopped_at_quit" })
     }
 
     @Test
