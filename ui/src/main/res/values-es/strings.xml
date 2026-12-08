@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.737593
-+ Revised: 	2026/12/08 19:41:57.122256
++ Revised: 	2026/12/08 20:47:12.070944
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -87,6 +87,7 @@
     <string name="status_not_checked">Aún no se ha comprobado.</string>
     <string name="status_up_to_date">renar admin está al día (comprobado a las %1$s).</string>
     <string name="status_available">Hay disponible renar admin %1$s (comprobado a las %2$s).</string>
+    <string name="status_no_build">Ya ha salido renar admin %1$s, pero aún no tiene versión para este móvil (comprobado a las %2$s).</string>
     <string name="status_skipped">Hay disponible renar admin %1$s; has elegido saltarla (comprobado a las %2$s).</string>
     <string name="updates_title">Actualizaciones</string>
     <string name="updates_automatic">Buscar actualizaciones automáticamente</string>

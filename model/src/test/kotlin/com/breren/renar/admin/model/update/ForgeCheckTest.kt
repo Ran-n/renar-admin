@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.969125
-+ Revised: 	2026/12/08 20:44:24.625677
++ Revised: 	2026/12/08 20:47:11.977204
 */
 
 /*
@@ -77,6 +77,41 @@ class ForgeCheckTest {
             assertEquals("GitHub", offer.source)
             assertEquals(Version(1, 1, 0), offer.version)
             assertTrue(sink.records.any { it.event == "source_failed_unexpectedly" })
+        }
+
+    @Test
+    fun `a newer release without a full build says so instead of up to date`() =
+        runTest {
+            server.publish("1.1.0", apk)
+            val name = ReleaseTarget.assetName("1.1.0")
+            FakeReleaseServer.FORGES.forEach { forge ->
+                server.answers[forge.name] = server.answers.getValue(forge.name).replace("$name.minisig", "$name.sig")
+            }
+
+            assertEquals(UpdateStatus.NoBuild(Version(1, 1, 0), clock.now()), check())
+        }
+
+    @Test
+    fun `an older complete build is still offered when a newer one has no build yet`() =
+        runTest {
+            server.publish("1.1.0", apk, forges = listOf(Forges.GITHUB))
+            server.publish("1.2.0", apk, forges = listOf(Forges.GITLAB))
+            val name = ReleaseTarget.assetName("1.2.0")
+            server.answers["GitLab"] = server.answers.getValue("GitLab").replace("$name.minisig", "$name.sig")
+
+            assertEquals(Version(1, 1, 0), offered().version)
+        }
+
+    @Test
+    fun `a release without a build that isn't newer is just up to date`() =
+        runTest {
+            server.publish("1.0.0", apk)
+            val name = ReleaseTarget.assetName("1.0.0")
+            FakeReleaseServer.FORGES.forEach { forge ->
+                server.answers[forge.name] = server.answers.getValue(forge.name).replace("$name.minisig", "$name.sig")
+            }
+
+            assertEquals(UpdateStatus.UpToDate(clock.now()), check())
         }
 
     @Test

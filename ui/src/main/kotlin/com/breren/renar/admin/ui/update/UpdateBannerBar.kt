@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.512682
-+ Revised: 	2026/12/08 19:41:57.081058
++ Revised: 	2026/12/08 20:47:12.009199
 */
 
 /*
@@ -146,6 +146,12 @@ fun statusLine(status: UpdateStatus): String =
             stringResource(
                 R.string.status_available,
                 status.offer.version.toString(),
+                time(status.checkedAt),
+            )
+        is UpdateStatus.NoBuild ->
+            stringResource(
+                R.string.status_no_build,
+                status.version.toString(),
                 time(status.checkedAt),
             )
         is UpdateStatus.Skipped ->

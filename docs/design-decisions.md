@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/08 19:57:59.372335
++ Revised: 	2026/12/08 20:47:12.168479
 -->
 
 # Design decisions
@@ -135,7 +135,9 @@ to GitHub; a forge that fails is ignored while the other answers, and only
 when both fail does the check fail, naming each reason. Requests carry only
 the URL, `Accept` and `User-Agent: renar-admin/<version>`: no cookie, no
 Cloudflare header, no identifier. A release counts only with its APK, `.b3`
-and `.minisig`.
+and `.minisig`; a newer release missing one of them (still being uploaded)
+shows "renar admin X is out, but has no build for this phone yet", never
+"up to date", and offers nothing.
 
 - An offer is shown only when its version is newer than the running one;
   older or equal is never offered.

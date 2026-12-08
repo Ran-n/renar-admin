@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.449943
-+ Revised: 	2026/12/08 20:44:24.591887
++ Revised: 	2026/12/08 20:47:11.869484
 */
 
 /*
@@ -47,6 +47,12 @@ sealed interface UpdateStatus {
         val checkedAt: Instant,
     ) : UpdateStatus
 
+    /** A newer [version] is out, but without this app's APK, `.b3` or `.minisig`: nothing to offer yet. */
+    data class NoBuild(
+        val version: Version,
+        val checkedAt: Instant,
+    ) : UpdateStatus
+
     /** A newer version the person chose to skip. */
     data class Skipped(
         val version: Version,
@@ -60,6 +66,31 @@ sealed interface UpdateStatus {
 
 /** Whether an offered release is offered to this copy. */
 object UpdateDecision {
+    /**
+     * [decided], unless a release newer than this copy and than any offer has no build yet: then
+     * [UpdateStatus.NoBuild], so a release still being uploaded never reads as "up to date".
+     */
+    fun withoutBuild(
+        decided: UpdateStatus,
+        current: Version,
+        unbuilt: Version?,
+        offer: ReleaseOffer?,
+    ): UpdateStatus {
+        val newer = unbuilt?.takeIf { isWanted(it, current) && (offer == null || it > offer.version) }
+        val checkedAt =
+            when (decided) {
+                is UpdateStatus.UpToDate -> decided.checkedAt
+                is UpdateStatus.Skipped -> decided.checkedAt
+                else -> null
+            }
+        return if (newer != null && checkedAt != null) UpdateStatus.NoBuild(newer, checkedAt) else decided
+    }
+
+    private fun isWanted(
+        version: Version,
+        current: Version,
+    ): Boolean = version > current && (!version.isPreRelease || current.isPreRelease)
+
     /** Newer than [current], not a pre-release unless [current] is one, and not skipped. */
     fun decide(
         current: Version,
@@ -67,7 +98,7 @@ object UpdateDecision {
         skipped: Version?,
         now: Instant,
     ): UpdateStatus {
-        val candidate = offer?.takeIf { it.version > current && (!it.version.isPreRelease || current.isPreRelease) }
+        val candidate = offer?.takeIf { isWanted(it.version, current) }
         return when {
             candidate == null -> UpdateStatus.UpToDate(now)
             skipped != null && skipped >= candidate.version -> UpdateStatus.Skipped(candidate.version, now)
@@ -104,15 +135,24 @@ class Updater(
             log.warn("check_failed", "reasons" to failures)
             return UpdateStatus.Failed(UpdateFailure.AllSources(failures))
         }
-        val newest = answers.mapNotNull { it.offer }.fold(null, ::newer)
-        return UpdateDecision.decide(copy.version, newest, skipped, now).also {
+        val newest = answers.mapNotNull { it.release?.offer }.fold(null, ::newer)
+        val unbuilt =
+            answers
+                .mapNotNull {
+                    it.release
+                        ?.takeIf { release ->
+                            release.offer == null
+                        }?.version
+                }.maxOrNull()
+        val decided = UpdateDecision.decide(copy.version, newest, skipped, now)
+        return UpdateDecision.withoutBuild(decided, copy.version, unbuilt, newest).also {
             log.info("check_done", "status" to it::class.simpleName, "source" to newest?.source)
         }
     }
 
-    /** One forge's answer: its offer (null when it has no complete build), or why it failed. */
+    /** One forge's answer: its release (whose offer is null when it has no complete build), or why it failed. */
     private class Answer(
-        val offer: ReleaseOffer?,
+        val release: ForgeRelease?,
         val failure: SourceFailure?,
     )
 
@@ -120,7 +160,7 @@ class Updater(
     private suspend fun ask(forge: Forge): Answer =
         runCatching {
             val body = withTimeout(CHECK_TIMEOUT_MILLIS) { source.latest(forge) }
-            Answer(ReleaseOfferReader.read(forge, body), null)
+            Answer(ReleaseOfferReader.release(forge, body), null)
         }.getOrElse { error -> Answer(null, SourceFailure(forge.name, failureOf(forge, error))) }
 
     private fun failureOf(

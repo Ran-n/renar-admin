@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/08 19:41:57.161071
++ Revised: 	2026/12/08 20:47:12.040719
 -->
 
 <!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
@@ -87,6 +87,7 @@
     <string name="status_not_checked">Not checked yet.</string>
     <string name="status_up_to_date">renar admin is up to date (checked %1$s).</string>
     <string name="status_available">renar admin %1$s is available (checked %2$s).</string>
+    <string name="status_no_build">renar admin %1$s is out, but has no build for this phone yet (checked %2$s).</string>
     <string name="status_skipped">renar admin %1$s is available; you chose to skip it (checked %2$s).</string>
     <string name="updates_title">Updates</string>
     <string name="updates_automatic">Check for updates automatically</string>

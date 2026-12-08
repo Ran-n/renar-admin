@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/08 20:46:12.393684
++ Revised: 	2026/12/08 20:49:27.251574
 -->
 
 # Changelog
@@ -41,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Closing the app and opening it again within 5 minutes asks for the fingerprint again, as the guide says, instead of reopening the panel unlocked
 - After a Check now that fails, the update banner's Install update and Skip this version still work on the version found before
 - A forge that fails in an unexpected way no longer hides the update the other forge offers
+- A newer release whose files aren't all uploaded yet shows "renar admin X is out, but has no build for this phone yet" instead of "up to date"
 
 ## [0.1.4] - 2026-12-08
 

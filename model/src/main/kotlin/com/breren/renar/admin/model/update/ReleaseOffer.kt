@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.213232
-+ Revised: 	2026/12/01 11:18:07.213232
++ Revised: 	2026/12/08 20:47:11.943474
 */
 
 /*
@@ -70,6 +70,13 @@ class OfferException(
 ) : Exception(message, cause)
 
 /** Reads the forges' latest-release JSON. */
+
+/** A forge's latest release: its [version], and its [offer] when it has a complete build. */
+data class ForgeRelease(
+    val version: Version,
+    val offer: ReleaseOffer?,
+)
+
 object ReleaseOfferReader {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -117,15 +124,21 @@ object ReleaseOfferReader {
         val files: Map<String, String>,
     )
 
-    /**
-     * The offer in [forge]'s answer [body], or null when the release has no complete
-     * build for this app (the APK, its `.b3` or its `.minisig` is missing).
-     * [OfferException] says what is wrong with an unreadable answer.
-     */
+    /** The offer in [forge]'s answer [body], or null when the release has no complete build (see [release]). */
     fun read(
         forge: Forge,
         body: String,
-    ): ReleaseOffer? {
+    ): ReleaseOffer? = release(forge, body).offer
+
+    /**
+     * The release in [forge]'s answer [body]: its version, and its offer, null when the release
+     * has no complete build for this app (the APK, its `.b3` or its `.minisig` is missing).
+     * [OfferException] says what is wrong with an unreadable answer.
+     */
+    fun release(
+        forge: Forge,
+        body: String,
+    ): ForgeRelease {
         val release = if (forge.format == ForgeFormat.GITHUB) gitHub(body) else gitLab(body)
         val version =
             Version.parse(release.tag.removePrefix("v"))
@@ -133,9 +146,11 @@ object ReleaseOfferReader {
         val asset = ReleaseTarget.assetName(version.toString())
         val names = listOf(asset, ReleaseTarget.checksumName(asset), ReleaseTarget.signatureName(asset))
         val urls = names.mapNotNull(release.files::get).takeIf { it.size == names.size }
-        return urls?.let { (apk, checksum, signature) ->
-            ReleaseOffer(version, forge.name, release.page, apk, checksum, signature)
-        }
+        val offer =
+            urls?.let { (apk, checksum, signature) ->
+                ReleaseOffer(version, forge.name, release.page, apk, checksum, signature)
+            }
+        return ForgeRelease(version, offer)
     }
 
     private fun gitHub(body: String): Release {
