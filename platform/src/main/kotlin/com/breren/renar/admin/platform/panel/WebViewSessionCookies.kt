@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.784496
-+ Revised: 	2026/12/08 19:13:07.875837
++ Revised: 	2026/12/08 21:44:58.021953
 */
 
 /*
@@ -37,6 +37,10 @@ class WebViewSessionCookies(
     private val manager: CookieManager
         get() = CookieManager.getInstance()
 
+    // The HTTP cache is the app's, not a web view's: one hidden view, made on the first clear (on the main
+    // thread) and kept, clears it each time instead of a new web engine instance per lock.
+    private val cacheCleaner: WebView by lazy { WebView(context) }
+
     override suspend fun install(
         server: PairedServer,
         cookie: SessionCookie,
@@ -45,7 +49,7 @@ class WebViewSessionCookies(
             suspendCancellableCoroutine { continuation ->
                 manager.setCookie(server.address.home, cookie.setCookieHeader) { continuation.resume(it) }
             }
-        manager.flush()
+        flush()
         if (!accepted) {
             // Going on would open the login page, which signs in again: a loop. Stop with a problem instead.
             log.error("cookie_refused", null, "server" to server.address.origin)
@@ -58,14 +62,12 @@ class WebViewSessionCookies(
             suspendCancellableCoroutine { continuation ->
                 manager.removeAllCookies { continuation.resume(Unit) }
             }
-            manager.flush()
             WebStorage.getInstance().deleteAllData()
-            // The HTTP cache is the app's, not a web view's: any instance clears it. At app start this throwaway
-            // one starts the web engine a moment before the panel's own would.
-            WebView(context).apply {
-                clearCache(true)
-                destroy()
-            }
+            cacheCleaner.clearCache(true)
+            flush()
             log.info("session_data_cleared")
         }
+
+    /** Writes the cookie store to disk off the main thread: flush() is blocking file I/O. */
+    private suspend fun flush() = withContext(Dispatchers.IO) { manager.flush() }
 }
