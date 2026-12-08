@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.561399
-+ Revised: 	2026/12/08 16:40:51.438401
++ Revised: 	2026/12/08 19:10:56.908660
 */
 
 /*
@@ -59,7 +59,8 @@ class PanelBridge(
         try {
             activity.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE))
         } catch (error: ActivityNotFoundException) {
-            log.warn("no_app_for_link", "scheme" to url.toUri().scheme, "error" to error.message)
+            // the error's message holds the whole address (the admin path included): never logged
+            log.warn("no_app_for_link", "scheme" to url.toUri().scheme, "error" to error::class.simpleName)
         }
     }
 }
