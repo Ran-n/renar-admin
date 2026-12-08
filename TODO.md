@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/07 23:35:18.994714
++ Revised: 	2026/12/08 17:38:04.998647
 -->
 
 # TODO
@@ -21,15 +21,16 @@ lives in git, `CHANGELOG.md` and `docs/design-decisions.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **3** | **2** |
+| **4** | **2** |
 
-Next item number: 6
+Next item number: 7
 
 ## Index
 
 - [1. Back up the release keys to KeePass and delete the plain copies](#1-back-up-the-release-keys-to-keepass-and-delete-the-plain-copies)
 - [3. Check the app on a real phone against dev and prod](#3-check-the-app-on-a-real-phone-against-dev-and-prod)
 - [4. Publish the first release and update a phone from N to N+1](#4-publish-the-first-release-and-update-a-phone-from-n-to-n1)
+- [6. Make the panel work behind Cloudflare Access in strict mode](#6-make-the-panel-work-behind-cloudflare-access-in-strict-mode)
 
 ## Adding an item
 
@@ -153,7 +154,8 @@ reach prod's Cloudflare Access; item 52's Done-when needs a real phone.
 1. Install the debug build: `./gradlew installDebug` with the phone on USB.
 2. On dev (`https://<dev-host>:<port>`): on the panel's **Phones** page,
    pair, close the app, open it with the fingerprint, change a setting.
-3. On prod: pair, check the switch shows prod in its own colour.
+3. On prod: pair, check the switch shows prod in its own colour. Behind
+   Cloudflare Access this needs item 6 first.
 4. Leave the app for more than 5 minutes: it asks for the fingerprint again.
 5. Enrol a new fingerprint in Android's settings: the app asks to pair again.
 6. Remove the phone on the panel's **Phones** page: the app says "This phone
@@ -186,3 +188,73 @@ offers it, and the phone installs it itself.
 ### Done when
 - [ ] The phone updates itself from N to N+1.
 - [ ] The release is on the three forges with its `.b3` and `.minisig`.
+
+## 6. Make the panel work behind Cloudflare Access in strict mode
+
+**Why:** the app sends the Cloudflare Access service-token headers
+(`CF-Access-Client-Id`, `CF-Access-Client-Secret`) on its own OkHttp calls
+and on top-level page loads only (`PanelWebViewClient.openInside`,
+`PanelBridge` `loadUrl(url, headers)`). The panel's styles, scripts, `fetch`
+calls and form posts go out without them. That works only if Access answers
+the first request with a `CF_Authorization` cookie. Cloudflare's docs
+(https://developers.cloudflare.com/cloudflare-one/identity/service-tokens/,
+read 2026-12-08) say that with *strict service token authentication*
+"Access does not return a `CF_Authorization` cookie" and "Subsequent requests
+should continue to use service token headers". They also say organizations
+created on or after 2026-10-05 have it on and can't turn it off, and they
+recommend it for older ones. So behind Access, the panel page loads bare:
+no styles, no scripts, and every form post refused. A web view can't add
+headers to POSTs or sub-resources, so this can't be patched in the current
+design. Prod isn't behind Access yet, so nothing is broken today; this blocks
+putting it there (item 3's prod step).
+**Goal:** with prod behind Cloudflare Access (strict mode), the paired phone
+opens the full panel and every action on it works; a stranger without the
+phone's credential is still turned away by Cloudflare.
+
+### Behaviour
+- Every request the web view makes to the paired server (page, CSS, JS,
+  images, `fetch`, form `POST`, downloads) passes Access.
+- Requests to any other host never carry the credential.
+- A phone that isn't paired (or was removed) is refused by Cloudflare before
+  the panel.
+
+### Out of scope
+- The panel's own sign-in (device key and session cookie) doesn't change.
+
+### Implementation
+1. Choose the mechanism, in this order, and write the choice with its
+   reason in `docs/design-decisions.md`:
+   - **Client certificate (mTLS)**, if Cloudflare's official docs show it
+     works on the account's plan for an Access application or a zone WAF rule
+     (`cf.tls_client_auth.cert_verified`). TLS carries it on every request,
+     POSTs included. The web view answers `onReceivedClientCertRequest` with
+     a key made in the Keystore at pairing, and its certificate is issued by
+     the account's Cloudflare client CA. Check the plan with the docs
+     (https://developers.cloudflare.com/ssl/client-certificates/ and the
+     Access mTLS page), not from memory.
+   - Otherwise **intercept GETs**: `shouldInterceptRequest` fetches the
+     paired server's GET sub-resources through OkHttp with the headers and
+     the session cookie. Form posts on the panel then move to `fetch` calls
+     the app can carry, or Access gets a narrow Bypass rule for the panel's
+     POST routes (they still need the session). Write down why each route is
+     safe.
+2. Implement the chosen mechanism in `platform/.../panel/` and the pairing
+   flow (backend TODO for any new pairing field, such as the certificate
+   request, in renar-backend).
+3. Update the Cloudflare setup steps in renar-backend's deployment docs.
+
+### Tests
+- Instrumented: a fake panel that refuses any request without the
+  credential serves a page with CSS, a script, a `fetch` and a form post;
+  all of them succeed from the app.
+- Instrumented: a link to another host gets no credential.
+
+### Docs
+- `docs/design-decisions.md` (Network): the mechanism and why; drop "only on
+  top-level page loads". README "Open source, and still safe": what Access
+  checks. Changelog: "The panel works behind Cloudflare Access with strict
+  service tokens".
+
+### Done when
+- [ ] The two instrumented tests pass.
+- [ ] Item 3's prod step passes on a real phone with prod behind Access.

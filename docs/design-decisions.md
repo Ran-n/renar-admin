@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/01 11:18:19.139596
++ Revised: 	2026/12/08 17:38:05.231138
 -->
 
 # Design decisions
@@ -80,7 +80,11 @@ out of screenshots and the recent-apps preview.
 - Debug builds also allow plain HTTP to `10.0.2.2`, `localhost` and
   `127.0.0.1` (the dev backend on the computer and the emulator tests).
 - Cloudflare Access service-token headers go only to the paired server, and
-  only on the app's own calls and its top-level page loads.
+  only on the app's own calls and its top-level page loads. The page's own
+  requests then rely on the `CF_Authorization` cookie Access returns, which
+  it doesn't in strict service-token mode (on for every organization created
+  since 2026-10-05): until TODO item 6, the panel can't sit behind Access in
+  strict mode.
 - Redirects aren't followed on the phone routes; they never redirect.
 - No network, server down and certificate errors each have their own
   message, so the person knows what to fix.
