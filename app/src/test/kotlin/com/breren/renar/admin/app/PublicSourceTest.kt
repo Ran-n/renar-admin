@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.815749
-+ Revised: 	2026/12/02 22:02:31.983064
++ Revised: 	2026/12/09 10:24:14.613103
 */
 
 /*
@@ -59,13 +59,14 @@ class PublicSourceTest {
     }
 
     @Test
-    fun theCiGradleCacheIsSkipped() {
-        val ciHome =
-            File(root, ".gitlab-ci.yml")
-                .readLines()
-                .firstNotNullOfOrNull { Regex("""GRADLE_USER_HOME:\s*"[^"]*CI_PROJECT_DIR/([^"/]+)"""").find(it) }
-        assertTrue("no GRADLE_USER_HOME inside the checkout in .gitlab-ci.yml", ciHome != null)
-        assertTrue(ciHome!!.groupValues[1] in SKIPPED_FOLDERS)
+    fun theCiGradleHomeIsOutsideTheCheckout() {
+        val gradleHomes = File(root, ".gitlab-ci.yml").readLines().filter { GRADLE_HOME_LINE in it }
+        assertEquals(emptyList<String>(), gradleHomes.filter { CHECKOUT_VARIABLE in it })
+    }
+
+    @Test
+    fun theGradleHomeFolderIsSkipped() {
+        assertTrue(".gradle-home" in SKIPPED_FOLDERS)
     }
 
     private fun userFinding(
@@ -93,13 +94,19 @@ class PublicSourceTest {
         // The license's ownership record names the founder on purpose.
         const val CONTRIBUTORS = "CONTRIBUTORS"
 
+        // The CI job's GRADLE_USER_HOME is set outside the checkout (.gitlab-ci.yml); the test below guards that.
+        const val GRADLE_HOME_LINE = "GRADLE_USER_HOME"
+        const val CHECKOUT_VARIABLE = "CI_PROJECT_DIR"
+
         // Build output, tool caches and the git folder; none of it is published.
-        // .gradle-home is GitLab CI's Gradle cache (GRADLE_USER_HOME in .gitlab-ci.yml), inside the checkout.
+        // .gradle-home is a second guard: a cache left inside a checkout by an older pipeline or by a local run
+        // with GRADLE_USER_HOME=./.gradle-home. It is never published, so it is skipped rather than failed.
         val SKIPPED_FOLDERS =
             setOf("build", ".gradle", ".gradle-home", ".git", ".idea", ".kotlin", "dist", ".jqwik-database")
 
-        // local.properties is ignored by git (it holds this computer's SDK path).
-        val SKIPPED_FILES = setOf("local.properties", ".jqwik-database")
+        // local.properties is ignored by git (it holds this computer's SDK path). A linked worktree's .git is a
+        // file, not a folder, and names this computer's checkout path.
+        val SKIPPED_FILES = setOf("local.properties", ".jqwik-database", ".git")
         val BINARY = setOf("png", "jpg", "webp", "jar", "apk", "p12", "jks", "keystore", "gpg")
     }
 }

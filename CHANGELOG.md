@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/09 09:59:28.355984
++ Revised: 	2026/12/09 10:08:26.654378
 -->
 
 # Changelog
@@ -11,6 +11,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+### Fixed
+- The GitLab release build keeps its Gradle home outside the checkout, so the public-source test no longer scans Gradle's caches and fails a tag (v0.1.2 and v0.1.3 failed that way)
 
 ## [0.1.5] - 2026-12-09
 
