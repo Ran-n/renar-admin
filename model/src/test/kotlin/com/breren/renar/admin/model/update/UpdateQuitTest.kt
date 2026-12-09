@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 00:52:44.371353
-+ Revised: 	2026/12/09 00:53:45.424357
++ Revised: 	2026/12/09 01:04:36.422946
 */
 
 /*
@@ -74,6 +74,36 @@ class UpdateQuitTest : UpdateControllerFixture() {
         assertEquals(Version(1, 1, 0), (controller.view.value.banner as UpdateBanner.Offer).offer.version)
         waitsOutTheQuit()
         assertTrue(sink.records.none { it.event == "update_still_running_after_quit" })
+    }
+
+    @Test
+    fun `a quit that doesn't end the update within the wait is reported`() {
+        val controller = installingAtConfirmation()
+        installer.ignoresQuit = true
+
+        controller.quit()
+        controller.running()
+        assertTrue(sink.records.none { it.event == "update_still_running_after_quit" })
+        waitsOutTheQuit()
+
+        assertTrue(sink.records.any { it.event == "update_still_running_after_quit" })
+        installer.gate!!.complete(Unit)
+        controller.running()
+    }
+
+    @Test
+    fun `a version hidden with the banner's x stays hidden after a cancelled install`() {
+        server.publish("1.1.0", ByteArray(5000))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        controller.hideBanner()
+
+        controller.update() // from About
+        controller.cancel()
+
+        assertNull(controller.settled().banner)
+        assertTrue(installer.installed.isEmpty())
     }
 
     @Test

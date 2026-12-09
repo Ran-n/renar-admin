@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.940668
-+ Revised: 	2026/12/09 00:48:51.766992
++ Revised: 	2026/12/09 01:04:36.353518
 */
 
 /*
@@ -144,17 +144,21 @@ class RecordingInstaller : AppInstaller {
         crash?.let { throw it }
         writing?.await()
         ticket.checkBeforeCommit { abandonedBeforeCommit = true }
-        gate?.let { waitForAnswer(it) }
+        gate?.let { waitForAnswer(it, ticket) }
         installed += apk.readBytes()
     }
 
-    private suspend fun waitForAnswer(gate: CompletableDeferred<Unit>) {
+    private suspend fun waitForAnswer(
+        gate: CompletableDeferred<Unit>,
+        ticket: InstallQuits.Ticket,
+    ) {
         val session =
             PendingInstall(
                 release = {},
                 failCancelled = { gate.completeExceptionally(UpdateException(UpdateFailure.Cancelled)) },
             )
         pending = session
+        ticket.allowsConfirmation(session) // a quit already made ends the install as Cancelled through the gate
         try {
             gate.await()
         } catch (error: CancellationException) {
@@ -170,8 +174,12 @@ class RecordingInstaller : AppInstaller {
         requireNotNull(pending) { "no install waits for its confirmation" }.confirmationShown()
     }
 
+    /** A broken installer whose quit ends nothing: the controller must notice it still runs. */
+    var ignoresQuit = false
+
     override fun quit(): QuitResult {
         quits++
+        if (ignoresQuit) return QuitResult.STOPPED
         quitCount.quit()
         val session = pending ?: return QuitResult.STOPPED
         session.quit()

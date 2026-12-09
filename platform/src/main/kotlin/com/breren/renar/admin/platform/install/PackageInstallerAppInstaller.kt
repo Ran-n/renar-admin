@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.390492
-+ Revised: 	2026/12/09 00:48:52.031714
++ Revised: 	2026/12/09 01:04:36.458712
 */
 
 /*
@@ -186,8 +186,8 @@ class PackageInstallerAppInstaller(
         pending: PendingInstall,
         ticket: InstallQuits.Ticket,
     ) {
-        if (ticket.quitSince) {
-            if (pending.quit()) log.info("install_abandoned_at_quit", "stage" to "confirmation")
+        if (!ticket.allowsConfirmation(pending)) {
+            log.info("install_abandoned_at_quit", "stage" to "confirmation")
             return
         }
         pending.waitingForWindow(confirm(status, pending))

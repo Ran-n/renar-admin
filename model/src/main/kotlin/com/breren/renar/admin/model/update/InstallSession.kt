@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/08 23:37:48.289540
-+ Revised: 	2026/12/09 00:48:51.232294
++ Revised: 	2026/12/09 01:04:36.281202
 */
 
 /*
@@ -45,6 +45,16 @@ class InstallQuits {
     ) {
         val quitSince: Boolean
             get() = count.get() != at
+
+        /**
+         * Android asks for the person's confirmation of [pending]: true to show it; after a quit, false,
+         * and the session is abandoned instead (it would pop up out of nowhere once the app is gone).
+         */
+        fun allowsConfirmation(pending: PendingInstall): Boolean {
+            if (!quitSince) return true
+            pending.quit()
+            return false
+        }
 
         /** Before committing a written session: after a quit, [abandon] it and end as Cancelled. */
         fun checkBeforeCommit(abandon: () -> Unit) {

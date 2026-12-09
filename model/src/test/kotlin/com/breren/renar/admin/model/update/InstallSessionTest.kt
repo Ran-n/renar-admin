@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/08 23:38:38.686344
-+ Revised: 	2026/12/09 00:48:51.865859
++ Revised: 	2026/12/09 01:04:36.387354
 */
 
 /*
@@ -76,6 +76,18 @@ class InstallSessionTest {
         val quits = InstallQuits()
         quits.quit()
         assertFalse(quits.begin().quitSince)
+    }
+
+    @Test
+    fun `a confirmation asked for after a quit is never shown, and the session is abandoned`() {
+        val quits = InstallQuits()
+        val ticket = quits.begin()
+        assertTrue(ticket.allowsConfirmation(pending))
+        assertEquals(emptyList<String>(), steps)
+
+        quits.quit()
+        assertFalse(ticket.allowsConfirmation(pending))
+        assertEquals(listOf("drop", "release", "cancelled"), steps)
     }
 
     @Test

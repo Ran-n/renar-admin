@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/09 00:48:51.601021
++ Revised: 	2026/12/09 01:04:36.314295
 */
 
 /*
@@ -135,11 +135,12 @@ class UpdateController(
             (error as? UpdateException)?.failure ?: UpdateFailure.Install(InstallReason.FAILED).also {
                 log.error("update_failed_unexpectedly", error)
             }
-        // After a Cancel or a quit the banner offers what its buttons act on: the known offer (none, no banner).
+        // After a Cancel or a quit the banner offers what its buttons act on: the known offer (none, no banner),
+        // unless the person hid that version with the banner's ×.
         return if (failure ==
             UpdateFailure.Cancelled
         ) {
-            knownOffer?.offer?.let(UpdateBanner::Offer)
+            knownOffer?.offer?.takeIf { it.version != hiddenVersion }?.let(UpdateBanner::Offer)
         } else {
             UpdateBanner.Failed(offer.version, failure)
         }
