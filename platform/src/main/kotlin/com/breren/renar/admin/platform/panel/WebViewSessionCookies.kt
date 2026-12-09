@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.784496
-+ Revised: 	2026/12/08 21:44:58.021953
++ Revised: 	2026/12/09 08:36:48.515584
 */
 
 /*
@@ -16,8 +16,10 @@ package com.breren.renar.admin.platform.panel
 
 import android.content.Context
 import android.webkit.CookieManager
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebStorage
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import com.breren.renar.admin.model.logging.Logger
 import com.breren.renar.admin.model.servers.PairedServer
 import com.breren.renar.admin.model.session.ApiException
@@ -38,8 +40,28 @@ class WebViewSessionCookies(
         get() = CookieManager.getInstance()
 
     // The HTTP cache is the app's, not a web view's: one hidden view, made on the first clear (on the main
-    // thread) and kept, clears it each time instead of a new web engine instance per lock.
-    private val cacheCleaner: WebView by lazy { WebView(context) }
+    // thread) and kept, clears it each time instead of a new web engine instance per lock. It shares a renderer
+    // with the panel's views, so it must answer a renderer's death too (or Android kills the app); a view whose
+    // renderer died is destroyed, and the next clear makes a new one.
+    private var cacheCleaner: WebView? = null
+
+    private fun cacheCleanerView(): WebView = cacheCleaner ?: newCacheCleaner().also { cacheCleaner = it }
+
+    private fun newCacheCleaner(): WebView =
+        WebView(context).apply {
+            webViewClient =
+                object : WebViewClient() {
+                    override fun onRenderProcessGone(
+                        view: WebView,
+                        detail: RenderProcessGoneDetail,
+                    ): Boolean {
+                        log.error("renderer_gone", null, "crashed" to detail.didCrash())
+                        view.destroy()
+                        if (cacheCleaner === view) cacheCleaner = null
+                        return true
+                    }
+                }
+        }
 
     override suspend fun install(
         server: PairedServer,
@@ -63,7 +85,7 @@ class WebViewSessionCookies(
                 manager.removeAllCookies { continuation.resume(Unit) }
             }
             WebStorage.getInstance().deleteAllData()
-            cacheCleaner.clearCache(true)
+            cacheCleanerView().clearCache(true)
             flush()
             log.info("session_data_cleared")
         }

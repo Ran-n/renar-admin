@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/09 01:04:36.248250
++ Revised: 	2026/12/09 08:35:48.143290
 -->
 
 # Changelog
@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An update that fails in an unexpected way (a full phone, an odd release address) shows a failure banner instead of closing the app
 - Checking for updates while one downloads no longer stops it or leaves the download banner stuck, and a second tap on Update doesn't start a second download
 - A refused or failed download closes its connection
-- If the panel's web page engine crashes, the app shows a problem with Try again instead of closing
+- If the panel's web page engine crashes, the app shows a problem with Try again instead of closing, whenever it crashes
 - Opening About or the licence and coming back keeps the panel page as it was, instead of loading an older page and losing what was typed
 - When the panel can't be reached on the locked or welcome screen, the server bar is still there to switch to another server, forget this one or pair a new one; "Lock now" shows only while the panel is open
 - A camera refused for good no longer leaves the scan screen with an Allow button that does nothing: it says the camera is turned off and opens the app's settings, and allowing it there takes effect on return
