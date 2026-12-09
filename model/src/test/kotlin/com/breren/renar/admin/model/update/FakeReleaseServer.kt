@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.940668
-+ Revised: 	2026/12/09 01:04:36.353518
++ Revised: 	2026/12/09 01:06:18.728355
 */
 
 /*
@@ -179,9 +179,8 @@ class RecordingInstaller : AppInstaller {
 
     override fun quit(): QuitResult {
         quits++
-        if (ignoresQuit) return QuitResult.STOPPED
-        quitCount.quit()
-        val session = pending ?: return QuitResult.STOPPED
+        if (!ignoresQuit) quitCount.quit()
+        val session = pending?.takeUnless { ignoresQuit } ?: return QuitResult.STOPPED
         session.quit()
         return session.quitResult()
     }
