@@ -51,6 +51,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - About's Install update stays available after a failed Check now, as the banner's does
 - After an update is cancelled or the app closed mid-install, the banner offers the version its buttons install (the newest one found), and closing the app while an install's files are still being prepared stops it before Android is asked
 
+### Changed
+- About's screenshots cover the whole screen down to its last link, so a link that goes missing from the bottom of About is caught
+
 ## [0.1.4] - 2026-12-08
 
 ### Fixed

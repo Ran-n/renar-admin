@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/08 19:49:08.839806
++ Revised: 	2026/12/09 09:03:48.676400
 -->
 
 # TODO
@@ -31,7 +31,7 @@ Next item number: 9
 - [3. Check the app on a real phone against dev and prod](#3-check-the-app-on-a-real-phone-against-dev-and-prod)
 - [4. Publish the first release and update a phone from N to N+1](#4-publish-the-first-release-and-update-a-phone-from-n-to-n1)
 - [6. Make the panel work behind Cloudflare Access in strict mode](#6-make-the-panel-work-behind-cloudflare-access-in-strict-mode)
-- [7. Screenshot every screen and state, and renew the About baselines](#7-screenshot-every-screen-and-state-and-renew-the-about-baselines)
+- [7. Screenshot every screen and state](#7-screenshot-every-screen-and-state)
 - [8. Check every push and merge request in CI, with pinned actions](#8-check-every-push-and-merge-request-in-ci-with-pinned-actions)
 
 ## Adding an item
@@ -261,7 +261,7 @@ phone's credential is still turned away by Cloudflare.
 - [ ] The two instrumented tests pass.
 - [ ] Item 3's prod step passes on a real phone with prod behind Access.
 
-## 7. Screenshot every screen and state, and renew the About baselines
+## 7. Screenshot every screen and state
 
 [Blocking for 1.0]
 
@@ -269,10 +269,7 @@ phone's credential is still turned away by Cloudflare.
 covers seven screens (welcome, pairing refused, camera failed, camera
 blocked, phone removed, locked with the server bar, About). The rest are
 never drawn in a test, so a broken layout, a clipped Spanish string or an
-unreadable dark colour on them goes unnoticed. The About baselines are also
-out of date: About now has two more links (Releases on GitLab, Releases on
-Codeberg), so `about-*.png` no longer match and `ScreenshotTest.about` fails
-until they are renewed.
+unreadable dark colour on them goes unnoticed.
 **Goal:** every screen and banner state has a reviewed baseline in English
 and Spanish, light and dark, and the whole `ScreenshotTest` passes.
 
@@ -298,8 +295,8 @@ and Spanish, light and dark, and the whole `ScreenshotTest` passes.
    on the `generic_phone_api34` emulator (docs/development.md, "Screenshots").
 3. Review every capture in
    `app/build/outputs/connected_android_test_additional_output/`: nothing
-   clipped, both languages fit, dark text readable. Copy the reviewed ones,
-   `about-*` included, into `app/src/androidTest/assets/screenshots/`.
+   clipped, both languages fit, dark text readable. Copy the reviewed ones
+   into `app/src/androidTest/assets/screenshots/`.
 
 ### Tests
 - `ScreenshotTest`: every case above, four looks each.

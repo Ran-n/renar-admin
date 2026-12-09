@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/08 19:48:32.520863
++ Revised: 	2026/12/09 09:03:48.704071
 -->
 
 # Development guide
@@ -91,7 +91,7 @@ checks signatures the backend's way.
 | Unit (app) | `app/src/test` `SignScriptSdkTest` | `sign-release.sh` reads the SDK path from `local.properties` in every form Android Studio writes (needs `bash` on the PATH) |
 | Instrumented flows | `app/src/androidTest` `PanelFlowTest`, `NetworkProblemTest`, `UpdateTest` | Pairing, sign-in, lock, removed phone, expired session, rotation, Back, links, certificate and server errors, updates from fake forges |
 | Security | `SecurityTest` | FLAG_SECURE, exported components, backups, cleartext, logcat, Keystore key |
-| Screenshots | `ScreenshotTest` | Screens light and dark, English and Spanish (welcome, pairing refused, camera failed, phone removed, About) |
+| Screenshots | `ScreenshotTest` | Screens light and dark, English and Spanish (welcome, pairing refused, camera failed, camera blocked, phone removed, locked with the server bar, About from its top and scrolled to its last links) |
 
 ## Screenshots
 
