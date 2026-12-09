@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/09 08:35:48.143290
++ Revised: 	2026/12/09 09:59:28.355984
 -->
 
 # Changelog
@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+## [0.1.5] - 2026-12-09
 
 ### Fixed
 - An update that fails in an unexpected way (a full phone, an odd release address) shows a failure banner instead of closing the app
