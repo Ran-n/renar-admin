@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:02.972627
-+ Revised: 	2026/12/08 19:13:07.775166
++ Revised: 	2026/12/09 08:26:07.451568
 */
 
 /*
@@ -88,6 +88,24 @@ class AppHarness(
         var cookies: String? = null
         onMain { cookies = CookieManager.getInstance().getCookie(panel.base + "/") }
         return cookies
+    }
+
+    /**
+     * Waits until the app's camera permission is [access]. Polled from the test thread, without the compose
+     * rule: while Android's permission request is up the app is paused and has no compose tree to query.
+     */
+    fun waitForCamera(
+        what: String,
+        access: CameraAccess,
+    ) {
+        val end = SystemClock.uptimeMillis() + TIMEOUT
+        var seen: CameraAccess? = null
+        while (SystemClock.uptimeMillis() < end) {
+            scenario.onActivity { seen = it.camera.state.value }
+            if (seen == access) return
+            SystemClock.sleep(POLL)
+        }
+        throw AssertionError("timed out waiting for $what; the camera is $seen")
     }
 
     fun waitFor(

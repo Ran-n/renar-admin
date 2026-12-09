@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.113178
-+ Revised: 	2026/12/08 19:20:21.953822
++ Revised: 	2026/12/09 08:35:48.210238
 */
 
 /*
@@ -59,7 +59,8 @@ class NetworkProblemTest {
 
             harness.waitFor("the certificate problem") { harness.state == AccessState.Welcome(Problem.CERTIFICATE) }
             compose.onNodeWithText("This can't be skipped", substring = true).assertIsDisplayed()
-            compose.onNodeWithText("Try again").assertIsDisplayed()
+            // before pairing the welcome screen's only action is scanning again (see aServerThatIsntThereSaysSo)
+            compose.onNodeWithTag(TestTags.REMEDY).assertTextEquals("Scan again")
             assertEquals("the app never sent a request past the handshake", 0, https.requestCount)
         } finally {
             https.shutdown()
@@ -119,5 +120,8 @@ class NetworkProblemTest {
         compose.onNodeWithText("Try again").performClick()
         harness.waitFor("the page served again") { harness.panel.pagesServed.size > served }
         harness.waitFor("the problem cleared") { (harness.state as? AccessState.Open)?.problem == null }
+        // the lock clears the cookies and the cache through a new cache view: the dead one was dropped
+        AppHarness.onMain { harness.container.access.lock() }
+        harness.waitFor("the lock after the crash") { harness.state is AccessState.Locked }
     }
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/08 17:23:40.056296
-+ Revised: 	2026/12/08 18:04:59.543648
++ Revised: 	2026/12/09 08:26:07.412226
 */
 
 /*
@@ -14,7 +14,6 @@ package com.breren.renar.admin.app
 
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -45,8 +44,11 @@ class CameraPermissionTest {
         AppHarness.onMain { harness.container.access.scan() }
 
         compose.onNodeWithText("Allow the camera").performClick()
-        compose.waitUntil(TIMEOUT) { compose.onAllNodes(hasText("Open settings")).fetchSemanticsNodes().isNotEmpty() }
+        // Android's request can pause the app while its dialog is up, and there is no compose tree then: wait on the
+        // app's own state, and look at the screen once the app is back in front.
+        harness.waitForCamera("the camera to be refused for good", CameraAccess.BLOCKED)
         compose.onNodeWithText("The camera is turned off", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Open settings").assertIsDisplayed()
 
         compose.onNodeWithText("Open settings").performClick()
         harness.waitFor("the app's settings page") { shell("dumpsys activity activities").contains(SETTINGS_PAGE) }
@@ -63,6 +65,5 @@ class CameraPermissionTest {
         const val CAMERA = "android.permission.CAMERA"
         const val FLAGS = "user-set user-fixed"
         const val SETTINGS_PAGE = "InstalledAppDetails"
-        const val TIMEOUT = 5_000L
     }
 }
