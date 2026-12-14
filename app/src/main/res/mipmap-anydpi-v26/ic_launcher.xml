@@ -2,12 +2,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.640823
-+ Revised: 	2026/12/01 11:18:03.640823
++ Revised: 	2026/12/14 19:07:09.089323
 -->
 
-<!-- The launcher icon: a padlock on the panel's blue. -->
+<!-- The launcher icon: a safe whose combination dial is the Renar mark, on slate; a one-colour version for themed icons. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/launcher_background" />
     <foreground android:drawable="@drawable/ic_launcher_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
 </adaptive-icon>
