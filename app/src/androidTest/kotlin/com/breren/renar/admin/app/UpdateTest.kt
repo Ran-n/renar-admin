@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.324278
-+ Revised: 	2026/12/08 19:41:56.677229
++ Revised: 	2026/12/14 19:41:30.096184
 */
 
 /*
@@ -86,6 +86,24 @@ class UpdateTest {
         harness.waitFor("the refusal") { harness.container.update.view.value.banner is UpdateBanner.Failed }
         compose.onNodeWithText("didn't match its checksum", substring = true).assertIsDisplayed()
         assertTrue(RecordingInstaller.installed.isEmpty())
+    }
+
+    @Test
+    fun anUpdateStartedFromAboutShowsItsOutcomeThere() {
+        val apk = ByteArray(APK_SIZE) { (it % 13).toByte() }
+        val offer = signedOffer(NEWER, apk)
+        publishAndCheck(Offer(offer.version, apk + 1, offer.b3, offer.minisig))
+        harness.waitFor("the offer") { harness.container.update.view.value.offer != null }
+        compose.onNodeWithTag(TestTags.SERVER_MENU).performClick()
+        compose.onNodeWithText("About renar admin").performClick()
+
+        compose.onNodeWithTag(TestTags.ABOUT).assertIsDisplayed()
+        compose.onNodeWithTag(TestTags.UPDATE_BANNER).assertIsDisplayed()
+        AppHarness.onMain { harness.container.update.update() }
+
+        harness.waitFor("the refusal") { harness.container.update.view.value.banner is UpdateBanner.Failed }
+        compose.onNodeWithTag(TestTags.ABOUT).assertIsDisplayed()
+        compose.onNodeWithText("didn't match its checksum", substring = true).assertIsDisplayed()
     }
 
     @Test

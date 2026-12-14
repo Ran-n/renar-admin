@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 21:24:50.045831
-+ Revised: 	2026/12/02 21:24:50.045831
++ Revised: 	2026/12/14 20:05:07.467900
 */
 
 /*
@@ -17,7 +17,6 @@ package com.breren.renar.admin.app
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
 import java.util.Properties
@@ -48,7 +47,7 @@ class ReleaseNotesTest {
     }
 
     private fun notesFor(version: String): String {
-        assumeTrue("awk isn't on the PATH", awkFound())
+        assertTrue("awk isn't on the PATH: this test needs it (docs/development.md)", awkFound())
         // A file, not an argument: Windows re-quotes the program's double quotes.
         val program = File.createTempFile("release-notes", ".awk").apply { writeText(awkProgram()) }
         val process =

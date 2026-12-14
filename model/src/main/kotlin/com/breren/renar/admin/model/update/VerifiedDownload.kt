@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.478164
-+ Revised: 	2026/12/08 21:32:04.683467
++ Revised: 	2026/12/14 20:30:41.402058
 */
 
 /*
@@ -70,6 +70,7 @@ fun interface DownloadProgress {
 }
 
 /** Streams, hashes and verifies one download into [folder], on [io] (reading blocks: never the screen's thread). */
+@Suppress("LongParameterList") // over 4 parameters: injected; tests replace defaults
 class VerifiedDownload(
     private val folder: File,
     private val clock: Clock,
@@ -97,18 +98,19 @@ class VerifiedDownload(
             val declared = it.declaredLength
             if (declared != null && declared > limits.maxBytes) fail(NetworkReason.TooLarge)
             val file = newFile()
+            var verified = false
             try {
                 val hashes = stream(it, file, cancel, progress)
                 verify(hashes, proof)
                 stopIfCancelled(cancel)
                 log.info("download_verified", "bytes" to file.length())
+                verified = true
                 return file
-            } catch (error: UpdateException) {
-                deleteQuietly(file)
-                throw error
             } catch (error: IOException) {
-                deleteQuietly(file)
                 throw notSaved(error)
+            } finally {
+                // Every failure, the unexpected ones included, leaves no partial file behind.
+                if (!verified) deleteQuietly(file)
             }
         }
     }

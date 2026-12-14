@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/01 11:18:08.177851
-#+ Revised: 	2026/12/02 22:13:33.952592
+#+ Revised: 	2026/12/14 20:20:41.636270
 # ------------------------------------------------------------------------------
 
 # Signs a release and writes its files:
@@ -14,7 +14,7 @@
 #   packaging/android/sign-release.sh [<unsigned-apk>]
 #
 # <unsigned-apk> is the APK the tag's release workflow built and attested
-# (download it from the draft release and check it first, README "Releases");
+# (download it from the draft release and check it first, docs/development.md "Releases");
 # without it, the release APK is built here. The APK gets Android's signature
 # (apksigner, the release keystore), then the BLAKE3 line and the minisign
 # signature the in-app updater checks.
@@ -23,7 +23,7 @@
 # The keystore's password and the minisign signing key are decrypted by gpg
 # and handed over in memory (an environment variable of apksigner, a pipe
 # into renar-admin-sign); neither is written to disk. The keys live in
-# ~/.release-keys (README, "Release keys").
+# ~/.release-keys (docs/development.md, "Release keys").
 set -euo pipefail
 
 keys_dir="${RENAR_ADMIN_KEYS_DIR:-$HOME/.release-keys}"
@@ -57,7 +57,7 @@ find_apksigner() {
 
 [ -f gradle.properties ] && [ -f settings.gradle.kts ] || fail "run it from the repository root"
 for file in "$keystore" "$password_file" "$signing_key"; do
-    [ -f "$file" ] || fail "missing $file (README, \"Release keys\")"
+    [ -f "$file" ] || fail "missing $file (docs/development.md, \"Release keys\")"
 done
 [ -z "$(git status --porcelain)" ] || fail "uncommitted changes; release from the tag's clean checkout"
 
@@ -67,8 +67,10 @@ apksigner="$(find_apksigner)"
 
 unsigned="${1:-}"
 if [ -z "$unsigned" ]; then
-    echo "Building the release APK..."
-    RENAR_ADMIN_RELEASE_TARGET="android-universal" ./gradlew --no-daemon --quiet :app:clean :app:assembleRelease
+    # Every app test task builds the release APK first (app/build.gradle.kts), then PublicSourceTest scans it.
+    echo "Building and scanning the release APK..."
+    RENAR_ADMIN_RELEASE_TARGET="android-universal" ./gradlew --no-daemon --quiet :app:clean \
+        :app:testDebugUnitTest --tests '*PublicSourceTest'
     unsigned="app/build/outputs/apk/release/app-release-unsigned.apk"
 fi
 [ -f "$unsigned" ] || fail "no APK at $unsigned"

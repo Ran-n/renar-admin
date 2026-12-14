@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.570696
-+ Revised: 	2026/12/08 19:13:07.949347
++ Revised: 	2026/12/14 19:34:21.047423
 */
 
 /*
@@ -88,6 +88,18 @@ class AccessController(
     fun cancelScan() {
         job?.cancel()
         show(if (book.current.isEmpty) AccessState.Welcome() else stateBeforeScan)
+    }
+
+    /**
+     * The camera read [text]: pairs with it ([scanned]) only while the camera is still open. A code
+     * read just before the person cancelled reaches the main thread after the cancel, and is dropped.
+     */
+    fun codeRead(text: String) {
+        if (mutableView.value.state is AccessState.Scanning) {
+            scanned(text)
+        } else {
+            log.info("code_read_after_scan_closed")
+        }
     }
 
     /** A code was scanned: reads it, pairs, saves the server and signs in. */

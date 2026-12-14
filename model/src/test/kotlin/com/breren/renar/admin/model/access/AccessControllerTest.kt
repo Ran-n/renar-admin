@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.576642
-+ Revised: 	2026/12/08 17:46:09.317433
++ Revised: 	2026/12/14 19:34:29.272761
 */
 
 /*
@@ -46,6 +46,26 @@ class AccessControllerTest {
             harness.api.calls,
         )
         assertTrue(harness.keys.pairs.containsKey(saved.keyAlias))
+    }
+
+    @Test
+    fun `a code read while the camera is open pairs`() {
+        controller.start()
+        controller.scan()
+        controller.codeRead(INVITE)
+
+        assertEquals(AccessState.Open("https://panel.example.org/admin-path/", 1), harness.state())
+    }
+
+    @Test
+    fun `a code that arrives after the scan was cancelled starts nothing`() {
+        controller.start()
+        controller.scan()
+        controller.cancelScan()
+        controller.codeRead(INVITE)
+
+        assertEquals(AccessState.Welcome(), harness.state())
+        assertTrue(harness.api.calls.isEmpty())
     }
 
     @Test

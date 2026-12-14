@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.390492
-+ Revised: 	2026/12/09 01:04:36.458712
++ Revised: 	2026/12/14 20:04:11.467548
 */
 
 /*
@@ -85,11 +85,15 @@ class PackageInstallerAppInstaller(
             } catch (error: IOException) {
                 throw installFailed(error)
             }
+        var written = false
         try {
             installer.openSession(sessionId).use { session -> copyInto(session, apk) }
+            written = true
         } catch (error: IOException) {
-            installer.abandonSession(sessionId)
             throw installFailed(error)
+        } finally {
+            // Any failure, the unexpected ones included, leaves no staged copy behind for Android to expire.
+            if (!written) installer.abandonSession(sessionId)
         }
         return sessionId
     }

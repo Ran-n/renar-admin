@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 22:15:23.350082
-+ Revised: 	2026/12/02 22:21:29.603241
++ Revised: 	2026/12/14 20:05:07.957305
 */
 
 /*
@@ -17,7 +17,6 @@ package com.breren.renar.admin.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
@@ -42,7 +41,7 @@ class SignScriptSdkTest {
     }
 
     private fun sdkFrom(line: String): String {
-        assumeTrue("bash isn't on the PATH", bashFound())
+        assertTrue("bash isn't on the PATH: this test needs it (docs/development.md)", bashFound())
         // Inside the build folder and named relative to the repository: the bash on the PATH may be WSL's,
         // which can't read a C:/ path. Bash runs from the repository, as Windows can't delete a process's
         // working folder.

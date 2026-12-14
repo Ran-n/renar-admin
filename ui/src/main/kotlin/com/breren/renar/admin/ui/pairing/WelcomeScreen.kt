@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.324060
-+ Revised: 	2026/12/08 19:20:22.551211
++ Revised: 	2026/12/14 19:40:54.565670
 */
 
 /*
@@ -23,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,10 +38,15 @@ import com.breren.renar.admin.ui.shared.CenteredScreen
 import com.breren.renar.admin.ui.shared.ProblemCard
 import com.breren.renar.admin.ui.shared.TestTags
 
-/** "Scan the code from the panel's Phones page", with the last problem if any. */
+/**
+ * "Scan the code from the panel's Phones page", with the last problem if any. [onAbout], when given,
+ * adds About below: with no server paired there is no server bar, and so no other way to About (its
+ * Check now and the licence).
+ */
 @Composable
 fun WelcomeScreen(
     problem: Problem?,
+    onAbout: (() -> Unit)? = null,
     onScan: () -> Unit,
 ) {
     CenteredScreen(TestTags.WELCOME) {
@@ -61,6 +67,11 @@ fun WelcomeScreen(
         )
         Button(onClick = onScan, modifier = Modifier.fillMaxWidth().testTag(TestTags.SCAN)) {
             Text(stringResource(R.string.welcome_scan))
+        }
+        onAbout?.let { about ->
+            TextButton(onClick = about, modifier = Modifier.testTag(TestTags.WELCOME_ABOUT)) {
+                Text(stringResource(R.string.switch_about))
+            }
         }
     }
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.472755
-+ Revised: 	2026/12/08 17:46:08.844762
++ Revised: 	2026/12/14 19:44:02.632584
 */
 
 /*
@@ -28,6 +28,7 @@ import com.breren.renar.admin.model.session.KeyException
 import com.breren.renar.admin.model.session.KeyProblem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyPairGenerator
 import java.security.KeyStore
@@ -80,6 +81,9 @@ class KeystoreDeviceKeys(
         try {
             keyStore().deleteEntry(alias)
         } catch (error: GeneralSecurityException) {
+            log.error("key_not_deleted", error)
+        } catch (error: IOException) {
+            // KeyStore.load declares it; thrown out of a finally, it would hide the failure being cleaned up.
             log.error("key_not_deleted", error)
         }
     }

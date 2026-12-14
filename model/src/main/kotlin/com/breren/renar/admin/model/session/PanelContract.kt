@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.013557
-+ Revised: 	2026/12/01 11:18:07.013557
++ Revised: 	2026/12/14 19:34:10.830974
 */
 
 /*
@@ -74,8 +74,16 @@ object PanelContract {
     ): String =
         json.encodeToString(
             PairBody.serializer(),
-            PairBody(code, phoneName.take(MAX_NAME_LENGTH), base64Url(publicKeyDer)),
+            PairBody(code, cutToLimit(phoneName), base64Url(publicKeyDer)),
         )
+
+    /** [name] cut to [MAX_NAME_LENGTH] characters as the backend counts them (code points), never inside one. */
+    private fun cutToLimit(name: String): String =
+        if (name.codePointCount(0, name.length) <= MAX_NAME_LENGTH) {
+            name
+        } else {
+            name.substring(0, name.offsetByCodePoints(0, MAX_NAME_LENGTH))
+        }
 
     fun challengeBody(deviceId: Int): String = json.encodeToString(ChallengeBody.serializer(), ChallengeBody(deviceId))
 

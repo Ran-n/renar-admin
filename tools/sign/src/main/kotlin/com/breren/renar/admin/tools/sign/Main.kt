@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.051679
-+ Revised: 	2026/12/01 11:18:09.051679
++ Revised: 	2026/12/14 20:04:24.256843
 */
 
 /*
@@ -22,6 +22,7 @@
  */
 package com.breren.renar.admin.tools.sign
 
+import java.io.IOException
 import java.io.PrintStream
 import kotlin.system.exitProcess
 
@@ -56,6 +57,10 @@ fun run(
         spec.action(rest, io)
     } catch (error: ToolException) {
         io.err.println("renar-admin-sign: ${error.message}")
+        EXIT_FAILED
+    } catch (error: IOException) {
+        // A file that can't be read or written: said in one line, as every other failure is.
+        io.err.println("renar-admin-sign: ${error::class.simpleName}: ${error.message}")
         EXIT_FAILED
     }
 }

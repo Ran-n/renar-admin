@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.832652
-+ Revised: 	2026/12/01 11:18:07.832652
++ Revised: 	2026/12/14 20:04:02.379384
 */
 
 /*
@@ -54,6 +54,9 @@ class PairingInviteReaderTest {
             """{"v":1,"server":"https://a.example.com/p","code":"c","cf_client_secret":"s"}""",
             """{"v":1,"server":"https://a.example.com/p","code":"c","cf_client_id":"","cf_client_secret":"s"}""",
             """{"v":1,"server":"https://a.example.com/p","code":"c","cf_client_id":null,"cf_client_secret":"s"}""",
+            """{"v":1,"server":"https://a.example.com/p","code":"c","cf_client_id":"id","cf_client_secret":"s\nx"}""",
+            """{"v":1,"server":"https://a.example.com/p","code":"c","cf_client_id":"i d","cf_client_secret":"s"}""",
+            """{"v":1,"server":"https://a.example.com/p","code":"c","cf_client_id":"id","cf_client_secret":"sé"}""",
             """{"v":1,"server":"https://a.example.com/p","code":""}""",
             """{"v":1,"server":"https://a.example.com/p"}""",
             """{"v":1,"code":"c"}""",

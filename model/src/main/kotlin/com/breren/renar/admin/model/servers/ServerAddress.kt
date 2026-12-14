@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.943764
-+ Revised: 	2026/12/01 11:18:06.943764
++ Revised: 	2026/12/14 19:39:11.099274
 */
 
 /*
@@ -51,29 +51,35 @@ data class ServerAddress(
         const val HTTP = "http"
         private const val HTTPS_PORT = 443
         private const val HTTP_PORT = 80
+        private val PORTS = 1..65_535
 
         fun defaultPort(scheme: String): Int = if (scheme == HTTPS) HTTPS_PORT else HTTP_PORT
 
         /**
          * The address in [text] (`https://host[:port]/admin-path`), or null when it
-         * isn't an absolute http(s) URL with a host and a non-root path and nothing else
-         * (no user info, query or fragment).
+         * isn't an absolute http(s) URL with a host, a port from 1 to 65535 and a
+         * non-root path and nothing else (no user info, query or fragment). The host
+         * is kept in one spelling, lower case without the DNS root's trailing dot,
+         * so one server can't be paired twice under two spellings.
          */
         fun parse(text: String): ServerAddress? {
-            val uri = uriOf(text) ?: return null
-            val scheme = uri.scheme?.lowercase()
-            val host = uri.host?.lowercase()
+            val uri = uriOf(text)?.takeIf(::hasNothingElse) ?: return null
+            val scheme = uri.scheme?.lowercase()?.takeIf { it == HTTPS || it == HTTP } ?: return null
+            val host = hostOf(uri) ?: return null
+            val port = if (uri.port == -1) defaultPort(scheme) else uri.port
             val path = uri.rawPath.orEmpty().trimEnd('/')
-            val usable =
-                (scheme == HTTPS || scheme == HTTP) &&
-                    !host.isNullOrEmpty() &&
-                    path.startsWith("/") &&
-                    uri.rawUserInfo == null &&
-                    uri.rawQuery == null &&
-                    uri.rawFragment == null
-            val port = if (uri.port == -1) defaultPort(scheme.orEmpty()) else uri.port
-            return if (usable) ServerAddress(scheme.orEmpty(), host.orEmpty(), port, path) else null
+            return if (port in PORTS && path.startsWith("/")) ServerAddress(scheme, host, port, path) else null
         }
+
+        /** The host in its one spelling: lower case, without the DNS root's trailing dot; null when there is none. */
+        private fun hostOf(uri: URI): String? {
+            val host = uri.host ?: return null
+            return host.lowercase().removeSuffix(".").ifEmpty { null }
+        }
+
+        /** No user info, query or fragment: nothing a panel address ever has. */
+        private fun hasNothingElse(uri: URI): Boolean =
+            uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null
 
         private fun uriOf(text: String): URI? =
             try {

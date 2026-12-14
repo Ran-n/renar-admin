@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.913764
-+ Revised: 	2026/12/01 11:18:07.913764
++ Revised: 	2026/12/14 19:34:10.004792
 */
 
 /*
@@ -12,6 +12,7 @@ package com.breren.renar.admin.model.session
 
 import com.breren.renar.admin.model.update.signature.toHex
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.util.Base64
@@ -52,6 +53,15 @@ class PanelContractTest {
         val body = PanelContract.pairBody("c", "x".repeat(300), byteArrayOf(1))
 
         assertEquals(PanelContract.MAX_NAME_LENGTH, Regex("x+").find(body)!!.value.length)
+    }
+
+    @Test
+    fun `a name is cut by characters as the backend counts them, never inside an emoji`() {
+        val name = "x".repeat(PanelContract.MAX_NAME_LENGTH - 1) + "🔒" + "tail"
+
+        val body = PanelContract.pairBody("c", name, byteArrayOf(1))
+
+        assertTrue(body.contains("\"name\":\"" + "x".repeat(PanelContract.MAX_NAME_LENGTH - 1) + "🔒\""))
     }
 
     @Test

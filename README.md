@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/08 17:46:08.421545
++ Revised: 	2026/12/14 20:14:58.543649
 -->
 
 <div align="center">
 
-<img src="assets/renar-admin-icon.svg" alt="renar admin icon: a white padlock on blue" width="144">
+<img src="assets/renar-admin-icon.svg" alt="renar admin icon: a safe whose combination dial is the Renar mark" width="144">
 
 # renar admin
 
@@ -46,7 +46,7 @@ you signed in safely. renar admin can.
 
 - **One touch to get in.** Your fingerprint, face or screen lock opens the panel, already signed in.
 - **Nothing to steal.** The phone signs in with its own key, kept in Android's keystore (in the phone's secure hardware when it has one); there is no password to type or leak.
-- **Never the wrong server.** Prod and dev sit behind a switch at the top, in different colours.
+- **Never the wrong server.** The bar at the top names the server you are on, prod and dev in different colours.
 - **Locks itself.** More than 5 minutes away and it asks again; locking signs the panel out.
 - **Out of reach when lost.** Remove the phone on the panel's **Phones** page and it can't get in any more.
 - **Updates itself.** A new version is checked against its signature before Android installs it.
@@ -58,7 +58,7 @@ you signed in safely. renar admin can.
 1. On the panel's **Phones** page (in a browser), you type a code from your authenticator and press **Pair a phone**. A QR code appears.
 2. You open renar admin and press **Scan the code**; the app makes its key, pairs and opens the panel.
 3. Later, you open the app and touch the fingerprint sensor: the dashboard is there.
-4. You press the switch at the top, pick **dev**, and the bar turns its dev colour while you change a setting.
+4. You press **Servers and settings** in the bar at the top, pick your development server, and the bar turns its development colour while you change a setting.
 5. Eight hours on, the session ends; the app asks for your fingerprint again and comes back to the same page.
 6. You lose the phone. From a browser, you remove it on the **Phones** page; the lost phone now says "This phone was removed. Pair it again".
 
@@ -111,7 +111,7 @@ The APK itself is signed for Android with the certificate whose SHA-256 is
 2. In a browser, sign in to the panel, open **Phones**, type a code from your authenticator and press **Pair a phone**.
 3. Open renar admin, press **Scan the code** and allow the camera.
 4. Point the phone at the code. The app pairs and opens the panel.
-5. To add another server (dev), open the switch at the top and choose **Pair another panel**.
+5. To add another server (dev), open **Servers and settings** at the top and choose **Pair another panel**.
 
 The [user guide](docs/user-guide.md) covers every screen and what each
 message means.
@@ -121,7 +121,7 @@ message means.
 On the panel's **Phones** page, press **Remove** next to the phone. The next
 time that phone asks to sign in, the server refuses it and the app shows "This
 phone was removed. Pair it again"; its key is useless. To use it again, pair it
-as in Getting started. To remove a server from the app instead, open the switch
+as in Getting started. To remove a server from the app instead, open **Servers and settings**
 at the top and choose **Forget <name> on this phone**.
 
 ---
@@ -153,7 +153,7 @@ Security rests on what a stranger can't get from the code:
 
 - **The phone's own key**, kept in Android's keystore and usable only after your fingerprint, face or screen lock.
 - **Your account's password and authenticator code**, needed on the panel to pair a phone at all.
-- **Cloudflare Access** in front of the panel, which turns away anyone without its token.
+- **Cloudflare Access**, where the panel sits behind it, turning away anyone without its token (planned for prod: [TODO.md](TODO.md) item 6).
 
 ---
 

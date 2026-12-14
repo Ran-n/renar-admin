@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.419874
-+ Revised: 	2026/12/01 11:18:09.419874
++ Revised: 	2026/12/14 20:04:44.387960
 */
 
 /*
@@ -12,6 +12,7 @@ package com.breren.renar.admin.ui.shared
 /** Tags the rendered tests find controls by. */
 object TestTags {
     const val WELCOME = "welcome"
+    const val WELCOME_ABOUT = "welcome_about"
     const val SCAN = "scan"
     const val SCANNING = "scanning"
     const val CANCEL_SCAN = "cancel_scan"

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.488825
-+ Revised: 	2026/12/08 20:37:27.865660
++ Revised: 	2026/12/14 19:34:19.652450
 */
 
 /*
@@ -136,7 +136,7 @@ private fun LiveCamera(
     }
     val session =
         remember(attempt) {
-            container.scanner.start(activity, activity, container.access::scanned) { failed = true }
+            container.scanner.start(activity, activity, container.access::codeRead) { failed = true }
         }
     DisposableEffect(session) { onDispose { session.stop() } }
     AndroidView(factory = { session.view }, modifier = modifier)

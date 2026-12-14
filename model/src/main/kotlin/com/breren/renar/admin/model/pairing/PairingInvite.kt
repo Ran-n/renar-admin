@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.822890
-+ Revised: 	2026/12/08 21:32:04.651937
++ Revised: 	2026/12/14 20:03:52.772557
 */
 
 /*
@@ -72,16 +72,23 @@ class PairingInviteReader(
         }
     }
 
-    /** The token, absent (both fields missing), or null when only one field is there or either is blank. */
+    /**
+     * The token, absent (both fields missing), or null when only one field is there or either isn't a
+     * header value: printable ASCII without spaces, at most [MAX_CLOUDFLARE_LENGTH] characters. Any other
+     * character would be refused only when the request is built, by an error whose message quotes it.
+     */
     private fun readCloudflare(json: JsonObject): CloudflareReading? {
         val id = json.text(CF_CLIENT_ID)
         val secret = json.text(CF_CLIENT_SECRET)
         return when {
             CF_CLIENT_ID !in json && CF_CLIENT_SECRET !in json -> CloudflareReading(null)
-            id.isNullOrBlank() || secret.isNullOrBlank() -> null
+            id == null || secret == null || !isHeaderValue(id) || !isHeaderValue(secret) -> null
             else -> CloudflareReading(CloudflareToken(id, secret))
         }
     }
+
+    private fun isHeaderValue(text: String): Boolean =
+        text.length in 1..MAX_CLOUDFLARE_LENGTH && text.all { it in HEADER_CHARACTERS }
 
     private class CloudflareReading(
         val token: CloudflareToken?,
@@ -101,6 +108,8 @@ class PairingInviteReader(
     companion object {
         const val SUPPORTED_VERSION = 1
         const val MAX_CODE_LENGTH = 64
+        const val MAX_CLOUDFLARE_LENGTH = 512
+        private val HEADER_CHARACTERS = '!'..'~'
         private const val VERSION = "v"
         private const val SERVER = "server"
         private const val CODE = "code"

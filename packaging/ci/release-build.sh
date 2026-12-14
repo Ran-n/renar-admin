@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/01 11:18:08.206453
-#+ Revised: 	2026/12/02 21:24:50.111291
+#+ Revised: 	2026/12/14 19:42:38.601269
 # ------------------------------------------------------------------------------
 
 # The release workflow's build step (GitHub Actions and GitLab CI run the
@@ -21,8 +21,10 @@ tag="${1:?usage: release-build.sh <tag>}"
 version="$(sed -n 's/^renarAdminVersion=//p' gradle.properties)"
 [ "$tag" = "v$version" ] || { echo "tag $tag doesn't match renarAdminVersion=$version" >&2; exit 1; }
 
+# One release build, with its update target: the APK that ships is the one `build`'s
+# PublicSourceTest scanned, not a second build made after the tests.
+export RENAR_ADMIN_RELEASE_TARGET="android-universal"
 ./gradlew --no-daemon build :tools:sign:installDist
-RENAR_ADMIN_RELEASE_TARGET="android-universal" ./gradlew --no-daemon :app:assembleRelease
 
 sign_tool="tools/sign/build/install/renar-admin-sign/bin/renar-admin-sign"
 asset="$("$sign_tool" asset-name)"

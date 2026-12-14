@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.449943
-+ Revised: 	2026/12/09 00:48:51.684944
++ Revised: 	2026/12/14 20:30:40.707692
 */
 
 /*
@@ -87,7 +87,8 @@ object UpdateDecision {
         return if (newer != null && checkedAt != null) UpdateStatus.NoBuild(newer, checkedAt) else decided
     }
 
-    private fun isWanted(
+    /** Newer than [current], and not a pre-release unless [current] is one. */
+    fun isWanted(
         version: Version,
         current: Version,
     ): Boolean = version > current && (!version.isPreRelease || current.isPreRelease)
@@ -116,6 +117,7 @@ class RunningCopy(
 )
 
 /** Checks for and installs updates. */
+@Suppress("LongParameterList") // over 4 parameters: ports injected by the root
 class Updater(
     private val copy: RunningCopy,
     private val forges: List<Forge>,
@@ -136,15 +138,11 @@ class Updater(
             log.warn("check_failed", "reasons" to failures)
             return UpdateStatus.Failed(UpdateFailure.AllSources(failures))
         }
-        val newest = answers.mapNotNull { it.release?.offer }.fold(null, ::newer)
-        val unbuilt =
-            answers
-                .mapNotNull {
-                    it.release
-                        ?.takeIf { release ->
-                            release.offer == null
-                        }?.version
-                }.maxOrNull()
+        // Each forge's release is judged before the newest is taken: a pre-release this copy doesn't
+        // want, on one forge, must not hide a stable release the other offers.
+        val releases = answers.mapNotNull { it.release }.filter { UpdateDecision.isWanted(it.version, copy.version) }
+        val newest = releases.mapNotNull { it.offer }.fold(null, ::newer)
+        val unbuilt = releases.filter { it.offer == null }.maxOfOrNull { it.version }
         val decided = UpdateDecision.decide(copy.version, newest, skipped, now)
         return UpdateDecision.withoutBuild(decided, copy.version, unbuilt, newest).also {
             log.info("check_done", "status" to it::class.simpleName, "source" to newest?.source)
@@ -199,10 +197,12 @@ class Updater(
         progress: DownloadProgress,
     ) {
         val proof = prove(offer)
+        // A Cancel tapped while the .b3 and .minisig were fetched never asks for the APK.
+        stopIfCancelled(cancel)
         log.info("download_started", "version" to offer.version)
         val file = download.fetch({ source.download(offer.apkUrl) }, proof, cancel, progress)
         try {
-            if (cancel.isCancelled) throw UpdateException(UpdateFailure.Cancelled)
+            stopIfCancelled(cancel)
             installing()
             // Only Android's answer ends an install: one nobody confirms would leave Installing up for good.
             withTimeoutOrNull(CONFIRM_TIMEOUT_MILLIS) { installer.install(file) }
@@ -213,6 +213,10 @@ class Updater(
         } finally {
             if (file.exists() && !file.delete()) log.warn("download_not_deleted", "file" to file.name)
         }
+    }
+
+    private fun stopIfCancelled(cancel: CancelFlag) {
+        if (cancel.isCancelled) throw UpdateException(UpdateFailure.Cancelled)
     }
 
     /** The app quit: see [AppInstaller.quit]. */

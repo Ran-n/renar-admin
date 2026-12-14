@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.191674
-+ Revised: 	2026/12/08 20:37:27.946577
++ Revised: 	2026/12/14 20:04:45.756889
 */
 
 /*
@@ -49,6 +49,17 @@ class PanelFlowTest {
     fun firstStartAsksToScanThePanelsCode() {
         compose.onNodeWithTag(TestTags.WELCOME).assertIsDisplayed()
         compose.onNodeWithText("Scan the code from the panel's Phones page.").assertIsDisplayed()
+    }
+
+    @Test
+    fun beforeAnyPairingAboutIsReachableFromWelcome() {
+        compose.onNodeWithTag(TestTags.WELCOME_ABOUT).performClick()
+        compose.onNodeWithTag(TestTags.ABOUT).assertIsDisplayed()
+        harness.pressBack()
+        compose.waitForIdle()
+
+        compose.onNodeWithTag(TestTags.ABOUT).assertDoesNotExist()
+        compose.onNodeWithTag(TestTags.WELCOME).assertIsDisplayed()
     }
 
     @Test

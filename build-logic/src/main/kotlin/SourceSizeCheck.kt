@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.319720
-+ Revised: 	2026/12/01 11:18:06.319720
++ Revised: 	2026/12/14 19:43:02.966380
 */
 
 import org.gradle.api.DefaultTask
@@ -39,12 +39,20 @@ abstract class SourceSizeCheck : DefaultTask() {
         val lines = text.lines()
         val sizeExempt = lines.take(EXEMPTION_WINDOW).any { SIZE_EXEMPTION in it }
         val tooLong =
-            if (lines.size > MAX_FILE_LINES && !sizeExempt) listOf("$path: ${lines.size} lines (max $MAX_FILE_LINES)") else emptyList()
+            if (lines.size > MAX_FILE_LINES && !sizeExempt) {
+                listOf("$path: ${lines.size} lines (max $MAX_FILE_LINES)")
+            } else {
+                emptyList()
+            }
         val flags =
-            FUNCTION_START.findAll(text)
+            FUNCTION_START
+                .findAll(text)
                 .map { match -> match.range.first to parameterList(text, match.range.last) }
-                .filter { (_, parameters) -> FLAG_PARAMETER.containsMatchIn(parameters) && FLAG_EXEMPTION !in parameters }
-                .map { (start, _) -> "$path:${lineOf(text, start)}: Boolean flag parameter; split it, or add '$FLAG_EXEMPTION <reason>'" }
+                .filter { (_, parameters) ->
+                    FLAG_PARAMETER.containsMatchIn(parameters) && FLAG_EXEMPTION !in parameters
+                }.map { (start, _) ->
+                    "$path:${lineOf(text, start)}: Boolean flag parameter; split it, or add '$FLAG_EXEMPTION <reason>'"
+                }
         return tooLong + flags.toList()
     }
 

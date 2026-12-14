@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/08 19:41:56.753116
++ Revised: 	2026/12/14 20:15:08.895336
 -->
 
 # User guide
@@ -29,8 +29,8 @@ How to use renar admin, screen by screen. New here? Start with
 
 Each time the app opens, and after more than 5 minutes away, it asks at once
 for your fingerprint, face or (Android 11 and up) the screen lock. If you close
-that prompt, **renar admin is locked** shows, and **Unlock** asks again. When
-the panel's 8-hour session ends the app asks again and comes back to the page
+that prompt, the app says "Unlocking was cancelled." and **Try again** asks
+again. When the panel's 8-hour session ends the app asks again and comes back to the page
 you were on.
 
 ## The panel
@@ -44,10 +44,11 @@ Uploads and downloads work as in a browser.
 
 The bar at the top shows the selected server: green for production, amber
 for development. A server counts as development when its address is plain
-`http`, a local name or an IP address, or has `dev`, `development`,
-`local`, `staging` or `test` as a part of its host name
-(`dev.example.com`, `api-test.example.com`); every other server is
-production. Press **Servers and settings** on it to switch server,
+`http`, `localhost` (or the emulator's `10.0.2.2`) or an IP address, or
+when one of its host name's parts, between dots or dashes, is exactly `dev`,
+`development`, `local`, `staging` or `test` (`dev.example.com`,
+`api-test.example.com`, but not `devbox.example.com`); every other server
+is production. Press **Servers and settings** on it to switch server,
 **Pair another panel**, **Forget** a server on this phone, **Lock now** and
 open **About renar admin**. The bar stays on the locked screen too, so a
 server that can't be reached never leaves you stuck: switch to another one
@@ -62,9 +63,10 @@ also remove it from the server, remove it on the **Phones** page.
 
 ## Updates
 
-When GitHub or GitLab has a newer version, a banner says so above every screen
-(on About, its Updates part offers **Install update** instead): **Install
-update**, **Skip this version** or **Hide**. The download is checked against
+When GitHub or GitLab has a newer version, a banner says so above every
+screen, About included: **Install update**, **Skip this version** or **Hide**.
+About's Updates part offers **Install update** too; once a download starts,
+the banner shows its progress, **Cancel** and how it ended. The download is checked against
 its signature and checksum; the banner then says it is installing, and Android
 asks to install it (the first time, also to allow installs from renar admin).
 Android closes the app to replace it: press **Open** in its window to come back.
@@ -74,7 +76,9 @@ turns the automatic checks on or off.
 ## About
 
 Version and build, author, Breren, the license (**Read the license**), the
-third-party code and links.
+third-party code and links. Open it from **Servers and settings › About renar
+admin**, or, before any server is paired, from **About renar admin** under
+**Scan the code**.
 
 ## Troubleshooting
 
@@ -90,7 +94,17 @@ third-party code and links.
 | That code points at a server without HTTPS | Release builds only pair over HTTPS. |
 | Set up a screen lock or a fingerprint | Add one in Android's settings, then **Try again**. |
 | Too many tries | Unlock the phone with its screen lock, then **Try again**. |
+| That code is from a newer panel | Update renar admin (**About › Check now**), then scan again. |
+| The fingerprint or face sensor isn't available right now | Another app is using it; **Try again** in a moment. |
+| Unlocking was cancelled | The unlock prompt was closed; **Try again**. |
+| Something went wrong in renar admin | **Try again**; if it keeps happening, collect a log (below) and report it. |
+| The camera didn't start | Close any other app that uses the camera, then **Try again**. |
+| The camera is turned off for renar admin | **Open settings**, allow the camera under **Permissions** and come back. |
+| No app on this phone can open that link | Install a browser or an app for that kind of link. |
+| The file wasn't downloaded | The message says why: the panel offered it without HTTPS, Android's Download Manager is off (turn it on in Settings, Apps), or the page made the file itself, which the app can't download: download it from the panel in a browser. |
 | An update wasn't installed (checksum or signature) | The download was damaged or not genuine; try again later and report it if it repeats. |
+| An update couldn't be saved on the phone | Free some space, then **Install update** again. |
+| An update couldn't be installed | The message says why: cancelled, out of space, installs blocked on this phone, or not confirmed within 15 minutes. Fix that, then **Install update** again from About. |
 
 To collect a log for a report, with the phone on USB:
 `adb logcat -d --pid=$(adb shell pidof com.breren.renar.admin) > renar-admin.log`.

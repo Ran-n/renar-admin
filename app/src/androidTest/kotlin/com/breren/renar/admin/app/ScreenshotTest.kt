@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.222165
-+ Revised: 	2026/12/09 09:14:28.040979
++ Revised: 	2026/12/14 19:41:09.981342
 */
 
 /*
@@ -62,10 +62,10 @@ class ScreenshotTest {
     val compose = createComposeRule()
 
     @Test
-    fun welcome() = everyLook("welcome") { WelcomeScreen(null) {} }
+    fun welcome() = everyLook("welcome") { WelcomeScreen(null, onAbout = {}) {} }
 
     @Test
-    fun pairingRefused() = everyLook("pairing-refused") { WelcomeScreen(Problem.PAIRING_REFUSED) {} }
+    fun pairingRefused() = everyLook("pairing-refused") { WelcomeScreen(Problem.PAIRING_REFUSED, onAbout = {}) {} }
 
     @Test
     fun cameraFailed() = everyLook("camera-failed") { CameraFailed(Modifier.fillMaxSize()) {} }

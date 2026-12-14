@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.914471
-+ Revised: 	2026/12/01 11:18:06.914471
++ Revised: 	2026/12/14 19:29:38.411944
 */
 
 /*
@@ -79,15 +79,22 @@ object ServerListCodec {
 
     fun encode(list: ServerList): String = json.encodeToString(ServerList.serializer(), list)
 
-    /** The list in [text]; [StorageException] when it isn't one. */
+    /**
+     * The list in [text]; [StorageException] when it isn't one. The exception names only the
+     * kind of failure: a JSON error's message quotes the text it read, which holds the admin path
+     * and any Cloudflare secret, and the exception is logged.
+     */
     fun decode(text: String): ServerList =
         try {
             json.decodeFromString(ServerList.serializer(), text)
         } catch (error: SerializationException) {
-            throw StorageException("the saved servers can't be read", error)
+            throw unreadable(error)
         } catch (error: IllegalArgumentException) {
-            throw StorageException("the saved servers can't be read", error)
+            throw unreadable(error)
         }
+
+    private fun unreadable(error: Exception) =
+        StorageException("the saved servers can't be read (${error::class.simpleName})")
 }
 
 /** The server list couldn't be read or written. */

@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.812093
-+ Revised: 	2026/12/08 19:51:10.612531
++ Revised: 	2026/12/14 19:29:15.253701
 */
 
 /*
  * The camera view that reads the pairing QR code: CameraX shows the back
  * camera and ML Kit's bundled barcode model (inside the app, so no Google
  * service is asked) reads QR codes from each frame. The first code read is
- * handed over once; the camera stops with the lifecycle it is bound to.
+ * handed over once (CodeHandOff.kt); the camera stops with the lifecycle it is bound to.
  * The camera permission is the app's to ask (MainActivity). A camera or a
  * barcode reader that fails to start is logged and reported through
  * `onError`, never thrown: the screen shows it and offers to try again.
@@ -132,7 +132,7 @@ class QrScanner(
         private val scanner: BarcodeScanner =
             BarcodeScanning.getClient(BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build())
         val executor: ExecutorService = Executors.newSingleThreadExecutor()
-        private val found = AtomicBoolean(false)
+        private val handOff = CodeHandOff(main, onCode)
         private val closed = AtomicBoolean(false)
 
         val isClosed: Boolean
@@ -141,7 +141,7 @@ class QrScanner(
         @OptIn(ExperimentalGetImage::class)
         override fun analyze(frame: ImageProxy) {
             val image = frame.image
-            if (image == null || found.get() || closed.get()) return frame.close()
+            if (image == null || handOff.isDone || closed.get()) return frame.close()
             scanner
                 .process(InputImage.fromMediaImage(image, frame.imageInfo.rotationDegrees))
                 .addOnSuccessListener { codes -> codes.firstNotNullOfOrNull { it.rawValue }?.let(::deliver) }
@@ -150,14 +150,12 @@ class QrScanner(
         }
 
         private fun deliver(text: String) {
-            if (found.compareAndSet(false, true)) {
-                log.info("code_read")
-                main.execute { onCode(text) }
-            }
+            if (handOff.offer(text)) log.info("code_read")
         }
 
         fun close() {
             if (!closed.compareAndSet(false, true)) return
+            handOff.stop()
             scanner.close()
             executor.shutdown()
         }

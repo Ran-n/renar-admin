@@ -1,0 +1,12 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/14 20:30:18.329155
+#+ Revised: 	2026/12/14 20:30:18.329155
+# ------------------------------------------------------------------------------
+
+# Shell scripts keep LF line endings in every checkout, whatever core.autocrlf
+# says: bash refuses `set -euo pipefail\r`, and the release is signed from a
+# fresh checkout of the tag (docs/development.md, "Releases").
+*.sh text eol=lf
+gradlew text eol=lf
+gradlew.bat text eol=crlf

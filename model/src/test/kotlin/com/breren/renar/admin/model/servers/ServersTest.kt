@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.886444
-+ Revised: 	2026/12/02 19:20:46.607774
++ Revised: 	2026/12/14 19:29:48.849645
 */
 
 /*
@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 
@@ -47,10 +48,23 @@ class ServerAddressTest {
         strings = [
             "", "not a url", "https://host", "https://host/", "ftp://host/admin", "https:///admin",
             "https://user:pw@host/admin", "https://host/admin?x=1", "https://host/admin#top", "/admin",
+            "https://host:0/admin", "https://host:65536/admin", "https://host:99999/admin", "https://./admin",
         ],
     )
     fun `refuses anything that isn't a plain panel url`(text: String) {
         assertNull(ServerAddress.parse(text))
+    }
+
+    @Test
+    fun `keeps the highest port`() {
+        assertEquals(65_535, ServerAddress.parse("https://host:65535/a")?.port)
+    }
+
+    @Test
+    fun `one server has one spelling, without the root's trailing dot`() {
+        val plain = ServerAddress.parse("https://panel.example.org/a")
+        assertEquals(plain, ServerAddress.parse("https://Panel.Example.org./a"))
+        assertEquals("https://panel.example.org/a", ServerAddress.parse("https://panel.example.org./a/")?.base)
     }
 }
 
@@ -118,6 +132,18 @@ class ServerListTest {
     fun `the cloudflare secret never shows in text`() {
         assertFalse(Samples.token.secretShown(prod.toString()))
         assertFalse(Samples.token.secretShown(ServerList().withPaired(prod).toString()))
+    }
+
+    @Test
+    fun `an unreadable saved list names no secret or admin path in its error`() {
+        val saved = ServerListCodec.encode(ServerList().withPaired(prod))
+        val broken = saved.replace("\"deviceId\":", "\"deviceId\":\"x").dropLast(1)
+
+        val error = assertThrows<StorageException> { ServerListCodec.decode(broken) }
+
+        val text = generateSequence<Throwable>(error) { it.cause }.joinToString { it.message.orEmpty() }
+        assertFalse(Samples.token.secretShown(text))
+        assertFalse(prod.address.adminPath in text)
     }
 
     private fun CloudflareToken.secretShown(text: String): Boolean = clientSecret in text

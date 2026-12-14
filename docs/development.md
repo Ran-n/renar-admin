@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/09 09:03:48.704071
++ Revised: 	2026/12/14 20:30:50.847974
 -->
 
 # Development guide
@@ -40,7 +40,8 @@ Windows).
 | `packaging/android/sign-release.sh` | Signs a release on the dev PC |
 | `packaging/ci/release-build.sh` | The release workflow's build step |
 | `assets/breren-logo.svg` | Breren's original logo (README footer; About draws it from `ui` drawables) |
-| `assets/renar-admin-icon.svg` | The app icon for the README |
+| `assets/badges/` | The README's badges (shields.io, see the README's credits) |
+| `assets/renar-admin-icon.svg` | The app icon for the README; same geometry as the launcher icon in `app/src/main/res/drawable/ic_launcher_foreground.xml` and `ic_launcher_monochrome.xml` (see design-decisions, "The app icon") |
 
 ## Build
 
@@ -81,15 +82,18 @@ checks signatures the backend's way.
 
 | Group | Where | What |
 |---|---|---|
-| Unit (model) | `model/src/test` | Pairing data, signed bytes against the backend's vectors, links, lock timing, errors, versions, signatures, checksums, downloads |
-| Unit (platform) | `platform/src/test` | Panel routes and update source against a MockWebServer (statuses, Cloudflare headers, session cookie, no redirects, size caps, HTTPS only), failure sorting, web view errors, install statuses, upload accept types, fingerprint prompt errors, saved update settings |
+| Unit (model) | `model/src/test` | Pairing data, signed bytes against the backend's vectors, links, lock timing, errors, versions, signatures, checksums, downloads, the server list and its keys under cancellation (`ServerBookTest`) |
+| Unit (platform) | `platform/src/test` | Panel routes and update source against a MockWebServer (statuses, Cloudflare headers, session cookie, no redirects, size caps, HTTPS only), failure sorting, web view errors, install statuses, upload accept types, fingerprint prompt errors, saved update settings, the scanner's one-time code hand-off (`CodeHandOffTest`) |
 | Unit (tools) | `tools/sign/src/test` | Signing tool, README keys |
-| Unit (ui) | `ui/src/test` | English/Spanish parity, contrast, Breren logo |
+| Unit (ui) | `ui/src/test` | English/Spanish parity, contrast, Breren logo, when About offers Install update (`InstallOfferTest`) |
 | Unit (app) | `app/src/test` `PublicSourceTest` | No server name, address, token or local account name in the repository or the release APK |
+| Unit (app) | `app/src/test` `ManifestTest` | No backups, no cleartext, the system's certificate authorities only, one exported screen |
+| Unit (app) | `app/src/test` `LauncherIconTest` | The launcher icon's layers (own themed layer, same placement, the README icon's tile colour and shapes) |
 | Unit (app) | `app/src/test` `ScriptModeTest` | Every shell script and `gradlew` is executable in git (the release workflows run them) |
 | Unit (app) | `app/src/test` `ReleaseNotesTest` | The release scripts' awk program finds the notes of the version in `gradle.properties` in CHANGELOG.md (needs `awk` on the PATH) |
 | Unit (app) | `app/src/test` `SignScriptSdkTest` | `sign-release.sh` reads the SDK path from `local.properties` in every form Android Studio writes (needs `bash` on the PATH) |
-| Instrumented flows | `app/src/androidTest` `PanelFlowTest`, `NetworkProblemTest`, `UpdateTest` | Pairing, sign-in, lock, removed phone, expired session, rotation, Back, links, certificate and server errors, updates from fake forges |
+| Instrumented flows | `app/src/androidTest` `PanelFlowTest`, `NetworkProblemTest`, `UpdateTest` | Pairing, sign-in, lock, removed phone, expired session, rotation, Back, links, About before pairing, certificate and server errors, updates from fake forges (from the banner and from About) |
+| Camera permission | `CameraPermissionTest` | A camera refused for good offers the app's settings instead of Allow |
 | Security | `SecurityTest` | FLAG_SECURE, exported components, backups, cleartext, logcat, Keystore key |
 | Screenshots | `ScreenshotTest` | Screens light and dark, English and Spanish (welcome, pairing refused, camera failed, camera blocked, phone removed, locked with the server bar, About from its top and scrolled to its last links) |
 
@@ -125,8 +129,9 @@ in the README; `SignToolTest` keeps the two equal.
    `gh attestation verify <apk> --repo Ran-n/renar-admin`.
 3. From the tag's clean checkout:
    `packaging/android/sign-release.sh <unsigned-apk>` (without an argument it
-   builds the APK itself). It writes the signed
+   builds the APK itself and runs `PublicSourceTest` on it first). It writes the signed
    `dist/renar-admin-<version>-android-universal-portable.apk` with its `.b3`
    and `.minisig`.
-4. Attach the three files to the GitHub draft, the GitLab and the Codeberg
-   releases, then publish. Phones find the release on GitHub and GitLab.
+4. Delete the two `-unsigned` files from the GitHub draft (they are there
+   for step 2 only), attach the three signed files to the GitHub draft, the
+   GitLab and the Codeberg releases, then publish. Phones find the release on GitHub and GitLab.

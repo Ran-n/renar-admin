@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.112953
-+ Revised: 	2026/12/01 11:18:09.112953
++ Revised: 	2026/12/14 20:10:16.109677
 */
 
 /*
@@ -114,6 +114,17 @@ class SignToolTest {
 
         assertEquals(0, run(listOf("b3", file.path), io()))
         assertEquals(FileHashes.of(file).blake3Hex, B3Line.hash(File(dir, "x.apk.b3").readText()))
+    }
+
+    @Test
+    fun `a file that can't be written is one line, not a stack trace`() {
+        val file = File(dir, "x.apk").apply { writeBytes(byteArrayOf(1)) }
+        File(dir, "x.apk.b3").mkdirs() // where the checksum goes, a folder: writing it fails
+
+        assertEquals(EXIT_FAILED, run(listOf("b3", file.path), io()))
+        val lines = err.toString().trim().lines()
+        assertEquals(1, lines.size)
+        assertTrue(err.toString().startsWith("renar-admin-sign: "))
     }
 
     @Test

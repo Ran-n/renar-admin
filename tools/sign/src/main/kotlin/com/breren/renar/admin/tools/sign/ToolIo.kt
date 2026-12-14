@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.084832
-+ Revised: 	2026/12/01 11:18:09.084832
++ Revised: 	2026/12/14 20:30:38.309280
 */
 
 /*
@@ -19,6 +19,7 @@ import java.io.PrintStream
 import java.util.Properties
 
 /** The tool's streams and folder. */
+@Suppress("LongParameterList") // over 4 parameters: the tool's parameter object
 class ToolIo(
     val input: InputStream,
     val out: PrintStream,

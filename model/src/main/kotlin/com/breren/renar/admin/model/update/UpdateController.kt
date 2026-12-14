@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/09 01:04:36.314295
++ Revised: 	2026/12/14 20:30:39.915283
 */
 
 /*
@@ -64,6 +64,7 @@ data class UpdateView(
 )
 
 /** Runs checks and installs; publishes [view]. */
+@Suppress("LongParameterList") // over 4 parameters: ports injected by the root
 class UpdateController(
     private val updater: Updater,
     private val copy: RunningCopy,

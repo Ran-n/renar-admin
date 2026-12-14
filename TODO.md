@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/09 09:03:48.676400
++ Revised: 	2026/12/14 20:44:03.378395
 -->
 
 # TODO
@@ -21,9 +21,9 @@ lives in git, `CHANGELOG.md` and `docs/design-decisions.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **6** | **2** |
+| **7** | **2** |
 
-Next item number: 9
+Next item number: 10
 
 ## Index
 
@@ -33,6 +33,7 @@ Next item number: 9
 - [6. Make the panel work behind Cloudflare Access in strict mode](#6-make-the-panel-work-behind-cloudflare-access-in-strict-mode)
 - [7. Screenshot every screen and state](#7-screenshot-every-screen-and-state)
 - [8. Check every push and merge request in CI, with pinned actions](#8-check-every-push-and-merge-request-in-ci-with-pinned-actions)
+- [9. Bring About up to the About standard](#9-bring-about-up-to-the-about-standard)
 
 ## Adding an item
 
@@ -149,14 +150,15 @@ in a plain file.
 `[Pending manual review]`
 
 **Why:** the emulator has no real fingerprint sensor or StrongBox and can't
-reach prod's Cloudflare Access; item 52's Done-when needs a real phone.
+reach prod's Cloudflare Access; renar-backend's TODO item 52 (this app) needs a
+real phone in its Done-when.
 **Goal:** the app works on the owner's phone with both servers.
 
 ### Implementation
 1. Install the debug build: `./gradlew installDebug` with the phone on USB.
 2. On dev (`https://<dev-host>:<port>`): on the panel's **Phones** page,
    pair, close the app, open it with the fingerprint, change a setting.
-3. On prod: pair, check the switch shows prod in its own colour. Behind
+3. On prod: pair, check the server bar shows prod in its own colour. Behind
    Cloudflare Access this needs item 6 first.
 4. Leave the app for more than 5 minutes: it asks for the fingerprint again.
 5. Enrol a new fingerprint in Android's settings: the app asks to pair again.
@@ -177,13 +179,15 @@ offers it, and the phone installs it itself.
 
 ### Implementation
 1. Bump `renarAdminVersion` in `gradle.properties`, promote the changelog's
-   `[Unreleased]`, commit, tag `v<version>` and push the tag (the forges'
-   CI makes a draft release with the unsigned APK and its attestation).
+   `[Unreleased]`, commit, tag `v<version>` and push the tag (GitHub's CI
+   makes a draft release with the unsigned APK and its attestation;
+   GitLab's keeps the APK as a job artifact).
 2. On the dev PC, from the tag's checkout:
    `packaging/android/sign-release.sh` (signs the APK with the release
    keystore, writes `dist/renar-admin-<version>-android-universal-portable.apk`
    with its `.b3` and `.minisig`; asks for the GPG passphrase).
-3. Attach the three files to each forge's draft release and publish it.
+3. Delete the `-unsigned` files from the GitHub draft, attach the three
+   signed files to each forge's draft release and publish it.
 4. Install version N on the phone, publish N+1, open **About ›
    Check now**, update.
 
@@ -281,10 +285,10 @@ and Spanish, light and dark, and the whole `ScreenshotTest` passes.
   `update-failed` (`UpdateFailure.Install(InstallReason.NO_SPACE)`): each
   `UpdateBannerBar` above an empty `Box`,
   `license` (`LicenseScreen` with the first 40 lines of `LICENSE`),
-  `close-dialog` (the "Close renar admin?" dialog: `CloseDialog` is private
-  in `ui/.../workspace/AdminScreen.kt`, so draw `AdminScreen` with
+  `close-dialog` (the "Close renar admin?" dialog: `CloseDialog` is internal
+  to `ui`, in `ui/.../workspace/Overlays.kt`, so draw `AdminScreen` with
   `AdminScreenState(askingToClose = true)` on the locked state),
-  `welcome-scan-again` (`WelcomeScreen(Problem.SERVER_DOWN)`: the button reads Scan again).
+  `welcome-scan-again` (`WelcomeScreen(Problem.SERVER_DOWN, onAbout = {}) {}`: the button reads Scan again).
 
 ### Out of scope
 - The panel web view itself (its pages are the backend's).
@@ -361,3 +365,50 @@ SHA with its version in a comment.
 - [ ] A push to a branch runs `build` on GitHub and GitLab, and it passes.
 - [ ] `grep -rn "uses:" .github/workflows` shows only 40-character SHAs.
 - [ ] The GitLab image is pinned by digest.
+
+## 9. Bring About up to the About standard
+
+[Blocking for 1.0]
+
+**Why:** the About screen (`ui/src/main/kotlin/com/breren/renar/admin/ui/about/AboutScreen.kt`) predates two parts
+of the standard every app follows. It has no app icon at the top, and it lists third-party code under "Third-party
+code" (`about_third_party`) inside About, where the standard (2026-12-13) puts it in a separate **Thanks** section
+right after About, each licence readable in place. It also shows "Release build for android-universal"
+(`about_build_release`), a technical target name that means nothing to a reader.
+**Goal:** About shows the renar admin icon, name and one-line description, the version and a plain-language build
+line, the author, Breren with its logo, the app's own licence and the links; a Thanks section after it lists every
+third-party library with its licence readable on the spot.
+
+### Behaviour
+- The top of About shows the launcher icon (the safe with the Renar dial) at 72 dp, the name and the description.
+- The build line reads "Release build for Android phones" for the `android-universal` target, "Built from source" otherwise.
+- About no longer lists third-party code; a "Thanks" section follows it, with one row per library (name, licence
+  name) that opens the full licence text in place, inline, not in a dialog.
+- English and Spanish both, light and dark.
+
+### Out of scope
+- The licence texts themselves (already bundled for the licence screen); the Breren logo; the links.
+
+### Implementation
+1. `ui/.../about/AboutScreen.kt`: add the icon (`R.mipmap.ic_launcher` via `painterResource` of the adaptive icon's
+   foreground on the slate background, or an `Image` of the same layers) above the name.
+2. `ui/src/main/res/values/strings.xml` and `values-es/strings.xml`: `about_build_release` becomes a plain sentence per
+   target (`about_build_android_phones` = "Release build for Android phones" / "Versión para móviles Android");
+   `ReleaseTarget` maps `android-universal` to it.
+3. New `ui/.../about/ThanksSection.kt`: the third-party rows moved out of About, each expanding to its licence text.
+4. `ScreenshotTest`: new About captures from the top and with Thanks open, in both languages and both looks;
+   review and replace the baselines.
+
+### Tests
+- `ScreenshotTest` About captures (top, Thanks open) in en/es, light/dark.
+- A unit test that every target in `ReleaseTarget` has a plain-language build string in both locales.
+- English/Spanish parity test covers the new strings.
+
+### Docs
+- `docs/user-guide.md` About section; `docs/design-decisions.md` (About vs Thanks). Changelog: "About shows the app
+  icon and a plain build line, and third-party credits moved to a Thanks section with each licence readable in place".
+
+### Done when
+- [ ] About shows the icon, a plain build line and no third-party list.
+- [ ] Thanks follows About with every library and its licence readable inline.
+- [ ] Screenshot baselines reviewed and replaced; all tests green.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.540620
-+ Revised: 	2026/12/08 17:01:06.130245
++ Revised: 	2026/12/14 20:30:37.464167
 */
 
 /*
@@ -19,11 +19,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -34,8 +31,6 @@ import com.breren.renar.admin.model.access.AccessView
 import com.breren.renar.admin.model.update.UpdateView
 import com.breren.renar.admin.ui.R
 import com.breren.renar.admin.ui.about.AboutActions
-import com.breren.renar.admin.ui.about.AboutScreen
-import com.breren.renar.admin.ui.about.LicenseScreen
 import com.breren.renar.admin.ui.lock.BusyScreen
 import com.breren.renar.admin.ui.lock.LockActions
 import com.breren.renar.admin.ui.lock.LockedScreen
@@ -50,6 +45,7 @@ import com.breren.renar.admin.ui.update.UpdateBannerBar
 enum class Overlay { NONE, ABOUT, LICENSE }
 
 /** Everything the shell draws; [askingToClose] is set when back is pressed on the panel's first page. */
+@Suppress("LongParameterList") // over 4 parameters: the shell's parameter object
 class AdminScreenState(
     val access: AccessView,
     val update: UpdateView,
@@ -90,19 +86,13 @@ fun AdminScreen(
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             // The panel stays composed under About and the licence: leaving it would destroy its web view,
-            // and coming back would reload an older page and lose what was typed into it.
+            // and coming back would reload an older page and lose what was typed into it. The update banner
+            // stays above both, so an update started from About shows its progress, Cancel and failure there.
             Column(modifier = Modifier.fillMaxSize()) {
-                if (state.overlay == Overlay.NONE) UpdateBannerBar(state.update.banner, actions)
-                Box(modifier = Modifier.fillMaxWidth().weight(1f)) { Step(state, actions, slots) }
-            }
-            if (state.overlay != Overlay.NONE) {
-                // An opaque Surface: it hides the panel and takes every touch meant for it.
-                Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-                    when (state.overlay) {
-                        Overlay.ABOUT -> AboutScreen(state.about, state.update, actions, actions)
-                        Overlay.LICENSE -> LicenseScreen(state.licenseText, actions::back)
-                        Overlay.NONE -> Unit
-                    }
+                UpdateBannerBar(state.update.banner, actions)
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    Step(state, actions, slots)
+                    if (state.overlay != Overlay.NONE) Overlaid(state, actions)
                 }
             }
         }
@@ -119,7 +109,12 @@ private fun Step(
     val access = state.access
     when (val step = access.state) {
         AccessState.Loading -> BusyScreen(stringResource(R.string.busy_loading))
-        is AccessState.Welcome -> WithServerBar(state, actions) { WelcomeScreen(step.problem, actions::scan) }
+        is AccessState.Welcome ->
+            WithServerBar(state, actions) {
+                // With a server, About is in the server bar's menu; with none, Welcome offers it itself.
+                val about = if (access.servers.selected == null) actions::showAbout else null
+                WelcomeScreen(step.problem, about, actions::scan)
+            }
         AccessState.Scanning -> ScanningScreen(slots.camera, actions::cancelScan)
         AccessState.Pairing -> BusyScreen(stringResource(R.string.busy_pairing))
         AccessState.Unlocking -> BusyScreen(stringResource(R.string.busy_unlocking))
@@ -171,19 +166,4 @@ private fun PanelScreen(
             }
         }
     }
-}
-
-@Composable
-private fun CloseDialog(actions: AdminActions) {
-    AlertDialog(
-        modifier = Modifier.testTag(TestTags.CLOSE_DIALOG),
-        onDismissRequest = actions::dismissClose,
-        title = { Text(stringResource(R.string.close_title)) },
-        confirmButton = {
-            TextButton(
-                onClick = actions::confirmClose,
-            ) { Text(stringResource(R.string.close_confirm)) }
-        },
-        dismissButton = { TextButton(onClick = actions::dismissClose) { Text(stringResource(R.string.close_stay)) } },
-    )
 }

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/08 23:39:41.870270
++ Revised: 	2026/12/14 20:44:03.405546
 -->
 
 # Design decisions
@@ -123,9 +123,16 @@ reach the phone only in the pairing QR code, and are kept encrypted on the
 phone. `PublicSourceTest` reads the repository and the release APK and
 fails on a host name that isn't a forge, documentation or a reserved
 example, a subdomain of breren.com, a public IP address, a token or key
-shape, or the building account's name. Security rests on the phone's
+shape, or the building account's name. It skips build output, tool caches
+and the git folder (`SKIPPED_FOLDERS`), and the `.git` file a linked
+worktree has, which names this computer's path. CI keeps the Gradle home
+outside the checkout: with `GRADLE_USER_HOME` inside it, the scan read
+Gradle's caches and failed the GitLab release-build of v0.1.2 and v0.1.3
+(v0.1.0 failed earlier with exit 126, v0.1.1 on the CI account's name);
+v0.1.4 was the first green tag. Security rests on the phone's
 hardware key, the account's password and authenticator code (needed to
-pair), and Cloudflare Access in front of the panel; none of them is in the
+pair), and, where the panel sits behind it, Cloudflare Access
+(not prod yet: TODO item 6); none of them is in the
 code.
 
 ## Updates from GitHub and GitLab
@@ -183,7 +190,33 @@ GitLab answers on the emulator (`FakeForges`), so no test reaches the internet.
 ## Quality numbers
 
 ktlint (`ktlint_official`, 120 columns) and detekt with the clean-code
-numbers: functions 40 lines, parameters 4, nesting 3, complexity 10, files
-500 lines (`sourceSizeCheck`), and 20 functions per file or class (detekt's
-own default is 11; Android's framework classes and the ports here need
-more). Every compiler and lint warning is an error.
+numbers: functions 40 lines, parameters 4 (constructors too; the few over
+it carry `@Suppress` with its reason beside it), nesting 3, complexity 10,
+files 500 lines (`sourceSizeCheck`), and 20 functions per file, class or
+object (detekt's own default is 11, kept for interfaces and enums; Android's
+framework classes and the ports here need more). detekt also refuses unused
+imports: ktlint 1.7.1 let five through in one file. Every compiler and lint
+warning is an error.
+
+## The app icon
+
+The icon is a safe seen from the front: stone-coloured body and door on a slate tile, two hinges, two feet, a
+three-spoke handle on the right and, on the left, a combination dial whose face is the Renar mark (see
+renar-frontend `docs/name-and-mark.md`). The admin app is the one that keeps and opens the vault where the
+records are held, so the mark sits in it as the dial. The mark keeps everything that carries its meaning: both
+rings, the line's fine end in the gap between them and the bronze point, in Renar's reversed colours. Two
+size adjustments are made for a dial a few millimetres wide: the rings are drawn heavier and more opaque than in
+Renar's own icon so they hold at launcher size, and the launcher layers use the line simplified to 86 points
+(at most 1.83 units off in the mark's 512-unit box, about 0.08 dp on screen), because Android Lint refuses
+vector paths over 800 characters. The README SVG keeps the full 703-point line. Around the mark the dial has what
+makes it read as a real dial without explanation: 60 graduation marks (every fifth longer), a knob lit from the
+top left and a fixed index mark on the door above it. The dial sits off-centre with the handle beside it because a
+big centred round dial on a box with feet reads as a washing machine, and a contrasting frame round a dark door
+reads as an old TV; the body and door are tone on tone (the door is a fine groove) for the same reason.
+
+`assets/renar-admin-icon.svg` (README) and the launcher's `ic_launcher_foreground.xml` (colour) and
+`ic_launcher_monochrome.xml` (Android 13 themed icons: one colour, the body as an outline so the dial stays
+visible) share one geometry in a 512-unit box. The launcher layers scale it into the adaptive icon's 66 dp safe
+zone on the slate `launcher_background` (#17191A). Changing the icon means changing all three the same way;
+`LauncherIconTest` checks the layers, their placement, the tile colour and that every shape matches except the
+mark's line, which the launcher layers carry with fewer points.

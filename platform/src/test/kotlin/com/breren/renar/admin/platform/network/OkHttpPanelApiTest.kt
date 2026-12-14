@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/08 19:45:48.029650
-+ Revised: 	2026/12/08 19:45:48.029650
++ Revised: 	2026/12/14 19:43:53.045562
 */
 
 /*
@@ -119,6 +119,12 @@ class OkHttpPanelApiTest {
     @Test
     fun `200 with an answer that isn't the expected json is unexpected`() {
         answer(OK, "<html>not json</html>")
+        assertEquals(ApiFailure.UnexpectedAnswer(OK), failureOf { api.pair(address, null, "{}") })
+    }
+
+    @Test
+    fun `an answer far bigger than a phone route's is unexpected, not read whole`() {
+        answer(OK, """{"device_id": 42, "padding": """" + "x".repeat(70_000) + """"}""")
         assertEquals(ApiFailure.UnexpectedAnswer(OK), failureOf { api.pair(address, null, "{}") })
     }
 

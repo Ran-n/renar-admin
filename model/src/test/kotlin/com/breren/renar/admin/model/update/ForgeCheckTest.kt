@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.969125
-+ Revised: 	2026/12/08 20:47:11.977204
++ Revised: 	2026/12/14 19:35:33.980231
 */
 
 /*
@@ -58,6 +58,18 @@ class ForgeCheckTest {
             assertEquals(Version(1, 2, 0), offer.version)
             assertEquals("GitLab", offer.source)
             assertEquals(listOf("GitHub", "GitLab"), server.requests.sorted())
+        }
+
+    @Test
+    fun `a pre-release this copy doesn't take never hides the other forge's stable release`() =
+        runTest {
+            server.publish("1.2.0-rc.1", apk, forges = listOf(Forges.GITLAB))
+            server.publish("1.1.0", apk, forges = listOf(Forges.GITHUB))
+
+            val offer = offered()
+
+            assertEquals(Version(1, 1, 0), offer.version)
+            assertEquals("GitHub", offer.source)
         }
 
     @Test

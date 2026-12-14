@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.645670
-+ Revised: 	2026/12/01 11:18:08.645670
++ Revised: 	2026/12/14 19:43:43.101826
 */
 
 /*
@@ -115,7 +115,10 @@ class OkHttpPanelApi(
         parse: (String) -> T,
     ): T =
         try {
-            parse(response.body?.string().orEmpty())
+            // The phone routes answer a few dozen bytes: a bigger answer isn't theirs, and isn't read whole.
+            val answer = response.peekBody(MAX_ANSWER_BYTES + 1)
+            if (answer.contentLength() > MAX_ANSWER_BYTES) unexpected(response.code, "answer too large")
+            parse(answer.string())
         } catch (error: PanelContract.UnreadableAnswer) {
             log.warn("panel_answer_unreadable", "status" to response.code)
             throw ApiException(ApiFailure.UnexpectedAnswer(response.code), error)
@@ -134,5 +137,6 @@ class OkHttpPanelApi(
         const val HTTP_OK = 200
         const val HTTP_UNAUTHORIZED = 401
         const val HTTP_UNPROCESSABLE = 422
+        const val MAX_ANSWER_BYTES = 64L * 1024
     }
 }

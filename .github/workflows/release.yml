@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/01 11:18:02.798399
-#+ Revised: 	2026/12/01 11:18:02.798399
+#+ Revised: 	2026/12/14 19:42:23.135564
 # ------------------------------------------------------------------------------
 
 # Tag-driven release: pushing vX.Y.Z checks the tag against
@@ -9,7 +9,7 @@
 # unsigned, attests where it came from and opens a DRAFT release with it.
 # The maintainer then signs it on the dev PC (packaging/android/sign-release.sh
 # <unsigned-apk>), uploads the signed APK with its .b3 and .minisig and
-# publishes the draft (README, "Releases"). No key ever reaches CI.
+# publishes the draft (docs/development.md, "Releases"). No key ever reaches CI.
 name: release
 
 on:

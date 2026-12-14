@@ -1,12 +1,13 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/01 11:18:06.381645
-#+ Revised: 	2026/12/01 11:18:06.381645
+#+ Revised: 	2026/12/14 20:30:36.004739
 # ------------------------------------------------------------------------------
 
 # detekt settings on top of its defaults (--build-upon-default-config): the
 # clean-code numbers every renar-admin module follows. A function may hold
-# 40 code lines, 4 parameters, nesting 3 deep and complexity 10; a single
+# 40 code lines, 4 parameters (a constructor too; an exception carries
+# @Suppress with its reason beside it), nesting 3 deep and complexity 10; a single
 # flat `when` whose branches are one-liners is exempt from the complexity
 # count. File length (500) and Boolean flag parameters are checked by the
 # sourceSizeCheck task (build-logic/src/main/kotlin/SourceSizeCheck.kt).
@@ -18,7 +19,7 @@ complexity:
   LongParameterList:
     active: true
     functionThreshold: 5
-    constructorThreshold: 7
+    constructorThreshold: 5
     ignoreDefaultParameters: false
     ignoreDataClasses: true
   NestedBlockDepth:
@@ -58,6 +59,9 @@ style:
     ignoreCompanionObjectPropertyDeclaration: true
     excludes: ['**/test/**', '**/androidTest/**', '**/*.kts']
   ForbiddenComment:
+    active: true
+  # ktlint 1.7.1 here let five unused imports through (2026-12-14), and the compiler doesn't warn on one.
+  UnusedImports:
     active: true
   # Guard clauses are the house style (fail fast, early returns), so they
   # don't count against the return and throw limits.

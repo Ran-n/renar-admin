@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.456805
-+ Revised: 	2026/12/08 21:03:05.777065
++ Revised: 	2026/12/14 20:30:39.151396
 */
 
 /*
@@ -66,6 +66,7 @@ import kotlinx.coroutines.SupervisorJob
 import java.io.File
 
 /** What a test may replace; release builds use the defaults. */
+@Suppress("LongParameterList") // over 4 parameters: the tests' parameter object
 class ContainerConfig(
     val keys: ((ActivityHolder, Logger) -> DeviceKeys)? = null,
     val releaseTarget: String = BuildConfig.RELEASE_TARGET,

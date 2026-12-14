@@ -1,13 +1,13 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/01 11:18:02.866932
-#+ Revised: 	2026/12/09 10:08:06.414901
+#+ Revised: 	2026/12/14 19:42:23.843170
 # ------------------------------------------------------------------------------
 
 # Tag-driven release build on GitLab: the same checks, tests and unsigned
 # APK as .github/workflows/release.yml (packaging/ci/release-build.sh), kept
 # as job artifacts. GitLab has no draft releases, so the release itself is
-# created by the maintainer with the signed files (README, "Releases").
+# created by the maintainer with the signed files (docs/development.md, "Releases").
 # No key ever reaches CI.
 release-build:
   image: ghcr.io/cirruslabs/android-sdk:36

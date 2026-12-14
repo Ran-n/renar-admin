@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.512682
-+ Revised: 	2026/12/08 23:38:39.128116
++ Revised: 	2026/12/14 20:02:31.805828
 */
 
 /*
@@ -121,8 +121,7 @@ fun UpdateSection(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = actions::checkNow) { Text(stringResource(R.string.updates_check_now)) }
-            // The known offer, not the status: a failed Check now keeps the offer, as the banner does.
-            if (view.offer != null) {
+            if (offersInstall(view)) {
                 Button(onClick = actions::update) {
                     Text(stringResource(R.string.update_install))
                 }
@@ -135,6 +134,14 @@ fun UpdateSection(
         }
     }
 }
+
+/**
+ * Whether About offers Install update: on the known offer, not the status (a failed Check now keeps the
+ * offer, as the banner does), and not while one downloads or installs (the banner above shows that, with
+ * its Cancel).
+ */
+fun offersInstall(view: UpdateView): Boolean =
+    view.offer != null && view.banner !is UpdateBanner.Downloading && view.banner !is UpdateBanner.Installing
 
 /** The status line, as the updater rule words it. */
 @Composable

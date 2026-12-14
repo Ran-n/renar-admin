@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.119423
-+ Revised: 	2026/12/08 23:38:39.054038
++ Revised: 	2026/12/14 20:04:44.333907
 */
 
 /*
@@ -172,6 +172,19 @@ class UpdaterTest {
         }
 
     @Test
+    fun `an unexpected failure mid-download leaves no partial file`() =
+        runTest {
+            server.publish("1.1.0", apk)
+            val offer = offer()
+
+            assertThrows<IllegalStateException> {
+                updater().install(offer, CancelFlag()) { _, _ -> error("progress listener broke") }
+            }
+
+            assertTrue(folder.listFiles().isNullOrEmpty())
+        }
+
+    @Test
     fun `a declared size over the limit closes the download it refused`() =
         runTest {
             server.publish("1.1.0", apk)
@@ -220,6 +233,19 @@ class UpdaterTest {
             assertEquals(UpdateFailure.Cancelled, error.failure)
             assertTrue(folder.listFiles().isNullOrEmpty())
             assertTrue(installer.installed.isEmpty())
+        }
+
+    @Test
+    fun `a download cancelled by the time its proof is checked never asks for the apk`() =
+        runTest {
+            server.publish("1.1.0", apk)
+            val offer = offer()
+            val cancel = CancelFlag().apply { cancel() }
+
+            val error = assertThrows<UpdateException> { updater().install(offer, cancel) { _, _ -> } }
+
+            assertEquals(UpdateFailure.Cancelled, error.failure)
+            assertEquals(0, server.apkRequests())
         }
 
     @Test
