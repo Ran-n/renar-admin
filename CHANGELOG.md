@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/09 10:08:26.654378
++ Revised: 	2026/12/14 20:44:18.734761
 -->
 
 # Changelog
@@ -12,7 +12,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+### Added
+- A new app icon: a safe whose combination dial is the Renar mark, with a one-colour version for Android's themed icons
+- Before any server is paired, the welcome screen links to About, so Check now and the licence are reachable
+
+### Changed
+- The update banner stays visible on About and the licence, so an update started from About shows its progress, Cancel and outcome there
+- A file the app can't download now says to download it from the panel in a browser
+
 ### Fixed
+- A pairing code read just before Cancel no longer starts a pairing
+- A pairing code with an impossible port, or with characters a Cloudflare token can't hold, is refused as not a pairing code instead of failing as an app error
+- Pairing the same server written with a trailing dot no longer adds it twice
+- A Cloudflare secret or admin path can no longer reach the log when the saved server list is unreadable or a code is malformed
+- Long phone names are cut without breaking an emoji
+- Switching or forgetting a server at the moment the list is saved no longer deletes the key of a saved server, leaves an unused key behind, or rolls the list back
+- A stable update is offered even when the other forge has a newer pre-release this copy doesn't take
+- Cancelling an update right after its signature check no longer starts the download, and a failed download or install leaves no partial file or staged install behind
+- About's Install update is hidden while an update downloads or installs
 - The GitLab release build keeps its Gradle home outside the checkout, so the public-source test no longer scans Gradle's caches and fails a tag (v0.1.2 and v0.1.3 failed that way)
 
 ## [0.1.5] - 2026-12-09
