@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/14 20:44:18.734761
++ Revised: 	2026/12/19 22:43:17.066550
 -->
 
 # Changelog
@@ -11,6 +11,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+### Added
+- The development guide says how to finish a release when GitLab CI or Codeberg runs out of room
 
 ## [0.2.0] - 2026-12-14
 
