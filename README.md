@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/14 20:14:58.543649
++ Revised: 	2026/12/19 23:05:12.152592
 -->
 
 <div align="center">
@@ -55,12 +55,12 @@ you signed in safely. renar admin can.
 
 ## A session in renar admin
 
-1. On the panel's **Phones** page (in a browser), you type a code from your authenticator and press **Pair a phone**. A QR code appears.
+1. On the panel's **Phones** page (in a browser, or on a phone already paired), you type a code from your authenticator and press **Pair a phone**. A QR code appears.
 2. You open renar admin and press **Scan the code**; the app makes its key, pairs and opens the panel.
 3. Later, you open the app and touch the fingerprint sensor: the dashboard is there.
 4. You press **Servers and settings** in the bar at the top, pick your development server, and the bar turns its development colour while you change a setting.
 5. Eight hours on, the session ends; the app asks for your fingerprint again and comes back to the same page.
-6. You lose the phone. From a browser, you remove it on the **Phones** page; the lost phone now says "This phone was removed. Pair it again".
+6. You lose the phone. From a browser or another paired phone, you remove it on the **Phones** page; the lost phone now says "This phone was removed. Pair it again".
 
 ---
 
@@ -108,7 +108,7 @@ The APK itself is signed for Android with the certificate whose SHA-256 is
 ## Getting started
 
 1. Install the APK on your phone (Android 9 or newer, with a screen lock set).
-2. In a browser, sign in to the panel, open **Phones**, type a code from your authenticator and press **Pair a phone**.
+2. In a browser (or on a phone already paired), open the panel's **Phones** page, type a code from your authenticator and press **Pair a phone**.
 3. Open renar admin, press **Scan the code** and allow the camera.
 4. Point the phone at the code. The app pairs and opens the panel.
 5. To add another server (dev), open **Servers and settings** at the top and choose **Pair another panel**.
@@ -183,8 +183,9 @@ fingerprint or face only; from Android 11 the screen lock works too.
 
 <details><summary><b>Does it replace the panel in the browser?</b></summary>
 
-No, it shows the same panel. Pairing and removing phones are done from the
-browser.
+No, it shows the same panel, and everything works from the phone. You need a
+browser to pair your first phone, and to save recovery codes to a file or print
+them (the app copies them).
 
 </details>
 

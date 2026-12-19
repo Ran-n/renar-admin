@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/14 20:15:08.895336
++ Revised: 	2026/12/19 23:05:12.493727
 -->
 
 # User guide
@@ -16,7 +16,7 @@ How to use renar admin, screen by screen. New here? Start with
 ## Pairing
 
 1. The phone needs a screen lock (and, on Android 9 and 10, a fingerprint or face).
-2. In a browser, sign in to the panel, open **Phones**, type a code from your
+2. In a browser (or on a phone already paired), open the panel's **Phones** page, type a code from your
    authenticator and press **Pair a phone**. A QR code appears; it works once
    and for a short time.
 3. In renar admin, press **Scan the code** and allow the camera. If the camera
@@ -36,7 +36,9 @@ you were on.
 ## The panel
 
 The panel's own pages, signed in. Only the paired panel's pages open inside;
-any other link opens in your browser. **Back** goes to the previous page;
+any other link opens in your browser. Everything your account may do works here;
+pairing another phone, making recovery codes and **It was me** ask for an
+authenticator code. **Back** goes to the previous page;
 on the first page it asks **Close renar admin?** (**Close** or **Stay**).
 Uploads and downloads work as in a browser.
 
@@ -56,7 +58,7 @@ or forget it there. **Lock now** shows only while a panel is open.
 
 ## Removing a phone
 
-On the panel's **Phones** page (in a browser), press **Remove** next to the
+On the panel's **Phones** page (in a browser or on any paired phone), press **Remove** next to the
 phone. That phone then shows "This phone was removed. Pair it again." and
 can't get in. Forgetting a server in the app deletes its key on the phone; to
 also remove it from the server, remove it on the **Phones** page.
