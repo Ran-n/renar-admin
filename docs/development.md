@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/23 18:24:04.025293
++ Revised: 	2026/12/23 23:20:32.416669
 -->
 
 # Development guide
@@ -138,13 +138,11 @@ in the README; `SignToolTest` keeps the two equal.
 4. Delete the two `-unsigned` files from the GitHub draft (they are there
    for step 2 only), attach the three signed files to the GitHub draft, the
    GitLab and the Codeberg releases, then publish. Phones find the release on GitHub and GitLab.
+   GitLab runs no pipeline: `glab release create vX.Y.Z` makes its release, with the
+   three signed files and the same notes as GitHub.
 
 When a forge runs out of room:
 
-- GitLab CI refuses the tag pipeline with `ci_quota_exceeded` (free compute
-  minutes used up; it happened for 0.2.0). Nothing is wrong with the code:
-  create the release by hand with `glab release create vX.Y.Z` and the three
-  signed files, the same notes as GitHub.
 - Codeberg answers `413` to an upload (storage quota). Delete this repo's
   oldest release files one by one until the upload fits, always keeping the
   latest release's files (for 0.2.0 the 0.1.5 APK went).

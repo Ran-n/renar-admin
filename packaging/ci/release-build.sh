@@ -2,11 +2,10 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/01 11:18:08.206453
-#+ Revised: 	2026/12/14 19:42:38.601269
+#+ Revised: 	2026/12/23 23:20:32.510813
 # ------------------------------------------------------------------------------
 
-# The release workflow's build step (GitHub Actions and GitLab CI run the
-# same script): checks the tag against gradle.properties, runs every check
+# The release workflow's build step on GitHub: checks the tag against gradle.properties, runs every check
 # and test, builds the release APK unsigned (Android's signature and the
 # update signature are added on the maintainer's machine, so no key ever
 # reaches CI: packaging/android/sign-release.sh), then writes

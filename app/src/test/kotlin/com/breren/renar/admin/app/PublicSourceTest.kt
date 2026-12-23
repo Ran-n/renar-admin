@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.815749
-+ Revised: 	2026/12/23 18:36:45.644796
++ Revised: 	2026/12/23 23:20:32.336521
 */
 
 /*
@@ -59,12 +59,6 @@ class PublicSourceTest {
     }
 
     @Test
-    fun theCiGradleHomeIsOutsideTheCheckout() {
-        val gradleHomes = File(root, ".gitlab-ci.yml").readLines().filter { GRADLE_HOME_LINE in it }
-        assertEquals(emptyList<String>(), gradleHomes.filter { CHECKOUT_VARIABLE in it })
-    }
-
-    @Test
     fun theGradleHomeFolderIsSkipped() {
         assertTrue(".gradle-home" in SKIPPED_FOLDERS)
     }
@@ -94,12 +88,8 @@ class PublicSourceTest {
         // The license's ownership record names the founder on purpose.
         const val CONTRIBUTORS = "CONTRIBUTORS"
 
-        // The CI job's GRADLE_USER_HOME is set outside the checkout (.gitlab-ci.yml); the test below guards that.
-        const val GRADLE_HOME_LINE = "GRADLE_USER_HOME"
-        const val CHECKOUT_VARIABLE = "CI_PROJECT_DIR"
-
         // Build output, tool caches and the git folder; none of it is published.
-        // .gradle-home is a second guard: a cache left inside a checkout by an older pipeline or by a local run
+        // .gradle-home is a cache left inside a checkout by an older pipeline or by a local run
         // with GRADLE_USER_HOME=./.gradle-home. It is never published, so it is skipped rather than failed.
         val SKIPPED_FOLDERS =
             setOf("build", ".gradle", ".gradle-home", ".git", ".idea", ".kotlin", "dist", ".jqwik-database")
