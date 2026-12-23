@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/23 18:47:28.615478
++ Revised: 	2026/12/23 18:54:36.190283
 -->
 
 <div align="center">
@@ -26,7 +26,7 @@ fingerprint sensor opens the panel, signed in.
 [![Android 9+](assets/badges/android-9.svg)](#download-and-install)
 [![Status: pre-release](assets/badges/status.svg)](CHANGELOG.md)
 [![Languages: English, Spanish](assets/badges/languages.svg)](#questions)
-[![License: PBL v2.0](assets/badges/license.svg)](LICENSE)
+[![License: PBL v2.1](assets/badges/license.svg)](LICENSE)
 
 [Why](#why-renar-admin) · [A closer look](#a-closer-look) · [A session](#a-session-in-renar-admin) · [Download](#download-and-install) · [Getting started](#getting-started) · [Privacy](#privacy-and-your-data) · [Open source](#open-source-and-still-safe) · [Questions](#questions) · [Source](#run-from-source)
 
@@ -180,7 +180,7 @@ Security rests on what a stranger can't get from the code:
 <details><summary><b>Is it free?</b></summary>
 
 Yes, for personal and non-commercial use, under the
-[PayBack License v2.0](LICENSE). Commercial use needs a revenue-share
+[PayBack License (PBL) v2.1](LICENSE). Commercial use needs a revenue-share
 agreement.
 
 </details>
@@ -292,7 +292,7 @@ BouncyCastle.
 
 ## License
 
-[PayBack License (PBL) v2.0](LICENSE): free for personal and non-commercial use; commercial use shares revenue with the project's owners.
+[PayBack License (PBL) v2.1](LICENSE): free for personal and non-commercial use; commercial use shares revenue with the project's owners.
 
 ---
 

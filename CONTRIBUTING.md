@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.431357
-+ Revised: 	2026/12/01 11:18:19.324997
++ Revised: 	2026/12/23 17:41:07.394677
 -->
 
 # Contributing
@@ -104,6 +104,6 @@ refactor: move the update actions out of AppActions
 
 ## License
 
-This project is licensed under the [PayBack License (PBL) v2.0](LICENSE). It is free for personal and non-commercial use; commercial use requires a revenue-share agreement with the Founder.
+This project is licensed under the [PayBack License (PBL) v2.1](LICENSE). It is free for personal and non-commercial use; commercial use requires a revenue-share agreement with the Founder.
 
 Contributing does not transfer copyright. Non-trivial contributions may entitle you to a revenue share, pending listing in the [CONTRIBUTORS](CONTRIBUTORS) file and a quorum vote of the project's ownership holders.

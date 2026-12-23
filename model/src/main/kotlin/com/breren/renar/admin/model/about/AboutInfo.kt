@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.538803
-+ Revised: 	2026/12/08 19:41:56.792295
++ Revised: 	2026/12/23 17:41:08.824973
 */
 
 /*
@@ -43,7 +43,7 @@ data class AboutInfo(
         const val COMPANY_URL = "https://breren.com"
 
         /** Read from the LICENSE file's "Version" line; a test keeps the two equal. */
-        const val LICENSE = "PayBack License (PBL) v2.0"
+        const val LICENSE = "PayBack License (PBL) v2.1"
 
         val THIRD_PARTY: List<ThirdParty> =
             listOf(

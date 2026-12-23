@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/23 18:47:28.409199
++ Revised: 	2026/12/23 18:54:36.496337
 -->
 
 # Changelog
@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- The license is now PBL v2.1; earlier releases stay under v2.0
 - The guide says the whole panel works from the phone, pairing another phone included (needs the server's next version, after 0.29.1)
 - The test that keeps server names and secrets out of the repository skips PNG data embedded in the README's screenshots, as it already skipped PNG files
 
