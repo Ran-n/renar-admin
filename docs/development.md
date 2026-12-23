@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/15 09:49:46.693008
++ Revised: 	2026/12/23 18:24:04.025293
 -->
 
 # Development guide
@@ -40,6 +40,7 @@ Windows).
 | `packaging/android/sign-release.sh` | Signs a release on the dev PC |
 | `packaging/ci/release-build.sh` | The release workflow's build step |
 | `assets/breren-logo.svg` | Breren's original logo (README footer; About draws it from `ui` drawables) |
+| `assets/screenshots/` | The README's screenshots, written by `packaging/readme-screenshots.py` |
 | `assets/badges/` | The README's badges (shields.io, see the README's credits) |
 | `assets/renar-admin-icon.svg` | The app icon for the README; same geometry as the launcher icon in `app/src/main/res/drawable/ic_launcher_foreground.xml` and `ic_launcher_monochrome.xml` (see design-decisions, "The app icon") |
 
@@ -89,6 +90,7 @@ checks signatures the backend's way.
 | Unit (app) | `app/src/test` `PublicSourceTest` | No server name, address, token or local account name in the repository or the release APK |
 | Unit (app) | `app/src/test` `ManifestTest` | No backups, no cleartext, the system's certificate authorities only, one exported screen |
 | Unit (app) | `app/src/test` `LauncherIconTest` | The launcher icon's layers (own themed layer, same placement, the README icon's tile colour and shapes) |
+| Unit (app) | `app/src/test` `ReadmeScreenshotsTest` | The README's screenshots hold the current baselines, light and dark |
 | Unit (app) | `app/src/test` `ScriptModeTest` | Every shell script and `gradlew` is executable in git (the release workflows run them) |
 | Unit (app) | `app/src/test` `ReleaseNotesTest` | The release scripts' awk program finds the notes of the version in `gradle.properties` in CHANGELOG.md (needs `awk` on the PATH) |
 | Unit (app) | `app/src/test` `SignScriptSdkTest` | `sign-release.sh` reads the SDK path from `local.properties` in every form Android Studio writes (needs `bash` on the PATH) |
@@ -104,7 +106,8 @@ Baselines live in `app/src/androidTest/assets/screenshots/`, made on the
 Each run writes its captures to
 `app/build/outputs/connected_android_test_additional_output/`. After a
 visible change: run the tests, look at every new capture, then copy the
-reviewed ones over the baselines.
+reviewed ones over the baselines and run
+`python packaging/readme-screenshots.py`, which writes the README's from them.
 
 ## Release keys
 

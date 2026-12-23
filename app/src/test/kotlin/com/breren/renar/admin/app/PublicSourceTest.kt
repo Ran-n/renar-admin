@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.815749
-+ Revised: 	2026/12/09 10:24:14.613103
++ Revised: 	2026/12/23 18:36:45.644796
 */
 
 /*
@@ -36,7 +36,7 @@ class PublicSourceTest {
     fun theRepositoryNamesNoServerAndHoldsNoSecret() {
         val findings =
             repositoryFiles().flatMap { file ->
-                val text = file.readText()
+                val text = file.readText().replace(EMBEDDED_PNG, "")
                 val where = file.relativeTo(root).invariantSeparatorsPath
                 val user = if (file.name == CONTRIBUTORS) emptyList() else userFinding(text, where)
                 SourceRules.findings(text).map { "$where: $it" } + user
@@ -107,6 +107,10 @@ class PublicSourceTest {
         // local.properties is ignored by git (it holds this computer's SDK path). A linked worktree's .git is a
         // file, not a folder, and names this computer's checkout path.
         val SKIPPED_FILES = setOf("local.properties", ".jqwik-database", ".git")
+
+        // A PNG inside a README screenshot is a baseline's bytes (ReadmeScreenshotsTest), skipped like the PNG itself:
+        // its base64 text can spell a short account name by chance.
+        val EMBEDDED_PNG = Regex("data:image/png;base64,[A-Za-z0-9+/=]+")
         val BINARY = setOf("png", "jpg", "webp", "jar", "apk", "p12", "jks", "keystore", "gpg")
     }
 }

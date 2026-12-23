@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/19 23:05:12.152592
++ Revised: 	2026/12/23 18:47:28.615478
 -->
 
 <div align="center">
@@ -22,12 +22,13 @@ fingerprint sensor opens the panel, signed in.
 [![GitLab-releases](assets/badges/gitlab-releases.svg)](https://gitlab.com/Ran-n/renar-admin/-/releases)
 [![Codeberg-releases](assets/badges/codeberg-releases.svg)](https://codeberg.org/Ran-n/renar-admin/releases)
 
+[![Latest version](https://img.shields.io/github/v/release/Ran-n/renar-admin?label=version)](https://github.com/Ran-n/renar-admin/releases/latest)
 [![Android 9+](assets/badges/android-9.svg)](#download-and-install)
 [![Status: pre-release](assets/badges/status.svg)](CHANGELOG.md)
 [![Languages: English, Spanish](assets/badges/languages.svg)](#questions)
 [![License: PBL v2.0](assets/badges/license.svg)](LICENSE)
 
-[Why](#why-renar-admin) · [A session](#a-session-in-renar-admin) · [Download](#download-and-install) · [Getting started](#getting-started) · [Privacy](#privacy-and-your-data) · [Open source](#open-source-and-still-safe) · [Questions](#questions) · [Source](#run-from-source)
+[Why](#why-renar-admin) · [A closer look](#a-closer-look) · [A session](#a-session-in-renar-admin) · [Download](#download-and-install) · [Getting started](#getting-started) · [Privacy](#privacy-and-your-data) · [Open source](#open-source-and-still-safe) · [Questions](#questions) · [Source](#run-from-source)
 
 </div>
 
@@ -50,6 +51,23 @@ you signed in safely. renar admin can.
 - **Locks itself.** More than 5 minutes away and it asks again; locking signs the panel out.
 - **Out of reach when lost.** Remove the phone on the panel's **Phones** page and it can't get in any more.
 - **Updates itself.** A new version is checked against its signature before Android installs it.
+
+---
+
+## A closer look
+
+The app is the panel itself, with a bar on top that names the server. Around it there are only a few screens:
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="assets/screenshots/welcome.svg" alt="The first screen: Pair this phone, with a button to scan the code from the panel's Phones page" width="100%"><br><b>Pairing</b><br>One scan and the phone is yours.</td>
+    <td width="33%" valign="top"><img src="assets/screenshots/locked-with-bar.svg" alt="The locked screen under a green bar that names the production server, with a message that the panel can't be reached and a Try again button" width="100%"><br><b>The server bar</b><br>Always says where you are, even when that server is down.</td>
+    <td width="33%" valign="top"><img src="assets/screenshots/phone-removed.svg" alt="The locked screen of a removed phone: This phone was removed, with a Pair again button" width="100%"><br><b>A lost phone</b><br>Removed on the panel, shut out on the phone.</td>
+  </tr>
+</table>
+
+There is no picture of the panel here because the app doesn't allow any: screenshots are blocked, so nobody's data
+ends up in a gallery. The screens above come from the app's own tests, and follow your light or dark mode.
 
 ---
 
@@ -259,7 +277,7 @@ license's revenue-share record.
 | [User guide](docs/user-guide.md) | Every screen, every message, troubleshooting |
 | [Development guide](docs/development.md) | Layout, building, tests, release keys, releases |
 | [Design decisions](docs/design-decisions.md) | Why the app is built the way it is |
-| [TODO.md](TODO.md) | Planned work |
+| [TODO.md](TODO.md) and [BACKLOG.md](BACKLOG.md) | Planned work, and ideas not yet scheduled |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 | [CONTRIBUTORS](CONTRIBUTORS) | Who owns what |

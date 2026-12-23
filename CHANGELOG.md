@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/19 23:05:12.412636
++ Revised: 	2026/12/23 18:47:28.409199
 -->
 
 # Changelog
@@ -14,8 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - The guide says the whole panel works from the phone, pairing another phone included (needs the server's next version, after 0.29.1)
+- The test that keeps server names and secrets out of the repository skips PNG data embedded in the README's screenshots, as it already skipped PNG files
 
 ### Added
+- The README shows the app's screens, in light or dark like the reader's page, and the latest version
 - The development guide says how to finish a release when GitLab CI or Codeberg runs out of room
 
 ## [0.2.0] - 2026-12-14

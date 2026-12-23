@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/14 20:30:18.329155
-#+ Revised: 	2026/12/14 20:30:18.329155
+#+ Revised: 	2026/12/23 18:24:04.422578
 # ------------------------------------------------------------------------------
 
 # Shell scripts keep LF line endings in every checkout, whatever core.autocrlf
@@ -10,3 +10,6 @@
 *.sh text eol=lf
 gradlew text eol=lf
 gradlew.bat text eol=crlf
+
+# The README's screenshots are generated: keep them out of diffs.
+assets/screenshots/*.svg -diff
