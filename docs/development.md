@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/23 23:20:32.416669
++ Revised: 	2026/12/23 23:46:57.608185
 -->
 
 # Development guide
@@ -19,7 +19,6 @@ How to build, test and release renar admin. New here? Read
 |---|---|---|
 | GitHub | `https://github.com/Ran-n/renar-admin.git` | `git@github.com:Ran-n/renar-admin.git` |
 | GitLab | `https://gitlab.com/Ran-n/renar-admin.git` | `git@gitlab.com:Ran-n/renar-admin.git` |
-| Codeberg | `https://codeberg.org/Ran-n/renar-admin.git` | `git@codeberg.org:Ran-n/renar-admin.git` |
 
 You need JDK 21 and the Android SDK (platform 36, build-tools 36); put the
 SDK folder in `local.properties` as `sdk.dir=...` (forward slashes on
@@ -136,13 +135,7 @@ in the README; `SignToolTest` keeps the two equal.
    `dist/renar-admin-<version>-android-universal-portable.apk` with its `.b3`
    and `.minisig`.
 4. Delete the two `-unsigned` files from the GitHub draft (they are there
-   for step 2 only), attach the three signed files to the GitHub draft, the
-   GitLab and the Codeberg releases, then publish. Phones find the release on GitHub and GitLab.
+   for step 2 only), attach the three signed files to the GitHub draft and
+   the GitLab release, then publish. Phones find the release on GitHub and GitLab.
    GitLab runs no pipeline: `glab release create vX.Y.Z` makes its release, with the
    three signed files and the same notes as GitHub.
-
-When a forge runs out of room:
-
-- Codeberg answers `413` to an upload (storage quota). Delete this repo's
-  oldest release files one by one until the upload fits, always keeping the
-  latest release's files (for 0.2.0 the 0.1.5 APK went).

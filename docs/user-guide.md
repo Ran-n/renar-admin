@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/19 23:05:12.493727
++ Revised: 	2026/12/23 23:15:25.477781
 -->
 
 # User guide
@@ -115,6 +115,5 @@ The app never logs keys, codes or cookies.
 ## Help
 
 Report problems as [CONTRIBUTING](../CONTRIBUTING.md#reporting-bugs)
-describes, on [GitHub](https://github.com/Ran-n/renar-admin/issues),
-[GitLab](https://gitlab.com/Ran-n/renar-admin/-/issues) or
-[Codeberg](https://codeberg.org/Ran-n/renar-admin/issues).
+describes, on [GitHub](https://github.com/Ran-n/renar-admin/issues) or
+[GitLab](https://gitlab.com/Ran-n/renar-admin/-/issues).

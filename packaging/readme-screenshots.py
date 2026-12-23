@@ -2,11 +2,11 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 18:24:02.212577
-Revised: 2026/12/23 18:24:02.212577
+Revised: 2026/12/23 23:15:25.850692
 
 The README's screenshots: one SVG per screen in assets/screenshots/, holding the light and the dark capture of the
 reviewed baselines (app/src/androidTest/assets/screenshots/), byte for byte, and showing the one the reader's colour
-scheme asks for. A plain <img> of it works on GitHub, GitLab and Codeberg alike, where <picture> doesn't. The viewBox
+scheme asks for. A plain <img> of it works on GitHub and GitLab alike, where <picture> doesn't. The viewBox
 leaves out the empty lower part of the screens. ReadmeScreenshotsTest fails while an SVG is older than its baselines.
 
     python packaging/readme-screenshots.py

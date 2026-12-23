@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/23 18:54:36.190283
++ Revised: 	2026/12/23 23:15:24.995187
 -->
 
 <div align="center">
@@ -20,7 +20,6 @@ fingerprint sensor opens the panel, signed in.
 
 [![GitHub-releases](assets/badges/github-releases.svg)](https://github.com/Ran-n/renar-admin/releases)
 [![GitLab-releases](assets/badges/gitlab-releases.svg)](https://gitlab.com/Ran-n/renar-admin/-/releases)
-[![Codeberg-releases](assets/badges/codeberg-releases.svg)](https://codeberg.org/Ran-n/renar-admin/releases)
 
 [![Latest version](https://img.shields.io/github/v/release/Ran-n/renar-admin?label=version)](https://github.com/Ran-n/renar-admin/releases/latest)
 [![Android 9+](assets/badges/android-9.svg)](#download-and-install)
@@ -84,7 +83,7 @@ ends up in a gallery. The screens above come from the app's own tests, and follo
 
 ## Download and install
 
-renar admin is in the [latest release](https://github.com/Ran-n/renar-admin/releases/latest), also on [GitLab](https://gitlab.com/Ran-n/renar-admin/-/releases) and [Codeberg](https://codeberg.org/Ran-n/renar-admin/releases).
+renar admin is in the [latest release](https://github.com/Ran-n/renar-admin/releases/latest), also on [GitLab](https://gitlab.com/Ran-n/renar-admin/-/releases).
 
 | System | File | What it is |
 |---|---|---|
@@ -231,9 +230,8 @@ It is renar's admin app: renar is the server it manages.
 <details><summary><b>How do I report a problem?</b></summary>
 
 See [Reporting Bugs](CONTRIBUTING.md#reporting-bugs) and open an issue on
-[GitHub](https://github.com/Ran-n/renar-admin/issues),
-[GitLab](https://gitlab.com/Ran-n/renar-admin/-/issues) or
-[Codeberg](https://codeberg.org/Ran-n/renar-admin/issues).
+[GitHub](https://github.com/Ran-n/renar-admin/issues) or
+[GitLab](https://gitlab.com/Ran-n/renar-admin/-/issues).
 
 </details>
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.222165
-+ Revised: 	2026/12/14 19:41:09.981342
++ Revised: 	2026/12/23 23:15:25.046546
 */
 
 /*
@@ -92,7 +92,7 @@ class ScreenshotTest {
     @Test
     fun about() = everyLook("about") { AboutLook() }
 
-    /** About scrolled to its end, so the last links (GitLab, Codeberg, Changelog, Issues) are in a baseline too. */
+    /** About scrolled to its end, so the last links (GitLab, Changelog, Issues) are in a baseline too. */
     @Test
     fun aboutBottom() = everyLook("about-bottom", beforeCapture = { swipeToEnd() }) { AboutLook() }
 

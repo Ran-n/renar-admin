@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.538439
-+ Revised: 	2026/12/08 19:41:56.958191
++ Revised: 	2026/12/23 23:15:25.751244
 */
 
 /*
@@ -29,9 +29,9 @@ class AboutInfoTest {
         val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "README.md").isFile }
         val readme = File(root, "README.md").readText()
         val links = AboutLinks()
-        val releases = listOf(links.releases, links.gitlabReleases, links.codebergReleases)
+        val releases = listOf(links.releases, links.gitlabReleases)
 
         releases.forEach { assertTrue(readme.contains("($it)"), "README has no link to $it") }
-        assertEquals(3, releases.map { java.net.URI(it).host }.toSet().size)
+        assertEquals(2, releases.map { java.net.URI(it).host }.toSet().size)
     }
 }

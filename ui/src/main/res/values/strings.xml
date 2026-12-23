@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/08 21:38:53.251853
++ Revised: 	2026/12/23 23:15:26.088217
 -->
 
 <!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
@@ -111,7 +111,6 @@
     <string name="about_source">Source code</string>
     <string name="about_releases">Releases on GitHub</string>
     <string name="about_releases_gitlab">Releases on GitLab</string>
-    <string name="about_releases_codeberg">Releases on Codeberg</string>
     <string name="about_changelog">Changelog</string>
     <string name="about_issues">Report a problem</string>
     <string name="action_back">Back</string>

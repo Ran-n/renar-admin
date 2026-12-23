@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/23 23:20:32.166264
++ Revised: 	2026/12/23 23:46:57.579368
 -->
 
 # Changelog
@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 - The GitLab pipeline, which built each tag a second time
+- renar admin is on GitHub and GitLab only: About, the README and the guides no longer link Codeberg, and new versions no longer go there
 
 ## [0.2.1] - 2026-12-23
 

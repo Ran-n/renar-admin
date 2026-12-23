@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.737593
-+ Revised: 	2026/12/08 21:38:53.222853
++ Revised: 	2026/12/23 23:15:26.036541
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -111,7 +111,6 @@
     <string name="about_source">Código fuente</string>
     <string name="about_releases">Versiones en GitHub</string>
     <string name="about_releases_gitlab">Versiones en GitLab</string>
-    <string name="about_releases_codeberg">Versiones en Codeberg</string>
     <string name="about_changelog">Registro de cambios</string>
     <string name="about_issues">Informar de un problema</string>
     <string name="action_back">Volver</string>

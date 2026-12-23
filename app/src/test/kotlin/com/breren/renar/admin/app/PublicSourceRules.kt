@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 20:07:12.154406
-+ Revised: 	2026/12/08 17:43:14.295981
++ Revised: 	2026/12/23 23:15:25.087770
 */
 
 /*
@@ -24,7 +24,6 @@ object SourceRules {
             "githubusercontent.com",
             "github.io",
             "gitlab.com",
-            "codeberg.org",
             "example.com",
             "example.org",
             "example.net",
