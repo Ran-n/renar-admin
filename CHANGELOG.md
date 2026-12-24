@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/24 08:57:18.123616
++ Revised: 	2026/12/24 09:04:22.601326
 -->
 
 # Changelog
@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - The development guide says to pin the device tests to an emulator when a phone is also plugged in
+- `packaging/ci/ci.sh` holds every check: it runs before each push to `main`, and GitHub runs it for pull requests (`check.yml`) and releases
+
+### Security
+- The GitHub workflows name each action by its full commit instead of a tag its owner can move, and `WorkflowPinTest` keeps it so
 
 ### Removed
 - The GitLab pipeline, which built each tag a second time

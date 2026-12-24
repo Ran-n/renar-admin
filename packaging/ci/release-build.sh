@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/01 11:18:08.206453
-#+ Revised: 	2026/12/23 23:20:32.510813
+#+ Revised: 	2026/12/24 09:03:54.891906
 # ------------------------------------------------------------------------------
 
 # The release workflow's build step on GitHub: checks the tag against gradle.properties, runs every check
@@ -23,7 +23,7 @@ version="$(sed -n 's/^renarAdminVersion=//p' gradle.properties)"
 # One release build, with its update target: the APK that ships is the one `build`'s
 # PublicSourceTest scanned, not a second build made after the tests.
 export RENAR_ADMIN_RELEASE_TARGET="android-universal"
-./gradlew --no-daemon build :tools:sign:installDist
+packaging/ci/ci.sh :tools:sign:installDist
 
 sign_tool="tools/sign/build/install/renar-admin-sign/bin/renar-admin-sign"
 asset="$("$sign_tool" asset-name)"

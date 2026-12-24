@@ -1,0 +1,41 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 09:03:54.785160
+#+ Revised: 	2026/12/24 09:03:54.785160
+# ------------------------------------------------------------------------------
+
+# Every pull request, and any branch by hand (gh workflow run check.yml --ref
+# <branch>), runs packaging/ci/ci.sh, the same script the dev PC runs before
+# every push to main: ktlint, detekt, source sizes, Android lint, every JVM
+# test and the release build. Nothing is signed, uploaded or released here;
+# tags have their own workflow (release.yml). The instrumented tests need an
+# emulator with a screen lock and stay on the dev PC (docs/development.md).
+name: check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch replaces the run still going.
+concurrency:
+  group: check-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - name: Check, test and build
+        run: packaging/ci/ci.sh

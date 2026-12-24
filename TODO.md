@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/23 23:20:32.256008
++ Revised: 	2026/12/24 09:04:23.373426
 -->
 
 # TODO
@@ -21,7 +21,7 @@ lives in git, `CHANGELOG.md` and `docs/design-decisions.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **7** | **2** |
+| **6** | **2** |
 
 Next item number: 10
 
@@ -32,7 +32,6 @@ Next item number: 10
 - [4. Publish the first release and update a phone from N to N+1](#4-publish-the-first-release-and-update-a-phone-from-n-to-n1)
 - [6. Make the panel work behind Cloudflare Access in strict mode](#6-make-the-panel-work-behind-cloudflare-access-in-strict-mode)
 - [7. Screenshot every screen and state](#7-screenshot-every-screen-and-state)
-- [8. Check every push on the PC and pull requests on GitHub, with pinned actions](#8-check-every-push-on-the-pc-and-pull-requests-on-github-with-pinned-actions)
 - [9. Bring About up to the About standard](#9-bring-about-up-to-the-about-standard)
 
 ## Adding an item
@@ -64,7 +63,7 @@ Next item number: 10
 3. Do the Implementation steps in order.
 4. Write the listed tests, plus any others the change needs.
 5. Lint, format, update file headers and run every test group until clean
-   (`./gradlew build`, then `./gradlew connectedDebugAndroidTest` on an
+   (`packaging/ci/ci.sh`, then `./gradlew connectedDebugAndroidTest` on an
    emulator).
 6. For visible changes, run the app and check it in the states the item names.
 7. Update the listed docs; write the changelog line when committing.
@@ -312,55 +311,6 @@ and Spanish, light and dark, and the whole `ScreenshotTest` passes.
 ### Done when
 - [ ] `ScreenshotTest` passes on `generic_phone_api34`, the About cases included.
 - [ ] Every new baseline was looked at before it was added.
-
-## 8. Check every push on the PC and pull requests on GitHub, with pinned actions
-
-[Blocking for 1.0]
-
-**Why:** the checks run only on a `v*` tag (`.github/workflows/release.yml`), so
-a push to `main` or a pull request that breaks the build, lint or a test is
-found only when a release is tagged. The workflow also names its actions by a
-moving tag (`actions/checkout@v4`, `actions/setup-java@v4`,
-`actions/attest-build-provenance@v2`, `actions/upload-artifact@v4`,
-`actions/download-artifact@v4`): whoever controls those tags controls code that
-runs with the release job's `id-token: write` and `attestations: write`.
-**Goal:** one script holds the checks; the maintainer's PC runs it before every
-push to `main`, GitHub for pull requests and releases. Every action is pinned
-to a full commit SHA with its version in a comment.
-
-### Behaviour
-- `packaging/ci/ci.sh` runs `./gradlew build` (ktlint, detekt, source size,
-  Android lint, every JVM test). The global pre-push hook on the maintainer's PC
-  runs that path by itself, once it exists.
-- GitHub runs it for pull requests and by hand, not on every push, and inside the
-  release build. Nothing is signed, uploaded or released on those runs.
-- GitLab runs nothing: its 400 free minutes a month ran out in December 2026.
-
-### Out of scope
-- Instrumented tests in CI (they need an emulator with a screen lock).
-- Changing the release jobs beyond the pinning and the shared script.
-
-### Implementation
-1. `packaging/ci/ci.sh`, as in mkm-pocket: `--no-daemon` when `CI` is set, extra
-   arguments passed on to Gradle; `packaging/ci/release-build.sh` calls it.
-2. `.github/workflows/check.yml`: `on: pull_request` and `workflow_dispatch`;
-   `permissions: contents: read`; one job on `ubuntu-24.04`: checkout, setup-java
-   (temurin 21, gradle cache), `packaging/ci/ci.sh`.
-3. `.github/workflows/release.yml` and `check.yml`: replace every `uses: x@vN`
-   by `uses: x@<40-char SHA> # vN.M.K`, the SHA of the release the tag points
-   to today (`gh api repos/actions/checkout/git/ref/tags/v4.2.2` and so on;
-   follow an annotated tag to its commit), and copy mkm-pocket's `WorkflowPinTest`.
-
-### Tests
-- `WorkflowPinTest`, and one green run of `check.yml` started by hand.
-
-### Docs
-- `docs/development.md`: the checks before a push, and how to bump a pinned SHA.
-
-### Done when
-- [ ] A push to `main` that breaks a test is refused on the PC.
-- [ ] `check.yml` passes on GitHub.
-- [ ] `grep -rn "uses:" .github/workflows` shows only 40-character SHAs.
 
 ## 9. Bring About up to the About standard
 

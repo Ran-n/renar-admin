@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/24 00:47:30.368372
++ Revised: 	2026/12/24 09:04:22.316198
 -->
 
 # Development guide
@@ -37,6 +37,7 @@ Windows).
 | `config/` | detekt and Android lint settings |
 | `gradle/libs.versions.toml` | Every dependency and tool version |
 | `packaging/android/sign-release.sh` | Signs a release on the dev PC |
+| `packaging/ci/ci.sh` | The checks before every push (the dev PC), also run by GitHub for pull requests and releases |
 | `packaging/ci/release-build.sh` | The release workflow's build step |
 | `assets/breren-logo.svg` | Breren's original logo (README footer; About draws it from `ui` drawables) |
 | `assets/screenshots/` | The README's screenshots, written by `packaging/readme-screenshots.py` |
@@ -65,7 +66,8 @@ emulator needs `-camera-back emulated` for a camera.
 ## Checks and tests
 
 ```sh
-./gradlew build                        # ktlint, detekt, size checks, lint, unit tests, release build
+bash packaging/ci/ci.sh                # every check before a push: ktlint, detekt, size checks, lint, unit tests, release build
+./gradlew --stop                       # stop the Gradle daemon ci.sh leaves running on the dev PC
 ./gradlew ktlintFormat                 # fix formatting
 ./gradlew connectedDebugAndroidTest    # instrumented tests, with an emulator running
 ```
@@ -93,12 +95,34 @@ checks signatures the backend's way.
 | Unit (app) | `app/src/test` `LauncherIconTest` | The launcher icon's layers (own themed layer, same placement, the README icon's tile colour and shapes) |
 | Unit (app) | `app/src/test` `ReadmeScreenshotsTest` | The README's screenshots hold the current baselines, light and dark |
 | Unit (app) | `app/src/test` `ScriptModeTest` | Every shell script and `gradlew` is executable in git (the release workflows run them) |
+| Unit (app) | `app/src/test` `WorkflowPinTest` | Every action in the GitHub workflows is pinned to a full commit, with its version in a comment |
 | Unit (app) | `app/src/test` `ReleaseNotesTest` | The release scripts' awk program finds the notes of the version in `gradle.properties` in CHANGELOG.md (needs `awk` on the PATH) |
 | Unit (app) | `app/src/test` `SignScriptSdkTest` | `sign-release.sh` reads the SDK path from `local.properties` in every form Android Studio writes (needs `bash` on the PATH) |
 | Instrumented flows | `app/src/androidTest` `PanelFlowTest`, `NetworkProblemTest`, `UpdateTest` | Pairing, sign-in, lock, removed phone, expired session, rotation, Back, links, About before pairing, certificate and server errors, updates from fake forges (from the banner and from About) |
 | Camera permission | `CameraPermissionTest` | A camera refused for good offers the app's settings instead of Allow |
 | Security | `SecurityTest` | FLAG_SECURE, exported components, backups, cleartext, logcat, Keystore key |
 | Screenshots | `ScreenshotTest` | Screens light and dark, English and Spanish (welcome, pairing refused, camera failed, camera blocked, phone removed, locked with the server bar, About from its top and scrolled to its last links) |
+
+## Checks on every push
+
+`packaging/ci/ci.sh` must pass before a push to `main`. On the maintainer's PC a
+git pre-push hook runs it on the pushed commit and refuses the push if it fails.
+GitHub runs the same script for pull requests (`.github/workflows/check.yml`; by
+hand, `gh workflow run check.yml --ref <branch>`) and in the release build, not on
+every push. The instrumented tests need an emulator and stay on the dev PC.
+GitLab runs nothing.
+
+Workflows name every action by its full commit, never by a tag its owner can
+move (`WorkflowPinTest` checks it). To update one, take its latest release and
+that release's commit:
+
+```sh
+tag=$(gh api repos/actions/checkout/releases/latest --jq .tag_name)
+gh api "repos/actions/checkout/commits/$tag" --jq .sha
+```
+
+Write it as `uses: actions/checkout@<commit> # <tag>`, the same in every
+workflow, after reading the release notes of any new major version.
 
 ## Screenshots
 

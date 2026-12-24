@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.624389
-+ Revised: 	2026/12/14 20:44:07.067646
++ Revised: 	2026/12/24 09:04:23.736260
 -->
 
 # Backlog
@@ -13,7 +13,7 @@ an item is promoted to `TODO.md`, against the code as it is then.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **7** | **2** |
+| **6** | **2** |
 
 Next backlog number: 4
 
