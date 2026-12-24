@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/24 09:04:22.601326
++ Revised: 	2026/12/24 09:41:01.148046
 -->
 
 # Changelog
@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 - The GitHub workflows name each action by its full commit instead of a tag its owner can move, and `WorkflowPinTest` keeps it so
+- The GitHub workflows use the actions' current releases, because `setup-java` v4 no longer gets updates
 
 ### Removed
 - The GitLab pipeline, which built each tag a second time
