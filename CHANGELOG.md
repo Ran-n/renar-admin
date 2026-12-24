@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/23 23:46:57.579368
++ Revised: 	2026/12/24 08:57:18.123616
 -->
 
 # Changelog
@@ -11,6 +11,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+### Added
+- The development guide says to pin the device tests to an emulator when a phone is also plugged in
 
 ### Removed
 - The GitLab pipeline, which built each tag a second time

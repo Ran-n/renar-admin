@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/23 23:46:57.608185
++ Revised: 	2026/12/24 00:47:30.368372
 -->
 
 # Development guide
@@ -76,7 +76,9 @@ before a run: a locked or sleeping emulator fails nearly every test with "No
 compose hierarchies found" or "timed out waiting for the home page"
 (`adb shell svc power stayon true`, `adb shell input keyevent KEYCODE_WAKEUP`,
 `adb shell input keyevent 82`, `adb shell input text 1111`, `adb shell input keyevent 66`). Each test runs in a fresh
-process with no saved servers (Test Orchestrator). They run against
+process with no saved servers (Test Orchestrator). With a phone also plugged in,
+set `ANDROID_SERIAL=emulator-<port>` first: without it the tests are installed on
+and run on the phone too. They run against
 `FakePanel`, a MockWebServer that implements the backend's phone routes and
 checks signatures the backend's way.
 
